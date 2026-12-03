@@ -87,6 +87,7 @@ dotnet build
 dotnet test                                           # needs Docker (Testcontainers)
 dotnet run --project src/CoachDili.Api                # API on https://localhost:7100
 dotnet format --verify-no-changes
+dotnet tool restore                                   # once: installs the repo-local dotnet-ef
 dotnet ef migrations add <Name> -p src/CoachDili.Infrastructure -s src/CoachDili.Api -o Persistence/Migrations
 
 # frontend (from /frontend)

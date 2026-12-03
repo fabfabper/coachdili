@@ -85,11 +85,15 @@ One use case = one folder containing command/query, handler, validator, DTO(s).
 
 ## 5. EF Core
 - Fluent configuration only (no data annotations on domain types), in `Configurations/`.
+- Schemas: domain tables in `app` (default schema), Identity + Data Protection keys in `identity`, migrations history in `app.__ef_migrations_history`. All names snake_case.
 - Strongly typed IDs via value converters (registered by convention in `ConfigureConventions`).
 - `Money` as complex property (`ComplexProperty`), enums stored as strings (`HasConversion<string>()`), max lengths always set.
 - Migrations: one per PR at most, descriptive name (`AddClientPackages`). Never edit an applied migration; add a new one. Migrations are applied automatically in Development; in production via a migration bundle (`dotnet ef migrations bundle`) step before startup.
 - Queries: `AsNoTracking()` + `Select` to DTO; avoid `Include` in queries; avoid N+1. Use `AsSplitQuery()` only when needed.
 - Every query that takes user input for a list must be paged or bounded.
+- `AppDbContext.SaveChangesAsync` saves, dispatches the domain events of tracked aggregates, and saves changes made by event handlers — all in **one transaction** (a handler exception rolls everything back). Synchronous `SaveChanges` is not allowed for aggregates with pending events.
+- Audit fields: entities implement `IAuditable` (private setters); `AuditingInterceptor` fills them from `TimeProvider` and `ICurrentUser`.
+- `Persistence/Migrations` is generated code (`generated_code = true` in `.editorconfig`): never edit or reformat it.
 
 ## 6. Validation
 - FluentValidation validators for every command/query with input. Registered by assembly scanning, executed by `ValidationDecorator`.

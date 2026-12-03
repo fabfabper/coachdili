@@ -7,7 +7,7 @@ using Shouldly;
 
 namespace CoachDili.Api.IntegrationTests.Infrastructure;
 
-public sealed class ErrorHandlingTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class ErrorHandlingTests(ApiFactory factory)
 {
     private const string _problemJson = "application/problem+json";
 

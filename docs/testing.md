@@ -8,7 +8,7 @@ Tests are part of every task (see Definition of Done in [AGENTS.md](../AGENTS.md
 |---|---|---|---|
 | `CoachDili.Domain.Tests` | Aggregates, value objects, domain services (e.g. slot calculation, credit selection, status transitions) | xUnit v3, Shouldly | Pure, fast, no mocks needed. **Every business rule in [domain.md](domain.md) has at least one test.** |
 | `CoachDili.Application.Tests` | Handlers & validators with non-trivial logic | xUnit v3, Shouldly, NSubstitute | Use NSubstitute for ports (`ICurrentUser`, `IIdentityService`, `IEmailSender`) and `FakeTimeProvider`. For DB access prefer integration tests over mocking `DbSet`. |
-| `CoachDili.Api.IntegrationTests` | Endpoints end-to-end incl. auth, validation, persistence | `WebApplicationFactory`, Testcontainers.PostgreSql, Respawn | One PostgreSQL container per test run (collection fixture), Respawn resets data between tests. Helpers to create an authenticated `HttpClient` as Trainer or as a given Client (handles cookie + XSRF). |
+| `CoachDili.Api.IntegrationTests` | Endpoints end-to-end incl. auth, validation, persistence | `WebApplicationFactory`, Testcontainers.PostgreSql, Respawn | `ApiFactory` is an xUnit v3 **assembly fixture**: one PostgreSQL container and one migrated API host per test run. Test classes inject `ApiFactory` and derive from `IntegrationTestBase`, which resets data with Respawn before each test. Helpers to create an authenticated `HttpClient` as Trainer or as a given Client (handles cookie + XSRF). |
 | `CoachDili.ArchitectureTests` | Layer dependency rules, naming conventions, handlers are `internal sealed`, domain has no EF/ASP.NET references | NetArchTest.eNhancedEdition | Must always pass. |
 
 Conventions:

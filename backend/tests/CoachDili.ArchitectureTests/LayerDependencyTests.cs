@@ -31,6 +31,10 @@ public sealed class LayerDependencyTests
     public void Infrastructure_DoesNotDependOnApi() =>
         AssertNoDependencies(_infrastructure, _api);
 
+    [Fact]
+    public void Api_DoesNotUsePersistenceDirectly() =>
+        AssertNoDependencies(_api, "CoachDili.Infrastructure.Persistence", "Microsoft.EntityFrameworkCore");
+
     private static void AssertNoDependencies(string assemblyName, params string[] forbidden)
     {
         var result = Types.InAssembly(Assembly.Load(assemblyName))

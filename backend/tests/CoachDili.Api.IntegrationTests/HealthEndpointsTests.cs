@@ -1,13 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using CoachDili.Api.Endpoints;
-using Microsoft.AspNetCore.Mvc.Testing;
+using CoachDili.Api.IntegrationTests.TestUtilities;
 using Shouldly;
 
 namespace CoachDili.Api.IntegrationTests;
 
-public sealed class HealthEndpointsTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class HealthEndpointsTests(ApiFactory factory)
 {
     [Fact]
     public async Task GetHealth_Anonymous_ReturnsHealthy()

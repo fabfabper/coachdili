@@ -47,3 +47,6 @@ indent_size = 2
 
 [backend/tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none   # test names follow Method_Scenario_ExpectedResult (docs/testing.md)
+
+[backend/src/CoachDili.Infrastructure/Persistence/Migrations/**.cs]
+generated_code = true   # EF Core migrations are generated; never edit or reformat them
