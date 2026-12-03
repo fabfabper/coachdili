@@ -3,7 +3,7 @@
 # The image also contains the EF Core migration bundle at /app/efbundle (run it before starting a new version).
 
 # ---- Frontend ----
-FROM node:22-alpine AS frontend
+FROM node:25-alpine AS frontend
 WORKDIR /src/frontend
 RUN npm install --global corepack@latest && corepack enable
 COPY frontend/package.json frontend/pnpm-lock.yaml ./
