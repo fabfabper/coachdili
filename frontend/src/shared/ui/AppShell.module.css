@@ -1,16 +1,21 @@
+/* Mobile-first: base rules are the phone layout; wider screens are enhanced via min-width queries only. */
 .shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block: max(var(--space-2), env(safe-area-inset-top)) var(--space-2);
+  padding-inline: max(var(--space-4), env(safe-area-inset-left))
+    max(var(--space-4), env(safe-area-inset-right));
   background: var(--color-primary);
   color: var(--color-primary-contrast);
 }
@@ -20,18 +25,33 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--tap-target-min);
   font-size: var(--font-size-lg);
   font-weight: 700;
   text-decoration: none;
 }
 
+/* On narrow screens the navigation scrolls horizontally instead of wrapping into many rows. */
 .navList {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: 0;
+  gap: var(--space-2);
+  /* Offsets the links' tap padding so their text lines up with the header edges. */
+  margin: 0 calc(-1 * var(--space-2));
   padding: 0;
   list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.navList a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target-min);
+  padding-inline: var(--space-2);
+  white-space: nowrap;
 }
 
 .navList a[aria-current='page'] {
@@ -39,8 +59,30 @@
 }
 
 .main {
+  flex: 1;
   width: 100%;
   max-width: var(--content-max-width);
   margin: 0 auto;
-  padding: var(--space-4);
+  padding-block: var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  padding-inline: max(var(--space-4), env(safe-area-inset-left))
+    max(var(--space-4), env(safe-area-inset-right));
+}
+
+@media (min-width: 40rem) {
+  .header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .navList {
+    gap: var(--space-4);
+  }
+
+  .main {
+    padding-block-start: var(--space-6);
+    padding-inline: max(var(--space-6), env(safe-area-inset-left))
+      max(var(--space-6), env(safe-area-inset-right));
+  }
 }
