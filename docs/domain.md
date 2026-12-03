@@ -1,0 +1,225 @@
+# Domain
+
+Business domain of CoachDili. **This is the source of truth for business rules.** If code and this document disagree, raise it in the PR.
+
+Rules marked **(default)** are assumptions the product owner has not confirmed yet. Implement them, but keep them easy to change. See [Open questions](#8-open-questions).
+Values written as `Setting.Name` are **practice settings stored in the database** and editable by the trainer in the admin UI (see [settings.md](settings.md)). Never hard-code them.
+
+## 1. Context
+
+- One **practice** with one **trainer**. This is not multi-tenant. Do not add `TrainerId`/`TenantId` columns unless an ADR introduces multi-trainer support.
+- The trainer works with **clients** in 1:1 sessions (personal training).
+- The trainer sells **products**: **packages** of several sessions (e.g. "10 × 60 min") and **single sessions** (e.g. "1 × 60 min"). Every purchase gives the client **credits**; each attended or late-cancelled session uses one credit.
+- Clients can buy products **online with Stripe** (Stripe Checkout). The trainer can also sell products directly and **record manual payments** (cash, bank transfer, TWINT on site, card terminal). Details: [payments.md](payments.md).
+
+## 2. Roles
+
+| Role | Description |
+|---|---|
+| `Trainer` | Full access to all data and settings. Seeded on first start from configuration. |
+| `Client` | Access to **own** profile, appointments, credits, orders and payments only. Can buy products, and book/cancel own appointments within the rules below. |
+
+## 3. Ubiquitous language (EN ↔ DE)
+
+| Code term (EN) | UI term (DE) | Meaning |
+|---|---|---|
+| Client | Kunde / Kundin | Person training with the trainer; may have a login |
+| Invitation | Einladung | Email link that lets a client set a password and activate their account |
+| Product | Angebot | Something the trainer sells: a package or a single session |
+| Package | Abo / Paket | Product with several sessions, e.g. "10er-Abo 60 min" |
+| Single session | Einzeltraining | Product with exactly one session, e.g. "Einzeltraining 60 min" |
+| ClientPackage | Guthaben / Abo des Kunden | A product bought by a specific client, with credits and validity (also for single sessions) |
+| Credit | Einheit | One session included in a ClientPackage |
+| Order | Bestellung | An online purchase by a client, paid through Stripe Checkout |
+| Payment | Zahlung | Money received from a client (via Stripe or recorded manually by the trainer) |
+| Outstanding amount | Offener Betrag | Price of a ClientPackage minus its payments |
+| Appointment | Termin | A scheduled 1:1 session |
+| Slot hold | Reservation | Slot blocked for a short time while the client pays a single session |
+| Availability | Verfügbarkeit | Weekly time windows in which clients may book |
+| Time off | Abwesenheit | Period in which the trainer is unavailable (overrides availability) |
+| Late cancellation | Kurzfristige Absage | Client cancels after the cancellation deadline; the credit is used |
+| No-show | Nicht erschienen | Client did not attend; the credit is used |
+| Practice settings | Einstellungen | Trainer-editable configuration stored in the database |
+
+## 4. Aggregates
+
+### 4.1 Client
+| Field | Notes |
+|---|---|
+| `Id` | `ClientId` |
+| `FirstName`, `LastName` | required, max 100 |
+| `Email` | required, unique (case-insensitive), max 256 |
+| `Phone` | optional, E.164 if possible |
+| `DateOfBirth` | optional `DateOnly` |
+| `PreferredLanguage` | `de` \| `en`, default `Practice.DefaultLanguage`. Used for emails and Stripe Checkout locale. |
+| `TrainerNotes` | optional, max 4000. **Sensitive** (may contain health info). Trainer-only, never returned to clients, never logged, never sent to Stripe. |
+| `UserId` | nullable link to the Identity user, set when the invitation is accepted |
+| `Status` | `Active`, `Archived` |
+
+Rules:
+- Email must be unique among all clients (archived included).
+- Archived clients cannot log in, buy or book, and are hidden from default lists. Archiving cancels all **future** appointments (releasing their credits) and expires open orders.
+- A client can be reactivated.
+- Changing a client's email also changes the login email (via `IIdentityService`) and requires reconfirmation.
+
+### 4.2 Product (`Package` aggregate)
+One aggregate for packages and single sessions, distinguished by `Kind`.
+
+| Field | Notes |
+|---|---|
+| `Kind` | `Package` \| `SingleSession` |
+| `Name` | required, max 100, unique among active products |
+| `Description` | optional, max 1000, shown in the client shop. **(later)** translated per language |
+| `SessionCount` | `SingleSession`: always 1. `Package`: 2–100 |
+| `SessionDurationMinutes` | 15–240, multiple of 15 |
+| `Price` | `Money` in `Practice.Currency`, > 0 |
+| `ValidityDays` | optional; null = no expiry. **(default)** UI suggests 180 for packages and 90 for single sessions |
+| `IsActive` | inactive products cannot be sold; existing ClientPackages are unaffected |
+| `IsAvailableOnline` | if true, clients can buy it themselves through Stripe. If false, only the trainer can sell it |
+| `SortOrder` | display order in the shop |
+
+### 4.3 ClientPackage
+Created when a product is **sold** to a client. There are two ways:
+- **Trainer sale**: the trainer sells the product directly. Payment is recorded manually now or later, so the ClientPackage can have an outstanding amount.
+- **Online purchase**: created automatically when Stripe confirms the payment of an [Order](#44-order). It is fully paid.
+
+It copies (snapshots) `Kind`, `Name`, `SessionCount`, `SessionDurationMinutes` and `Price` from the product, so later product changes do not affect it.
+
+| Field | Notes |
+|---|---|
+| `ClientId`, `PackageId` | |
+| snapshot fields | see above. For trainer sales, `Price` may be overridden (discount) |
+| `Source` | `TrainerSale` \| `OnlinePurchase` |
+| `OrderId` | set when `Source = OnlinePurchase` |
+| `SoldAt` | |
+| `ValidFrom`, `ValidUntil` | `ValidUntil = ValidFrom + ValidityDays` or null |
+| `Status` | derived: `Active`, `Exhausted` (no credits left), `Expired`, `Cancelled` |
+
+Rules:
+- `UsedCredits` = number of linked appointments with status `Scheduled`, `Completed`, `LateCancelled` or `NoShow`. Scheduled appointments **reserve** a credit.
+- `RemainingCredits = SessionCount − UsedCredits`, never negative.
+- `OutstandingAmount = Price − Sum(non-voided payments − refunds)`. Overpayment is allowed but shown as a warning.
+- A ClientPackage can only be used for appointments whose **start** is within `[ValidFrom, ValidUntil]` and whose duration equals `SessionDurationMinutes`.
+- The trainer may **extend** `ValidUntil` or **cancel** a ClientPackage. Cancelling is only allowed if it has no future scheduled appointments.
+- **(default)** A client may hold several active ClientPackages. Credits are used **soonest-expiring first**: packages with an expiry date first, ordered by `ValidUntil`; then packages without expiry, oldest `SoldAt` first. The client may also choose a specific one when booking.
+- **Refund policy:** when an appointment is cancelled in time (by the client before the deadline, or by the trainer at any time), the credit goes back to the ClientPackage. **No money is refunded automatically**, and this also applies to single sessions. The client rebooks within the validity, and the trainer can extend the validity if needed. Money refunds are an exception and are done by the trainer in the Stripe Dashboard (see [payments.md](payments.md) §6).
+
+### 4.4 Order
+An online purchase by a client. Represents one Stripe Checkout Session.
+
+| Field | Notes |
+|---|---|
+| `ClientId`, `PackageId` | the product must be active and `IsAvailableOnline` |
+| `Amount` | `Money`, snapshot of the product price at order time |
+| `Purpose` | `BuyProduct` (package or single session to use later) \| `BookAndPay` (single session for a specific slot) |
+| `AppointmentId` | set when `Purpose = BookAndPay`; points to the appointment in status `PendingPayment` |
+| `Status` | `Pending`, `Paid`, `Expired`, `Cancelled`, `Failed` |
+| `ExpiresAt` | `now + Payments.CheckoutTimeoutMinutes` (Stripe allows 30 min – 24 h) |
+| `StripeCheckoutSessionId`, `StripePaymentIntentId` | external references (Infrastructure only, opaque strings in the domain) |
+| `PaidAt` | |
+
+Status transitions:
+```
+Pending ──► Paid       (Stripe webhook confirms payment) → creates ClientPackage + Payment; BookAndPay: confirms appointment
+Pending ──► Expired    (Stripe session expired / ExpiresAt passed) → BookAndPay: releases slot hold
+Pending ──► Cancelled  (client returns via "cancel" URL or cancels in app) → expires the Stripe session; releases slot hold
+Pending ──► Failed     (async payment failed)
+```
+Rules:
+- Fulfilment is **idempotent**: the same Stripe event processed twice must not create two ClientPackages.
+- A client may have at most one `Pending` `BookAndPay` order at a time. Starting a new one cancels the previous one.
+- **Late payment edge case:** payment succeeds although the hold has already been released, and the slot is now taken. The order still becomes `Paid` and the ClientPackage (1 credit) is created, but no appointment is confirmed. Client and trainer are notified so the client can rebook. If the slot is still free, the appointment is confirmed normally.
+
+### 4.5 Payment
+| Field | Notes |
+|---|---|
+| `ClientId` | required |
+| `ClientPackageId` | optional. A manual payment can also be unrelated to a package |
+| `OrderId` | set for Stripe payments |
+| `Amount` | `Money`, > 0, in `Practice.Currency` |
+| `Method` | `Stripe`, `Cash`, `BankTransfer`, `Twint`, `Card`, `Other` (`Twint`/`Card` = paid on site, outside Stripe) |
+| `PaidAt` | date of payment (`DateOnly`), not in the future |
+| `RefundedAmount` | `Money`, default 0. Only for Stripe payments, updated from Stripe refund webhooks |
+| `Note` | optional, max 500 |
+
+Rules:
+- Payments are **immutable** once recorded. Corrections to manual payments are made by **voiding** them (`IsVoided`, `VoidReason`, `VoidedAt`) and recording a new payment. Voided payments do not count towards sums.
+- `Stripe` payments are created **only** by webhook fulfilment and cannot be voided in the app. Refunds happen in Stripe and are mirrored via `RefundedAmount`.
+- Clients see their own payments read-only.
+
+### 4.6 Appointment
+| Field | Notes |
+|---|---|
+| `ClientId` | required |
+| `ClientPackageId` | nullable. Null means "not covered by a package" (trainer-created only) or "pending payment" |
+| `Start`, `End` | `DateTimeOffset`; `End > Start` |
+| `Status` | `PendingPayment`, `Scheduled`, `Completed`, `Cancelled`, `LateCancelled`, `NoShow`, `HoldExpired` |
+| `HoldExpiresAt` | only for `PendingPayment` |
+| `BookedBy` | `Trainer` \| `Client` |
+| `CancellationReason` | optional, max 500 |
+| `Location` | optional free text, max 200 |
+| `RowVersion` | `xmin` concurrency token |
+
+Status transitions:
+```
+PendingPayment ──► Scheduled     (order paid; credit of the new single-session ClientPackage is assigned)
+PendingPayment ──► HoldExpired   (order expired/cancelled, or HoldExpiresAt passed)
+Scheduled ──► Completed          (trainer; only after Start)
+Scheduled ──► NoShow             (trainer; only after Start)
+Scheduled ──► Cancelled          (trainer any time; client before deadline) → credit released
+Scheduled ──► LateCancelled      (client after deadline, or trainer explicitly) → credit used
+```
+All other transitions are invalid. The trainer may correct `Completed` ↔ `NoShow`.
+
+Rules:
+- **No overlaps:** appointments in status `PendingPayment` (with an unexpired hold) or `Scheduled` must not overlap. This includes a buffer of `Scheduling.BufferMinutes` (default 15) between them.
+- Clients cannot create appointments in the past. The trainer may create past appointments for bookkeeping. They start as `Scheduled` and can then be marked `Completed`.
+- **Cancellation deadline:** `Scheduling.CancellationDeadlineHours` (default 24) before `Start`.
+- Unattended `Scheduled` appointments are **not** completed automatically. The trainer gets a "to review" list of past `Scheduled` appointments.
+
+### 4.7 Availability & TimeOff
+- `AvailabilityRule`: `DayOfWeek`, `StartTime` (`TimeOnly`), `EndTime`, in `Practice.TimeZone`. A day can have several rules, but they must not overlap.
+- `TimeOff`: `Start`, `End`, optional `Reason` (trainer-only).
+- Bookable slots are computed, not stored: availability − time off − blocking appointments (+ buffer). Slots are aligned to `Scheduling.SlotGranularityMinutes` (default 30) and use the session duration of the selected ClientPackage or single-session product.
+
+## 5. Client self-booking rules
+There are two ways to book:
+- **Book with credit:** the client picks one of their ClientPackages (or the default selection from §4.3) and a slot → the appointment is `Scheduled` immediately.
+- **Book and pay:** the client picks a single-session product and a slot. The appointment is created as `PendingPayment`, which holds the slot for `Payments.CheckoutTimeoutMinutes` (default 30, minimum 30 because of Stripe). An Order (`BookAndPay`) is created and the client is redirected to Stripe Checkout. When payment succeeds, the appointment becomes `Scheduled`.
+
+The client may book a slot only if all of the following hold:
+1. The client is `Active` and has a confirmed login.
+2. The slot lies fully within availability, is not in time off, and does not overlap blocking appointments (+ buffer).
+3. `Start ≥ now + Scheduling.MinBookingLeadTimeHours` (default 24).
+4. `Start ≤ now + Scheduling.MaxBookingHorizonDays` (default 56).
+5. *Book with credit:* the client has a ClientPackage that is valid at `Start`, has `RemainingCredits ≥ 1` and a matching duration. *Book and pay:* the product is a `SingleSession` that is active and `IsAvailableOnline`.
+6. At most `Scheduling.MaxOpenBookingsPerClient` (default 4) future `Scheduled` + `PendingPayment` appointments.
+
+The trainer may override rules 2–6 (with a UI warning), but never rule 1 for client-facing features.
+Rules 2–6 are checked again when a `PendingPayment` appointment is confirmed. Only rule 2 can fail at that point (see the late payment edge case in §4.4).
+
+## 6. Settings
+All thresholds above, plus the practice name, time zone, currency and default language, are **practice settings** in the database. The trainer edits them in the admin UI. Changes apply to **future actions only**: existing appointments, orders and ClientPackages are not re-evaluated. Full list and validation ranges: [settings.md](settings.md).
+
+## 7. Notifications (emails)
+Sent in the client's `PreferredLanguage` via the outbox:
+- Invitation (link valid 7 days)
+- Password reset
+- Appointment booked / cancelled. Sent to the client; when the client booked or cancelled, also sent to the trainer.
+- Purchase confirmation (online order paid). Stripe's own receipt email is optional and is configured in the Stripe Dashboard.
+- Late payment edge case (§4.4), sent to client and trainer
+- **(later)** Reminder `Notifications.ReminderHoursBefore` hours before the appointment
+- **(later)** Package almost used up (1 credit left) / about to expire (14 days)
+
+## 8. Open questions
+Answer these with the product owner, then update this doc and remove the **(default)** marker.
+
+1. When a deadline setting changes, should existing bookings keep the rule from booking time (snapshot)? Currently: **no**, the current setting applies.
+2. Should clients be able to request appointments outside availability (trainer approves)? Currently: **no**.
+3. Several active packages per client: allowed? Currently: **yes**.
+4. Are invoices/receipts (PDF, Swiss QR-bill) needed beyond Stripe receipts? Currently: **not in MVP**.
+5. Group sessions? Currently: **no**, 1:1 only.
+6. VAT handling on prices? Currently: prices are gross, no VAT logic, no Stripe Tax.
+7. Multiple trainers / locations in the future? This affects the data model (ADR needed).
+8. Should money refunds be possible from the admin UI (Stripe Refund API)? Currently: **no**, they are done in the Stripe Dashboard.
+9. Should clients be able to pay an outstanding amount of a trainer sale online? Currently: **no**.

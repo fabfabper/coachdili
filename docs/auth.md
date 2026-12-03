@@ -1,0 +1,96 @@
+# Authentication & Authorization
+
+Decision: [ADR-0004](adr/0004-cookie-auth-same-origin.md) — ASP.NET Core Identity with **cookie authentication**, SPA on the **same origin**.
+
+## 1. Identity setup
+
+- `ApplicationUser : IdentityUser<Guid>` and `ApplicationRole : IdentityRole<Guid>` live in **Infrastructure** (`Identity/`). The Domain never references them.
+- `AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>`; Identity tables live in schema `identity`, domain tables in schema `app`.
+- The link between a domain `Client` and a login is `Client.UserId` (Guid). There is **no** `Trainer` aggregate; the trainer is a user in role `Trainer`.
+- Application code accesses users only via `IIdentityService` (create user, add to role, generate invitation/reset tokens, change email, lock/unlock) and the current user via `ICurrentUser` (`UserId`, `IsTrainer`, `ClientId?`).
+
+Identity options:
+```csharp
+options.User.RequireUniqueEmail = true;
+options.SignIn.RequireConfirmedEmail = true;
+options.Password.RequiredLength = 10;          // no other complexity rules (NIST 800-63B)
+options.Password.RequireNonAlphanumeric = false;
+options.Password.RequireUppercase = false;
+options.Password.RequireDigit = false;
+options.Lockout.MaxFailedAccessAttempts = 5;
+options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+```
+
+## 2. Cookie configuration
+
+```csharp
+services.ConfigureApplicationCookie(o =>
+{
+    o.Cookie.Name = "__Host-coachdili";
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    o.Cookie.SameSite = SameSiteMode.Strict;
+    o.ExpireTimeSpan = TimeSpan.FromDays(14);
+    o.SlidingExpiration = true;
+    // API must return status codes, never redirect to a login page
+    o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
+    o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
+});
+```
+
+- Data Protection keys are persisted to PostgreSQL (`PersistKeysToDbContext`) so cookies survive restarts/redeploys.
+- Security stamp validation interval: 5 minutes (so archiving a client / password change logs them out quickly).
+
+## 3. CSRF protection
+
+Cookie auth requires CSRF protection for state-changing requests:
+1. `SameSite=Strict` cookie (primary defence).
+2. ASP.NET Core **antiforgery** with the cookie-to-header pattern: the API sets a readable `XSRF-TOKEN` cookie (`GET /api/auth/antiforgery`, also refreshed after login); the frontend sends it as header `X-XSRF-TOKEN` on every `POST/PUT/PATCH/DELETE`. All mutating `/api` endpoints validate it (endpoint filter applied to the `/api` group). **Exception:** `/api/webhooks/*` is called server-to-server by Stripe, carries no cookie, and is authenticated by verifying the `Stripe-Signature` header instead (see [payments.md](payments.md) §4).
+
+## 4. Auth endpoints (custom, not `MapIdentityApi`)
+
+`MapIdentityApi` is **not** used because self-registration must be impossible (clients are invited by the trainer).
+
+| Method | Route | Auth | Purpose |
+|---|---|---|---|
+| GET | `/api/auth/antiforgery` | anonymous | Issue XSRF token cookie |
+| POST | `/api/auth/login` | anonymous | `{ email, password, rememberMe }` → sets cookie; 401 on failure (generic message), 423 when locked out |
+| POST | `/api/auth/logout` | authenticated | Clears cookie |
+| GET | `/api/auth/me` | authenticated | `{ userId, email, roles, clientId?, displayName, language }` |
+| POST | `/api/auth/invitations/accept` | anonymous | `{ userId, token, password }` → confirms email, sets password, signs in |
+| POST | `/api/auth/password/forgot` | anonymous | `{ email }` → always 202 (no user enumeration) |
+| POST | `/api/auth/password/reset` | anonymous | `{ email, token, newPassword }` |
+| POST | `/api/auth/password/change` | authenticated | `{ currentPassword, newPassword }` |
+
+- Rate limiting (ASP.NET Core `RateLimiter`, fixed window per IP) on `login`, `forgot`, `reset`, `invitations/accept`.
+- Invitation flow: trainer creates client → trainer clicks "invite" → `IIdentityService` creates an unconfirmed user without password in role `Client`, generates an email-confirmation token → outbox email with link `/invitation?userId=…&token=…&lang=de` (token Base64Url-encoded). Re-inviting invalidates older tokens (update security stamp).
+- 2FA: not in MVP; Identity supports adding TOTP later for the trainer account.
+
+## 5. Trainer seeding
+
+On startup (Development **and** Production) an idempotent seeder ensures roles `Trainer` and `Client` exist and that a trainer user exists, using configuration `Seed:TrainerEmail` / `Seed:TrainerPassword` (secret). If the trainer user exists, nothing is changed.
+
+## 6. Authorization
+
+Two levels — **both** are required:
+
+1. **Endpoint level** (Api): every endpoint group declares a policy. There is a fallback policy requiring an authenticated user, so forgetting it fails closed.
+   - `Policies.Trainer` → role `Trainer`
+   - `Policies.Client` → role `Client`
+   - `Policies.Authenticated` → any signed-in user
+   - Anonymous endpoints must call `.AllowAnonymous()` explicitly.
+2. **Resource level** (Application handlers): handlers that serve both roles must check ownership via `ICurrentUser`, e.g. a client may read appointment X only if `appointment.ClientId == currentUser.ClientId`. Return `NotFound` (not `Forbidden`) for resources of other clients, to avoid leaking existence.
+
+Route convention to keep this simple:
+- `/api/trainer/...` — trainer-only endpoints (full data incl. `TrainerNotes`)
+- `/api/me/...` — client self-service endpoints, always scoped to `ICurrentUser.ClientId`
+- `/api/auth/...` — authentication
+- `/api/webhooks/...` — external callbacks, `.AllowAnonymous()` + signature verification
+
+Cookie note for Stripe Checkout: the return from `checkout.stripe.com` to our `success_url` is a cross-site top-level navigation, so a `SameSite=Strict` cookie is **not** sent on that first request. That is fine: the SPA's `index.html` is public, and the follow-up `fetch` calls are same-site and include the cookie. Do not relax `SameSite` because of this.
+
+## 7. Frontend handling
+- On app start call `GET /api/auth/me`; 401 → unauthenticated state.
+- Any 401 response → clear query cache, redirect to `/login?returnUrl=…`.
+- Route guards by role (`RequireRole`) are **UX only**; the server is the authority.
+- Never store tokens or user data in `localStorage` (except non-sensitive UI preferences such as language).

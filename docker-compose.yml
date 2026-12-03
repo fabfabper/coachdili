@@ -1,0 +1,39 @@
+# Local development infrastructure. Start with: docker compose up -d
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: coachdili
+      POSTGRES_USER: coachdili
+      POSTGRES_PASSWORD: coachdili_dev   # local development only
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coachdili -d coachdili"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
+    # Catches all outgoing emails in development: http://localhost:8025
+
+  # Optional: forwards Stripe test-mode webhooks to the local API.
+  # Needs STRIPE_API_KEY=sk_test_… in .env. Start with: docker compose --profile stripe up -d stripe-cli
+  # Copy the printed webhook signing secret (whsec_…) into user-secrets "Stripe:WebhookSecret".
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]
+    environment:
+      STRIPE_API_KEY: ${STRIPE_API_KEY:-}
+    command: listen --forward-to https://host.docker.internal:7100/api/webhooks/stripe --skip-verify
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  postgres-data:

@@ -1,0 +1,42 @@
+# Testing strategy
+
+Tests are part of every task (see Definition of Done in [AGENTS.md](../AGENTS.md)).
+
+## 1. Backend
+
+| Project | Scope | Tools | Notes |
+|---|---|---|---|
+| `CoachDili.Domain.Tests` | Aggregates, value objects, domain services (e.g. slot calculation, credit selection, status transitions) | xUnit v3, Shouldly | Pure, fast, no mocks needed. **Every business rule in [domain.md](domain.md) has at least one test.** |
+| `CoachDili.Application.Tests` | Handlers & validators with non-trivial logic | xUnit v3, Shouldly, NSubstitute | Use NSubstitute for ports (`ICurrentUser`, `IIdentityService`, `IEmailSender`) and `FakeTimeProvider`. For DB access prefer integration tests over mocking `DbSet`. |
+| `CoachDili.Api.IntegrationTests` | Endpoints end-to-end incl. auth, validation, persistence | `WebApplicationFactory`, Testcontainers.PostgreSql, Respawn | One PostgreSQL container per test run (collection fixture), Respawn resets data between tests. Helpers to create an authenticated `HttpClient` as Trainer or as a given Client (handles cookie + XSRF). |
+| `CoachDili.ArchitectureTests` | Layer dependency rules, naming conventions, handlers are `internal sealed`, domain has no EF/ASP.NET references | NetArchTest.eNhancedEdition | Must always pass. |
+
+Conventions:
+- Test naming: `Method_Scenario_ExpectedResult` (e.g. `Cancel_AfterDeadlineByClient_SetsLateCancelled`).
+- Arrange/Act/Assert separated by blank lines; one behaviour per test; use `[Theory]` for rule tables.
+- Test data via small builders/object mothers (`ClientBuilder`, `AppointmentBuilder`) in a shared `TestUtilities` folder per project.
+- Time is always controlled via `FakeTimeProvider` (Microsoft.Extensions.TimeProvider.Testing).
+- **Every endpoint** needs integration tests for: happy path, validation error (400), unauthenticated (401), wrong role (403), and — for `/api/me` endpoints — access to another client's resource (404).
+- No sleeping/`Task.Delay` in tests.
+- **Stripe:** never call Stripe in automated tests. Use `FakePaymentGateway` and signed fake webhook payloads (see [payments.md](payments.md) §9).
+- **Settings:** tests set the settings they depend on explicitly (`PracticeSettingsBuilder` / seeding helper), so a changed default cannot silently change test outcomes.
+- **Background jobs** (outbox, Stripe inbox, hold expiry) expose a "process once" method that tests call directly, instead of waiting for the hosted service.
+
+## 2. Frontend
+
+| Level | Tools | Scope |
+|---|---|---|
+| Unit | Vitest | pure functions (formatting, zod schemas, mappers) |
+| Component | Vitest + Testing Library + MSW (`jsdom`) | pages and components through user interactions; MSW handlers for API |
+| E2E | Playwright | critical journeys against real backend + DB (Docker): login, trainer creates client & invites, client accepts invitation, trainer sells package & records payment, client books & cancels appointment, client buys a package / books & pays (Stripe faked by the backend `E2E` environment, which auto-fulfils orders) |
+
+Conventions:
+- Query by role/label/text (`getByRole('button', { name: … })`), never by CSS class or test IDs unless unavoidable.
+- Render helper `renderWithProviders()` provides QueryClient, Router, i18n (language `de` in tests).
+- E2E tests seed data via API calls, not via UI, except for the flow under test.
+
+## 3. CI (GitHub Actions)
+- `backend` job: restore → build → `dotnet format --verify-no-changes` → test (Docker available on `ubuntu-latest`).
+- `frontend` job: `pnpm install --frozen-lockfile` → lint → typecheck → test → build.
+- `e2e` job (on PRs to `main`): docker compose up → run API → Playwright.
+- A PR can only be merged when all jobs pass.

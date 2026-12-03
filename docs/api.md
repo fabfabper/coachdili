@@ -1,0 +1,94 @@
+# HTTP API conventions
+
+## 1. General
+- REST-ish JSON API under `/api`. Minimal APIs grouped per feature (`MapGroup`), one `IEndpointGroup` class per feature folder, discovered and mapped in `Program.cs`.
+- No API versioning for now (single first-party client deployed together with the API). Breaking changes are allowed because frontend and backend ship together; regenerate frontend types in the same PR.
+- JSON: `camelCase`, enums as **strings** (`JsonStringEnumConverter`), dates as ISO 8601 (`DateTimeOffset` with offset, `DateOnly` as `yyyy-MM-dd`, `TimeOnly` as `HH:mm`).
+- Money in JSON: `{ "amount": 120.00, "currency": "CHF" }`.
+- IDs are GUID strings.
+
+## 2. Routes
+
+| Prefix | Audience | Example |
+|---|---|---|
+| `/api/auth` | everyone | `POST /api/auth/login` |
+| `/api/trainer` | role Trainer | `GET /api/trainer/clients`, `POST /api/trainer/clients/{id}/archive` |
+| `/api/me` | role Client (own data) | `GET /api/me/appointments`, `POST /api/me/appointments` |
+| `/api/public` | anonymous (rare) | `GET /api/public/settings` (practice name, languages) |
+| `/api/webhooks` | anonymous, **signature-verified** | `POST /api/webhooks/stripe` — no antiforgery, raw body |
+
+Payment and settings endpoints (details in [payments.md](payments.md), [settings.md](settings.md)):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/me/shop` | Products the client can buy online (active + `IsAvailableOnline`) |
+| POST | `/api/me/orders` | `{ packageId }` → 201 `{ orderId, checkoutUrl }` (buy package / single session) |
+| POST | `/api/me/appointments/checkout` | `{ packageId, start }` → 201 `{ orderId, appointmentId, checkoutUrl }` (book & pay single session) |
+| GET | `/api/me/orders/{id}` | Order status (polled by the checkout success page) |
+| POST | `/api/me/orders/{id}/cancel` | Cancel pending order, release slot hold |
+| GET | `/api/trainer/orders` | Online orders (filter by status/client/date) |
+| GET / PUT | `/api/trainer/settings` | Read / update practice settings (with `version`) |
+
+- Plural nouns for collections, kebab-case for multi-word segments (`/client-packages`).
+- State transitions that are not plain updates are **action sub-resources** with `POST`: `/appointments/{id}/cancel`, `/appointments/{id}/complete`, `/payments/{id}/void`, `/clients/{id}/invite`.
+
+## 3. Status codes
+| Situation | Code |
+|---|---|
+| Read OK | 200 |
+| Created | 201 + `Location` header + body `{ "id": "…" }` |
+| Command OK without body | 204 |
+| Accepted (async, e.g. forgot password) | 202 |
+| Validation error | 400 ProblemDetails with `errors` |
+| Not authenticated | 401 |
+| Wrong role | 403 |
+| Not found / not yours | 404 |
+| Concurrency or uniqueness conflict | 409 |
+| Business rule violated | 422 |
+| Locked out | 423 |
+| Rate limited | 429 |
+| External provider (Stripe) unavailable | 503 |
+
+All error responses are `application/problem+json` with extension `code` (e.g. `"Appointments.Overlap"`). The frontend maps `code` → i18n key `errors.<code>`.
+
+## 4. Lists, paging, filtering
+- List endpoints return:
+  ```json
+  { "items": [ … ], "page": 1, "pageSize": 25, "totalCount": 132 }
+  ```
+- Query parameters: `page` (1-based, default 1), `pageSize` (default 25, max 100), `sort` (`lastName`, `-createdAt`), `search`, plus feature-specific filters (`status=Active`, `from=2026-01-01&to=2026-01-31`).
+- Date-range endpoints (calendar) are not paged but require `from`/`to` with a max span of 62 days.
+
+## 5. Optimistic concurrency
+Resources with `RowVersion` return it as `version` (uint) in the DTO. Update/transition requests must send it back (`"version": 123`); a mismatch → 409 `Common.ConcurrencyConflict`.
+
+## 6. OpenAPI & frontend types
+- `Microsoft.AspNetCore.OpenApi` generates the document at `/openapi/v1.json` (Development only); Scalar UI at `/scalar` (Development only).
+- Every endpoint declares `.WithName()`, `.WithTags()`, `.Produces<T>()`/typed results (`Results<Ok<T>, NotFound, ValidationProblem>`) so the document is accurate.
+- Frontend types are generated with `openapi-typescript` (`pnpm generate:api`) into `frontend/src/shared/api/schema.d.ts` and used via `openapi-fetch`. Never hand-write request/response types that exist in the schema.
+
+## 7. Endpoint example
+
+```csharp
+internal sealed class ClientsEndpoints : IEndpointGroup
+{
+    public void Map(IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/trainer/clients")
+            .WithTags("Clients")
+            .RequireAuthorization(Policies.Trainer);
+
+        group.MapPost("/", async Task<Results<Created<IdResponse>, ProblemHttpResult>> (
+                CreateClientRequest request,
+                ICommandHandler<CreateClientCommand, Guid> handler,
+                CancellationToken ct) =>
+            {
+                var result = await handler.Handle(request.ToCommand(), ct);
+                return result.IsSuccess
+                    ? TypedResults.Created($"/api/trainer/clients/{result.Value}", new IdResponse(result.Value))
+                    : result.ToProblem();   // maps Error → ProblemDetails (incl. validation errors)
+            })
+            .WithName("CreateClient");
+    }
+}
+```
