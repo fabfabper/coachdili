@@ -10,7 +10,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 ## M0 — Foundation
 | ID | Task | Depends on |
 |---|---|---|
-| [ ] M0-1 | **Backend skeleton**: `backend/CoachDili.slnx`, 4 src + 4 test projects, `Directory.Build.props`, `Directory.Packages.props`, project references following the dependency rule, empty `AddApplication`/`AddInfrastructure`, `Program.cs` with health check `/health`. Architecture tests for the layer rules. | – |
+| [x] M0-1 | **Backend skeleton**: `backend/CoachDili.slnx`, 4 src + 4 test projects, `Directory.Build.props`, `Directory.Packages.props`, project references following the dependency rule, empty `AddApplication`/`AddInfrastructure`, `Program.cs` with health check `/health`. Architecture tests for the layer rules. | – |
 | [ ] M0-2 | **Shared kernel**: `Entity`, `AggregateRoot` (domain events), `Result`/`Result<T>`/`Error`/`ErrorType`, strongly typed ID pattern, `Money`, `Email` value objects + tests. | M0-1 |
 | [ ] M0-3 | **CQRS plumbing**: `ICommand`/`IQuery`/handlers, Scrutor registration, Logging/Validation/Transaction decorators, domain-event dispatch, `Result.ToProblem()` mapping, global exception handler, ProblemDetails. Tests. | M0-2 |
 | [ ] M0-4 | **Persistence**: `AppDbContext` (Identity + schemas `identity`/`app`), Npgsql, snake_case naming, ID converters convention, auditing interceptor, initial migration, auto-migrate in Development, Data Protection keys in DB. Integration test fixture (Testcontainers + Respawn + `WebApplicationFactory`). | M0-3 |

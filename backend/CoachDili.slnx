@@ -1,0 +1,13 @@
+<Solution Format="1.0">
+  <Project Path="src/CoachDili.Domain/CoachDili.Domain.csproj" />
+  <Project Path="src/CoachDili.Application/CoachDili.Application.csproj" />
+  <Project Path="src/CoachDili.Infrastructure/CoachDili.Infrastructure.csproj" />
+  <Project Path="src/CoachDili.Api/CoachDili.Api.csproj" />
+  
+  <Folder Name="/tests/">
+    <Project Path="tests/CoachDili.Domain.Tests/CoachDili.Domain.Tests.csproj" />
+    <Project Path="tests/CoachDili.Application.Tests/CoachDili.Application.Tests.csproj" />
+    <Project Path="tests/CoachDili.Api.IntegrationTests/CoachDili.Api.IntegrationTests.csproj" />
+    <Project Path="tests/CoachDili.ArchitectureTests/CoachDili.ArchitectureTests.csproj" />
+  </Folder>
+</Solution>
