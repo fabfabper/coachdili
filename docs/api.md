@@ -51,6 +51,10 @@ Payment and settings endpoints (details in [payments.md](payments.md), [settings
 
 All error responses are `application/problem+json` with extension `code` (e.g. `"Appointments.Overlap"`). The frontend maps `code` → i18n key `errors.<code>`.
 
+- Every problem response carries a `traceId` extension (for support/log correlation).
+- Validation errors (400) have `code: "Common.ValidationFailed"` and an `errors` object: keys are **camelCase** property paths (`firstName`, `address.streetName`), values are arrays of error **codes** (`["Clients.FirstNameRequired"]`), never prose.
+- Unexpected exceptions return 500 with `code: "Common.Unexpected"` and no internal details.
+
 ## 4. Lists, paging, filtering
 - List endpoints return:
   ```json

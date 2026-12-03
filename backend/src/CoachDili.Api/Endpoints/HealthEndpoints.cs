@@ -1,8 +1,10 @@
+using CoachDili.Api.Infrastructure;
+
 namespace CoachDili.Api.Endpoints;
 
 internal sealed class HealthEndpoints : IEndpointGroup
 {
-    public void MapEndpoints(IEndpointRouteBuilder app)
+    public void Map(IEndpointRouteBuilder app)
     {
         app.MapGet("/health", () => TypedResults.Ok(new HealthResponse("healthy")))
             .WithName("GetHealth")

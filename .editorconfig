@@ -40,6 +40,10 @@ dotnet_naming_style.underscore_camel.capitalization = camel_case
 
 dotnet_diagnostic.CA2007.severity = none   # ConfigureAwait not needed in ASP.NET Core
 dotnet_diagnostic.CA1848.severity = suggestion
+dotnet_diagnostic.CA1716.severity = none   # VB keyword clashes (Error, New) irrelevant for a C#-only app
 
 [*.{json,yml,yaml,props,csproj,slnx,xml}]
 indent_size = 2
+
+[backend/tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none   # test names follow Method_Scenario_ExpectedResult (docs/testing.md)
