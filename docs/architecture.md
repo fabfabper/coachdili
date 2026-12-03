@@ -19,7 +19,7 @@ CoachDili uses **Clean Architecture** with **CQRS** in the application layer and
 ```
 
 - **Same origin** in every environment → no CORS, and cookie auth avoids third-party-cookie problems.
-- **Production**: the `frontend` build output is copied to `CoachDili.Api/wwwroot`; `MapFallbackToFile("index.html")` serves the SPA for non-`/api` routes. One Docker image.
+- **Production**: the `frontend` build output is copied to `CoachDili.Api/wwwroot`; `MapFallbackToFile("index.html")` serves the SPA for non-`/api` routes. One Docker image, hosted on Azure App Service with Azure Database for PostgreSQL – Flexible Server ([ADR-0011](adr/0011-hosting-azure.md)).
 - **Development**: Vite (`:5173`) proxies `/api` to the API (`https://localhost:7100`). Developers open `http://localhost:5173`.
 
 ## 2. Layers and dependency rule

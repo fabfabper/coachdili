@@ -14,3 +14,4 @@ Short records of significant decisions. Add a new ADR (next number, `NNNN-kebab-
 | [0008](0008-dotnet-10-lts.md) | .NET 10 LTS | Accepted |
 | [0009](0009-stripe-checkout.md) | Online payments with Stripe Checkout | Accepted |
 | [0010](0010-settings-in-database.md) | Business settings stored in the database | Accepted |
+| [0011](0011-hosting-azure.md) | Hosting on Azure as a single deployable | Accepted |
