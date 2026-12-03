@@ -18,9 +18,11 @@ public static class EndpointGroupExtensions
 
     public static IEndpointRouteBuilder MapEndpointGroups(this IEndpointRouteBuilder app)
     {
+        var root = app.MapGroup(string.Empty).RequireAntiforgeryForApi();
+
         foreach (var group in app.ServiceProvider.GetServices<IEndpointGroup>())
         {
-            group.Map(app);
+            group.Map(root);
         }
 
         return app;

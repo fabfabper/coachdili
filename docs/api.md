@@ -3,7 +3,7 @@
 ## 1. General
 - REST-ish JSON API under `/api`. Minimal APIs grouped per feature (`MapGroup`), one `IEndpointGroup` class per feature folder, discovered and mapped in `Program.cs`.
 - No API versioning for now (single first-party client deployed together with the API). Breaking changes are allowed because frontend and backend ship together; regenerate frontend types in the same PR.
-- JSON: `camelCase`, enums as **strings** (`JsonStringEnumConverter`), dates as ISO 8601 (`DateTimeOffset` with offset, `DateOnly` as `yyyy-MM-dd`, `TimeOnly` as `HH:mm`).
+- JSON: `camelCase`, enums as **strings** using the C# member name (`JsonStringEnumConverter`, e.g. `"Active"`), dates as ISO 8601 (`DateTimeOffset` with offset, `DateOnly` as `yyyy-MM-dd`, `TimeOnly` as `HH:mm`).
 - Money in JSON: `{ "amount": 120.00, "currency": "CHF" }`.
 - IDs are GUID strings.
 
@@ -54,6 +54,9 @@ All error responses are `application/problem+json` with extension `code` (e.g. `
 - Every problem response carries a `traceId` extension (for support/log correlation).
 - Validation errors (400) have `code: "Common.ValidationFailed"` and an `errors` object: keys are **camelCase** property paths (`firstName`, `address.streetName`), values are arrays of error **codes** (`["Clients.FirstNameRequired"]`), never prose.
 - Unexpected exceptions return 500 with `code: "Common.Unexpected"` and no internal details.
+- Mutating `/api` requests without a valid `X-XSRF-TOKEN` header return 400 with `code: "Common.AntiforgeryTokenInvalid"`.
+- Rate-limited requests return 429 with `code: "Common.RateLimited"` and a `Retry-After` header.
+- Unknown `/api` routes and missing files return 404 problems; other unknown paths serve the SPA's `index.html` (client-side routing).
 
 ## 4. Lists, paging, filtering
 - List endpoints return:

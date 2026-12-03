@@ -46,6 +46,7 @@ services.ConfigureApplicationCookie(o =>
 Cookie auth requires CSRF protection for state-changing requests:
 1. `SameSite=Strict` cookie (primary defence).
 2. ASP.NET Core **antiforgery** with the cookie-to-header pattern: the API sets a readable `XSRF-TOKEN` cookie (`GET /api/auth/antiforgery`, also refreshed after login); the frontend sends it as header `X-XSRF-TOKEN` on every `POST/PUT/PATCH/DELETE`. All mutating `/api` endpoints validate it (endpoint filter applied to the `/api` group). **Exception:** `/api/webhooks/*` is called server-to-server by Stripe, carries no cookie, and is authenticated by verifying the `Stripe-Signature` header instead (see [payments.md](payments.md) §4).
+   - Implementation: `MapEndpointGroups()` adds the filter automatically to every endpoint whose route starts with `/api` (except `/api/webhooks`). Endpoint groups do nothing extra.
 
 ## 4. Auth endpoints (custom, not `MapIdentityApi`)
 
@@ -62,7 +63,7 @@ Cookie auth requires CSRF protection for state-changing requests:
 | POST | `/api/auth/password/reset` | anonymous | `{ email, token, newPassword }` |
 | POST | `/api/auth/password/change` | authenticated | `{ currentPassword, newPassword }` |
 
-- Rate limiting (ASP.NET Core `RateLimiter`, fixed window per IP) on `login`, `forgot`, `reset`, `invitations/accept`.
+- Rate limiting (ASP.NET Core `RateLimiter`, fixed window per IP) on `login`, `forgot`, `reset`, `invitations/accept`: apply `.RequireRateLimiting(RateLimitPolicies.Auth)`. Limits are security configuration in appsettings (`RateLimiting:AuthPermitLimit`, default 10; `RateLimiting:AuthWindowSeconds`, default 60), not practice settings. Behind a reverse proxy, forwarded headers must be configured so the client IP is used (M5-5).
 - Invitation flow: trainer creates client → trainer clicks "invite" → `IIdentityService` creates an unconfirmed user without password in role `Client`, generates an email-confirmation token → outbox email with link `/invitation?userId=…&token=…&lang=de` (token Base64Url-encoded). Re-inviting invalidates older tokens (update security stamp).
 - 2FA: not in MVP; Identity supports adding TOTP later for the trainer account.
 

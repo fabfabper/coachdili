@@ -1,11 +1,14 @@
 using CoachDili.Api.Infrastructure;
-using CoachDili.Infrastructure;
+using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using NSubstitute;
 using Respawn;
 using Respawn.Graph;
 using Testcontainers.PostgreSql;
@@ -28,7 +31,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
-        await Services.MigrateDatabaseAsync();
+        await MigrateAsync();
 
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
@@ -43,6 +46,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 new Table(Schemas.Identity, "data_protection_keys"),
             ],
         });
+    }
+
+    // Migrate before the host starts: Data Protection loads its key ring from the database on startup.
+    private async Task MigrateAsync()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>();
+        options.UseCoachDiliNpgsql(ConnectionString);
+        await using var db = new AppDbContext(options.Options, Substitute.For<IDomainEventDispatcher>());
+        await db.Database.MigrateAsync();
     }
 
     public async Task ResetDatabaseAsync()
@@ -61,7 +73,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Database", ConnectionString);
+        // Added last, so it wins over appsettings.{Environment}.json (some tests run the host as Development).
+        builder.ConfigureAppConfiguration((_, configuration) =>
+            configuration.AddInMemoryCollection([new("ConnectionStrings:Database", ConnectionString)]));
         builder.ConfigureTestServices(services => services.AddSingleton<IEndpointGroup, TestEndpoints>());
     }
 }
