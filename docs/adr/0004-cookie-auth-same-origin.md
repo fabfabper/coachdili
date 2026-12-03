@@ -1,6 +1,6 @@
 # ADR-0004: Identity cookie auth, SPA served same-origin
 
-- **Status**: Accepted
+- **Status**: Accepted — production hosting part ("API hosts `wwwroot`") superseded by [ADR-0011](0011-hosting-vercel-azure.md). Same-origin is now achieved through a Vercel rewrite.
 - **Date**: 2026-12-03
 
 ## Context
