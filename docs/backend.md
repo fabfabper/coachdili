@@ -88,7 +88,7 @@ One use case = one folder containing command/query, handler, validator, DTO(s).
 - Schemas: domain tables in `app` (default schema), Identity + Data Protection keys in `identity`, migrations history in `app.__ef_migrations_history`. All names snake_case.
 - Strongly typed IDs via value converters (registered by convention in `ConfigureConventions`).
 - `Money` as complex property (`ComplexProperty`), enums stored as strings (`HasConversion<string>()`), max lengths always set.
-- Migrations: one per PR at most, descriptive name (`AddClientPackages`). Never edit an applied migration; add a new one. Migrations are applied automatically in Development; in production via a migration bundle (`dotnet ef migrations bundle`) step before startup.
+- Migrations: one per PR at most, descriptive name (`AddClientPackages`). Never edit an applied migration; add a new one. Migrations are applied automatically in Development; in production via the migration bundle `/app/efbundle`, built into the Docker image. Run it before starting a new version, with the connection string in `ConnectionStrings__Database` (see the `migrate` service in `docker-compose.yml`).
 - Queries: `AsNoTracking()` + `Select` to DTO; avoid `Include` in queries; avoid N+1. Use `AsSplitQuery()` only when needed.
 - Every query that takes user input for a list must be paged or bounded.
 - `AppDbContext.SaveChangesAsync` saves, dispatches the domain events of tracked aggregates, and saves changes made by event handlers — all in **one transaction** (a handler exception rolls everything back). Synchronous `SaveChanges` is not allowed for aggregates with pending events.

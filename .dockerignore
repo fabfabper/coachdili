@@ -1,0 +1,16 @@
+**/.git
+**/.vs
+**/.vscode
+**/.idea
+**/.DS_Store
+**/bin
+**/obj
+**/TestResults
+**/node_modules
+**/dist
+backend/tests
+backend/src/CoachDili.Api/wwwroot
+docs
+.github
+.env*
+**/*.md
