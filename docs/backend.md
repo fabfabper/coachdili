@@ -12,7 +12,7 @@ Read [architecture.md](architecture.md) first.
 
 ```
 CoachDili.Domain/
-  Abstractions/        Entity, AggregateRoot, ValueObject, IDomainEvent, Result, Error
+  Abstractions/        Entity, AggregateRoot, IDomainEvent, IStronglyTypedId, Result, Error
   Clients/             Client.cs, ClientId.cs, ClientStatus.cs, ClientErrors.cs, Events/
   Packages/            Package.cs (products: packages + single sessions), ClientPackage.cs, …
   Orders/              Order.cs, OrderStatus.cs, OrderErrors.cs
@@ -80,7 +80,7 @@ One use case = one folder containing command/query, handler, validator, DTO(s).
 - Business thresholds come from `ISettingsProvider` ([settings.md](settings.md)), never from constants or `IOptions`.
 - Stripe is only reachable through `IPaymentGateway`. Never call external services inside a DB transaction that holds row locks longer than necessary, and never trust webhook payloads without signature verification ([payments.md](payments.md)).
 - Collections exposed as `IReadOnlyCollection<T>` backed by a private `List<T>`.
-- Value objects as `sealed record` (or `readonly record struct` for IDs) with validation in a `Create` method returning `Result<T>`.
+- Value objects as `sealed record` (or `readonly record struct` for IDs implementing `IStronglyTypedId<TSelf>`) with validation in a `Create` method returning `Result<T>`. No `ValueObject` base class — records provide value equality. Keep properties get-only so `with` cannot bypass validation.
 - `sealed` by default for classes that are not designed for inheritance.
 
 ## 5. EF Core
