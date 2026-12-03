@@ -13,7 +13,7 @@ COPY frontend/ ./
 RUN pnpm build
 
 # ---- Backend ----
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS backend
 ENV DOTNET_NOLOGO=true \
     DOTNET_CLI_TELEMETRY_OPTOUT=true \
     ContinuousIntegrationBuild=true
