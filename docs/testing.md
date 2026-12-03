@@ -36,7 +36,9 @@ Conventions:
 - E2E tests seed data via API calls, not via UI, except for the flow under test.
 
 ## 3. CI (GitHub Actions)
-- `backend` job: restore → build → `dotnet format --verify-no-changes` → test (Docker available on `ubuntu-latest`).
-- `frontend` job: `pnpm install --frozen-lockfile` → lint → typecheck → test → build.
+Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), runs on PRs to `main` and pushes to `main`.
+- `backend` job: restore (locked mode via `ContinuousIntegrationBuild=true`) → build (Release) → `dotnet format --verify-no-changes` → test (Docker available on `ubuntu-latest`).
+- `frontend` job: `pnpm install --frozen-lockfile` → lint → `format:check` → typecheck → test → build.
 - `e2e` job (on PRs to `main`): docker compose up → run API → Playwright.
-- A PR can only be merged when all jobs pass.
+- A PR can only be merged when all jobs pass (branch protection on `main` requires `Backend` and `Frontend`).
+- Dependabot ([`.github/dependabot.yml`](../.github/dependabot.yml)) opens weekly grouped PRs for NuGet, npm and GitHub Actions. Major updates come as separate PRs.
