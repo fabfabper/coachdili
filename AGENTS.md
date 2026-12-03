@@ -96,7 +96,8 @@ pnpm dev                                              # Vite on http://localhost
 pnpm build
 pnpm test                                             # Vitest
 pnpm lint && pnpm typecheck
-pnpm generate:api                                     # regenerate src/shared/api/schema.d.ts from backend OpenAPI
+pnpm format                                           # Prettier (pnpm format:check in CI)
+pnpm generate:api                                     # regenerate src/shared/api/schema.d.ts from backend OpenAPI (backend must be running)
 pnpm e2e                                              # Playwright (requires backend + db running)
 ```
 

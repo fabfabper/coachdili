@@ -32,7 +32,7 @@ Conventions:
 
 Conventions:
 - Query by role/label/text (`getByRole('button', { name: … })`), never by CSS class or test IDs unless unavoidable.
-- Render helper `renderWithProviders()` provides QueryClient, Router, i18n (language `de` in tests).
+- Render helpers `renderWithProviders()` / `renderApp(url)` (in `src/test/`) provide QueryClient, Router, i18n (language `de` in tests).
 - E2E tests seed data via API calls, not via UI, except for the flow under test.
 
 ## 3. CI (GitHub Actions)

@@ -1,0 +1,12 @@
+{
+  "Common.Unexpected": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es nochmals.",
+  "Common.ValidationFailed": "Bitte überprüfe deine Eingaben.",
+  "Common.ConcurrencyConflict": "Die Daten wurden inzwischen geändert. Bitte lade die Seite neu.",
+  "Common.AntiforgeryTokenInvalid": "Deine Sitzung ist abgelaufen. Bitte lade die Seite neu.",
+  "Common.RateLimited": "Zu viele Anfragen. Bitte warte einen Moment und versuche es dann nochmals.",
+  "Email.Required": "Bitte gib eine E-Mail-Adresse ein.",
+  "Email.TooLong": "Die E-Mail-Adresse ist zu lang.",
+  "Email.Invalid": "Die E-Mail-Adresse ist ungültig.",
+  "Money.InvalidCurrency": "Die Währung ist ungültig.",
+  "Money.TooManyDecimalPlaces": "Der Betrag darf höchstens zwei Nachkommastellen haben."
+}
