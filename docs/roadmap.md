@@ -17,7 +17,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [x] M0-5 | **API conventions**: `IEndpointGroup` discovery, OpenAPI + Scalar (dev), JSON options (string enums), antiforgery filter on `/api` (excluding `/api/webhooks`), fallback authorization policy, rate limiter registration, SPA static hosting + fallback. | M0-4 |
 | [x] M0-6 | **Frontend skeleton**: Vite React TS in `/frontend`, pnpm, ESLint/Prettier, Vitest + Testing Library + MSW setup, React Router with layouts (public / trainer / client), TanStack Query, i18next (de/en, `common`/`errors` namespaces), Vite proxy `/api` → `https://localhost:7100`, `generate:api` script, `shared/api/client.ts`. Minimal unstyled pages. | – |
 | [x] M0-7 | **CI**: GitHub Actions workflow per [testing.md](testing.md) §3 (without e2e), Dependabot for NuGet/npm/actions. | M0-1, M0-6 |
-| [ ] M0-8 | **Container**: multi-stage `Dockerfile` (build frontend → copy into API `wwwroot` → publish API), EF migration bundle, `app` service in `docker-compose.yml` under a profile. | M0-5, M0-6 |
+| [x] M0-8 | **Container**: multi-stage `Dockerfile` (build frontend → copy into API `wwwroot` → publish API), EF migration bundle, `app` service in `docker-compose.yml` under a profile. | M0-5, M0-6 |
 
 ## M1 — Authentication, accounts & settings
 | ID | Task | Depends on |

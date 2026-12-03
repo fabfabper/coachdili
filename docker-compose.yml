@@ -35,5 +35,31 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  # Optional: the production image (SPA + API) against the local database, like on Azure (ADR-0011).
+  # Start with: docker compose --profile app up -d --build   → http://localhost:8080
+  migrate:
+    build: .
+    image: coachdili:local
+    profiles: ["app"]
+    entrypoint: ["/app/efbundle"]
+    environment:
+      ConnectionStrings__Database: "Host=postgres;Port=5432;Database=coachdili;Username=coachdili;Password=coachdili_dev"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    image: coachdili:local   # built by the migrate service
+    pull_policy: never
+    profiles: ["app"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Database: "Host=postgres;Port=5432;Database=coachdili;Username=coachdili;Password=coachdili_dev"
+    ports:
+      - "8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
 volumes:
   postgres-data:

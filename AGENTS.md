@@ -82,6 +82,7 @@ Prerequisites: .NET 10 SDK, Node 22 LTS, pnpm 10+, Docker.
 # infrastructure
 docker compose up -d                                  # PostgreSQL :5432, Mailpit UI :8025
 docker compose --profile stripe up -d stripe-cli      # optional: forward Stripe test webhooks (needs STRIPE_API_KEY in .env)
+docker compose --profile app up -d --build            # optional: production image (SPA + API) on http://localhost:8080, runs the migration bundle first
 
 # backend (from /backend)
 dotnet build
