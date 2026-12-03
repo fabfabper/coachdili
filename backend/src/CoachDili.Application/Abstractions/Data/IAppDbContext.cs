@@ -1,0 +1,10 @@
+namespace CoachDili.Application.Abstractions.Data;
+
+/// <summary>
+/// Unit of work over the application database (ADR-0003). Aggregate <c>DbSet</c>s are added per feature.
+/// Only <see cref="Messaging.Decorators.TransactionDecorator"/> calls <see cref="SaveChangesAsync"/>.
+/// </summary>
+public interface IAppDbContext
+{
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+}

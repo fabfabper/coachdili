@@ -1,0 +1,32 @@
+{
+  "appName": "CoachDili",
+  "loading": "Loading …",
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "trainerArea": "Trainer area",
+    "clientArea": "Client area"
+  },
+  "home": {
+    "title": "Welcome to CoachDili",
+    "intro": "Packages, appointments and payments for your personal training in one place."
+  },
+  "trainerHome": {
+    "title": "Overview",
+    "intro": "Soon you will manage clients, packages, appointments and settings here."
+  },
+  "clientHome": {
+    "title": "My area",
+    "intro": "Soon you will see your appointments, credits and payments here."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The requested page does not exist.",
+    "backHome": "Back to home"
+  },
+  "routeError": {
+    "title": "Something went wrong",
+    "text": "Please reload the page. If the problem persists, try again later.",
+    "backHome": "Back to home"
+  }
+}

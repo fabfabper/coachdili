@@ -1,0 +1,21 @@
+namespace CoachDili.Domain.Abstractions;
+
+/// <summary>An expected failure. <see cref="Code"/> (<c>"Noun.Reason"</c>) is what clients translate.</summary>
+public record Error(string Code, string Description, ErrorType Type)
+{
+    public static readonly Error None = new(string.Empty, string.Empty, ErrorType.Failure);
+
+    public static Error Failure(string code, string description) => new(code, description, ErrorType.Failure);
+
+    public static Error Validation(string code, string description) => new(code, description, ErrorType.Validation);
+
+    public static Error NotFound(string code, string description) => new(code, description, ErrorType.NotFound);
+
+    public static Error Conflict(string code, string description) => new(code, description, ErrorType.Conflict);
+
+    public static Error Problem(string code, string description) => new(code, description, ErrorType.Problem);
+
+    public static Error Forbidden(string code, string description) => new(code, description, ErrorType.Forbidden);
+
+    public static Error Unavailable(string code, string description) => new(code, description, ErrorType.Unavailable);
+}

@@ -87,6 +87,7 @@ dotnet build
 dotnet test                                           # needs Docker (Testcontainers)
 dotnet run --project src/CoachDili.Api                # API on https://localhost:7100
 dotnet format --verify-no-changes
+dotnet tool restore                                   # once: installs the repo-local dotnet-ef
 dotnet ef migrations add <Name> -p src/CoachDili.Infrastructure -s src/CoachDili.Api -o Persistence/Migrations
 
 # frontend (from /frontend)
@@ -95,7 +96,8 @@ pnpm dev                                              # Vite on http://localhost
 pnpm build
 pnpm test                                             # Vitest
 pnpm lint && pnpm typecheck
-pnpm generate:api                                     # regenerate src/shared/api/schema.d.ts from backend OpenAPI
+pnpm format                                           # Prettier (pnpm format:check in CI)
+pnpm generate:api                                     # regenerate src/shared/api/schema.d.ts from backend OpenAPI (backend must be running)
 pnpm e2e                                              # Playwright (requires backend + db running)
 ```
 

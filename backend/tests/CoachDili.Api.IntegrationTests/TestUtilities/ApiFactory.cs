@@ -1,0 +1,81 @@
+using CoachDili.Api.Infrastructure;
+using CoachDili.Application.Abstractions.Messaging;
+using CoachDili.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
+using NSubstitute;
+using Respawn;
+using Respawn.Graph;
+using Testcontainers.PostgreSql;
+
+[assembly: AssemblyFixture(typeof(CoachDili.Api.IntegrationTests.TestUtilities.ApiFactory))]
+
+namespace CoachDili.Api.IntegrationTests.TestUtilities;
+
+/// <summary>
+/// One PostgreSQL container and one API host per test run. The schema is migrated once;
+/// <see cref="ResetDatabaseAsync"/> deletes all data between tests.
+/// </summary>
+public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17").Build();
+    private Respawner? _respawner;
+
+    public string ConnectionString => _postgres.GetConnectionString();
+
+    public async ValueTask InitializeAsync()
+    {
+        await _postgres.StartAsync();
+        await MigrateAsync();
+
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        _respawner = await Respawner.CreateAsync(connection, new RespawnerOptions
+        {
+            DbAdapter = DbAdapter.Postgres,
+            SchemasToInclude = [Schemas.App, Schemas.Identity],
+            TablesToIgnore =
+            [
+                new Table(Schemas.App, Schemas.MigrationsHistoryTable),
+                // Infrastructure state, not test data: the key ring is cached in memory anyway.
+                new Table(Schemas.Identity, "data_protection_keys"),
+            ],
+        });
+    }
+
+    // Migrate before the host starts: Data Protection loads its key ring from the database on startup.
+    private async Task MigrateAsync()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>();
+        options.UseCoachDiliNpgsql(ConnectionString);
+        await using var db = new AppDbContext(options.Options, Substitute.For<IDomainEventDispatcher>());
+        await db.Database.MigrateAsync();
+    }
+
+    public async Task ResetDatabaseAsync()
+    {
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        await _respawner!.ResetAsync(connection);
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        await _postgres.DisposeAsync();
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Testing");
+        // Added last, so it wins over appsettings.{Environment}.json (some tests run the host as Development).
+        builder.ConfigureAppConfiguration((_, configuration) =>
+            configuration.AddInMemoryCollection([new("ConnectionStrings:Database", ConnectionString)]));
+        builder.ConfigureTestServices(services => services.AddSingleton<IEndpointGroup, TestEndpoints>());
+    }
+}

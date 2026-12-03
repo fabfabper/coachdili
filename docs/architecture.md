@@ -82,7 +82,7 @@ public interface IQueryHandler<in TQuery, TResponse> where TQuery : IQuery<TResp
 - Cross-cutting concerns are **decorators** registered with Scrutor's `Decorate` (order: Logging → Validation → Transaction → Handler).
 - Endpoints inject the concrete handler interface directly, e.g. `ICommandHandler<CreateClientCommand, Guid>` — no `ISender`/service locator.
 - Queries are read-only: `AsNoTracking()` and project straight to DTOs with `Select`.
-- Domain events are dispatched **after** `SaveChanges` succeeds, in the same request (`IDomainEventHandler<TEvent>`). Side effects towards external systems (emails) are written to an **outbox** table and processed by a background service.
+- Domain events are dispatched **after** `SaveChanges` succeeds, in the same request (`IDomainEventHandler<TEvent>`). Application provides `IDomainEventDispatcher`; Infrastructure collects the events from tracked `IAggregateRoot`s on save and calls it. Side effects towards external systems (emails) are written to an **outbox** table and processed by a background service.
 
 ## 5. Result & error handling
 

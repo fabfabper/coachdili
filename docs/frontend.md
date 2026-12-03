@@ -3,7 +3,7 @@
 ## 1. Stack
 | Concern | Choice |
 |---|---|
-| Build | Vite, TypeScript `strict` (+ `noUncheckedIndexedAccess`), pnpm |
+| Build | Vite, TypeScript `strict` (+ `noUncheckedIndexedAccess`), pnpm. TypeScript is pinned to 6.0.x until typescript-eslint and openapi-typescript support TS 7 |
 | Routing | React Router (declarative/data mode, `createBrowserRouter`), lazy-loaded route modules |
 | Server state | TanStack Query — the **only** place server data is cached |
 | Client state | React state/context; Zustand only if truly global UI state appears (needs PR justification) |
@@ -21,7 +21,7 @@
 frontend/
   public/                    icons, manifest (later PWA)
   src/
-    app/                     App.tsx, router.tsx, providers (QueryClient, i18n, auth), layouts
+    app/                     App.tsx, router.tsx, routePaths.ts, queryClient.ts, providers (auth), layouts/, pages/ (app-level pages)
     features/
       auth/                  api.ts, hooks.ts, LoginPage.tsx, InvitationPage.tsx, RequireRole.tsx
       clients/               (trainer) list, detail, form
@@ -36,13 +36,26 @@ frontend/
       ui/                    reusable presentational components (Button, Input, Dialog, …)
       lib/                   formatting (money, dates), utils
       i18n/                  i18n.ts, locales/de/*.json, locales/en/*.json
-    test/                    test setup, MSW handlers, render helpers
+    test/                    test setup, MSW server + handlers, renderWithProviders/renderApp
 ```
 
 Rules:
 - A feature may import from `shared/` and from its own folder. **Cross-feature imports** only via the feature's `index.ts` public API. (Enforced with ESLint `import/no-restricted-paths` / boundaries.)
 - `shared/` must not import from `features/` or `app/`.
-- One component per file, `PascalCase.tsx`; hooks `useSomething.ts`; no default exports except route modules (`lazy`).
+- One component per file, `PascalCase.tsx`; hooks `useSomething.ts`; no default exports except route modules (`lazy`, file name `*Page.tsx`).
+- Imports across top-level folders use the `@/` alias (`@/shared/ui/Page`).
+
+## 2a. Routing & layouts
+- Routes are defined in `app/router.tsx`; URL paths live in `app/routePaths.ts` (never as string literals in components).
+- Pages are lazy route modules (`lazy: page(() => import('./SomePage'))`) with a default export.
+- Three **pathless layout routes**, so a page can sit in a layout without sharing its URL prefix (e.g. `/checkout/success` in the client layout):
+
+  | Layout | Pages |
+  |---|---|
+  | `PublicLayout` | `/` (home), login/invitation/password pages, catch-all not-found page |
+  | `TrainerLayout` | `/trainer/**` |
+  | `ClientLayout` | `/client/**`, `/checkout/**` |
+- The root route has an `ErrorBoundary` (render/lazy-load errors) and a `HydrateFallback` (first lazy load). Role guards (`RequireRole`) are added in M1-5.
 
 ## 3. Data fetching
 - Each feature has `api.ts` with query-key factories and hooks:
@@ -61,20 +74,21 @@ Rules:
   ```
 - Mutations invalidate the affected keys in `onSuccess`.
 - `shared/api/client.ts`:
-  - `credentials: 'same-origin'`, base URL `''` (same origin).
+  - `credentials: 'same-origin'`, base URL = current origin (Vite proxies `/api` → `https://localhost:7100` in development).
   - Adds `X-XSRF-TOKEN` header (read from `XSRF-TOKEN` cookie) for mutating requests.
-  - On 401 → reset auth state and navigate to `/login?returnUrl=…`.
-  - Converts ProblemDetails into a typed `ApiError { status, code, errors }`.
+  - On 401 → calls the handler registered with `onUnauthorized` (`App.tsx`: clear the query cache and navigate to `/login?returnUrl=…`). 401s from `/api/auth/*` are left to the auth feature (wrong password, not logged in).
+  - `unwrap(api.GET(…))` returns the data or throws `ApiError { status, code, errors, traceId }` built from the ProblemDetails body (`code` falls back to `Common.Unexpected`).
+- `pnpm generate:api` reads `http://localhost:5100/openapi/v1.json`, so the backend must be running (`dotnet run --project src/CoachDili.Api`).
 - Never call `fetch` directly from components.
 
 ## 4. Forms & validation
 - zod schemas mirror backend validation for UX; the **backend remains authoritative**. Map server `errors` (400) back to fields with `setError`.
-- Error messages are i18n keys, not literals.
+- Error messages are i18n keys, not literals. `useErrorMessage()` (shared/i18n) turns any thrown error into the translated `errors` message, falling back to `Common.Unexpected` for unknown codes.
 
 ## 5. i18n
 - Namespaces per feature: `locales/de/clients.json`, `locales/en/clients.json`, plus `common.json` and `errors.json` (keys = backend error codes, e.g. `"Appointments.Overlap": "Dieser Termin überschneidet sich …"`).
 - **No hard-coded user-facing strings** in components (ESLint `i18next/no-literal-string` in JSX).
-- Language resolution: user preference from `/api/auth/me` → `?lang=` → `localStorage` → browser → `de`. Changing the language in the UI also updates the user's `PreferredLanguage` via API.
+- Language resolution: user preference from `/api/auth/me` → `?lang=` → `localStorage` (`coachdili.language`) → browser → `de`. `<html lang>` follows the active language. Changing the language in the UI also updates the user's `PreferredLanguage` via API.
 - Format money/dates with `Intl` using the active locale (`de-CH` / `en-GB` **(default)**).
 - German UI uses Swiss conventions where relevant (`ss` instead of `ß`, `CHF 120.00`) **(default)**.
 
@@ -98,4 +112,4 @@ Rules:
 - No reliance on browser APIs that break in standalone mode (e.g. `window.open` flows for auth).
 
 ## 9. Testing
-See [testing.md](testing.md). Components are tested through user behaviour (Testing Library queries by role/label), API mocked via MSW handlers typed against `schema.d.ts`.
+See [testing.md](testing.md). Components are tested through user behaviour (Testing Library queries by role/label), API mocked via MSW handlers typed against `schema.d.ts`. MSW runs with `onUnhandledFrame: 'error'`: a request without a handler fails the test. Use `renderWithProviders(<Component />)` for single components and `renderApp('/some/url')` for the real route tree.
