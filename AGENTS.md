@@ -27,7 +27,7 @@ CoachDili is a web app for a **personal trainer** and their **clients**.
 | Frontend libs | React Router, TanStack Query, react-hook-form + zod, react-i18next, openapi-fetch (generated types) |
 | Styling | **Not decided yet** — see [ADR-0006](docs/adr/0006-styling-pending.md). Do not add a UI/CSS framework. |
 | Tests | xUnit v3, Shouldly, NSubstitute, Testcontainers (PostgreSQL), NetArchTest · Vitest, Testing Library, MSW, Playwright |
-| Hosting | Frontend on **Vercel** (rewrites `/api` → API, so it stays same-origin), API + PostgreSQL on **Azure** — see [ADR-0011](docs/adr/0011-hosting-vercel-azure.md) |
+| Hosting | **Azure**, one Docker image (API serves the SPA) on App Service + PostgreSQL Flexible Server, Switzerland North — see [ADR-0011](docs/adr/0011-hosting-azure.md) |
 | Local infra | Docker Compose (PostgreSQL, Mailpit, optional Stripe CLI). .NET Aspire may be added later. |
 
 **Forbidden dependencies** (licence or architecture reasons): MediatR, AutoMapper, FluentAssertions (v8+), MassTransit (v9+), any UI component/CSS framework (until ADR-0006 is resolved), Redux, Moment.js, Stripe.js / `@stripe/*` frontend packages (Checkout is a redirect).

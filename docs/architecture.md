@@ -9,24 +9,17 @@ CoachDili uses **Clean Architecture** with **CQRS** in the application layer and
         │  HTTPS, same origin, auth cookie
         ▼
  ┌──────────────────────────────┐
- │ Vercel (static SPA)          │  dev:  Vite dev server instead of Vercel
- │  - /*      → index.html      │
- │  - /api/*  → rewrite ────────┼──┐
- └──────────────────────────────┘  │
-        ┌──────────────────────────┘
-        ▼
- ┌──────────────────────────────┐
- │ CoachDili.Api (ASP.NET Core) │  Azure App Service (container)
- │  - /api/*   Minimal APIs     │
- │  - /api/webhooks/stripe      │◄──── Stripe (webhooks, signed, direct to Azure)
+ │ CoachDili.Api (ASP.NET Core) │  dev:  Vite dev server proxies /api → API
+ │  - /api/*   Minimal APIs     │  prod: API serves built SPA from wwwroot
+ │  - /*       SPA fallback     │        (single deployable, single origin)
+ │  - /api/webhooks/stripe      │◄──── Stripe (webhooks, signed)
  └──────┬───────────────┬───────┘
         ▼               ▼
   PostgreSQL 17     Stripe API (Checkout Sessions)   ·   SMTP (emails)
-  (Azure Flexible Server)
 ```
 
-- **Same origin** in every environment, so there is no CORS and cookie auth avoids third-party-cookie problems.
-- **Production** ([ADR-0011](adr/0011-hosting-vercel-azure.md)): the frontend is deployed to **Vercel**. `frontend/vercel.json` adds the SPA fallback and rewrites `/api/*` to the API on **Azure App Service**. The database is **Azure Database for PostgreSQL – Flexible Server**. The API Docker image contains the API only. Stripe webhooks call the Azure host directly.
+- **Same origin** in every environment → no CORS, and cookie auth avoids third-party-cookie problems.
+- **Production**: the `frontend` build output is copied to `CoachDili.Api/wwwroot`; `MapFallbackToFile("index.html")` serves the SPA for non-`/api` routes. One Docker image, hosted on Azure App Service with Azure Database for PostgreSQL – Flexible Server ([ADR-0011](adr/0011-hosting-azure.md)).
 - **Development**: Vite (`:5173`) proxies `/api` to the API (`https://localhost:7100`). Developers open `http://localhost:5173`.
 
 ## 2. Layers and dependency rule

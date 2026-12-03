@@ -17,7 +17,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [x] M0-5 | **API conventions**: `IEndpointGroup` discovery, OpenAPI + Scalar (dev), JSON options (string enums), antiforgery filter on `/api` (excluding `/api/webhooks`), fallback authorization policy, rate limiter registration, SPA static hosting + fallback. | M0-4 |
 | [x] M0-6 | **Frontend skeleton**: Vite React TS in `/frontend`, pnpm, ESLint/Prettier, Vitest + Testing Library + MSW setup, React Router with layouts (public / trainer / client), TanStack Query, i18next (de/en, `common`/`errors` namespaces), Vite proxy `/api` → `https://localhost:7100`, `generate:api` script, `shared/api/client.ts`. Minimal unstyled pages. | – |
 | [ ] M0-7 | **CI**: GitHub Actions workflow per [testing.md](testing.md) §3 (without e2e), Dependabot for NuGet/npm/actions. | M0-1, M0-6 |
-| [ ] M0-8 | **Container**: API-only multi-stage `Dockerfile` (frontend is deployed separately to Vercel — [ADR-0011](adr/0011-hosting-vercel-azure.md)), EF migration bundle, `app` service in `docker-compose.yml` under a profile. | M0-5, M0-6 |
+| [ ] M0-8 | **Container**: multi-stage `Dockerfile` (build frontend → copy into API `wwwroot` → publish API), EF migration bundle, `app` service in `docker-compose.yml` under a profile. | M0-5, M0-6 |
 
 ## M1 — Authentication, accounts & settings
 | ID | Task | Depends on |
@@ -71,7 +71,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [ ] M5-2 | Playwright E2E for critical journeys (incl. buy & book-and-pay with fake gateway) + CI e2e job. | M4 |
 | [ ] M5-3 | Security review: headers (CSP, HSTS), rate limits, authorization test matrix, webhook hardening, PII-in-logs audit. | M4 |
 | [ ] M5-4 | Data protection (DSG/GDPR): export client data, erase client (anonymize, incl. Stripe customer deletion), privacy page, terms & cancellation policy page. | M4 |
-| [ ] M5-5 | Production deployment per [ADR-0011](adr/0011-hosting-vercel-azure.md): Vercel project + `frontend/vercel.json` (SPA fallback, `/api` rewrite), Azure App Service + PostgreSQL Flexible Server + Key Vault, forwarded headers, restricting direct API access, CI deploy pipelines, PostgreSQL backups, Stripe live-mode checklist (webhook endpoint, enabled payment methods, branding, receipts). | M0-8 |
+| [ ] M5-5 | Production deployment per [ADR-0011](adr/0011-hosting-azure.md): Azure App Service + Container Registry + PostgreSQL Flexible Server + Key Vault (Switzerland North), custom domain/TLS, GitHub Actions deploy with migration bundle, PostgreSQL backups and restore test, Stripe live-mode checklist (webhook endpoint, enabled payment methods, branding, receipts). | M0-8 |
 
 ## Later (not scheduled)
 - Styling / design system (blocked by [ADR-0006](adr/0006-styling-pending.md); can happen any time — ideally before M2-4)

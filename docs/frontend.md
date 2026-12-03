@@ -74,7 +74,7 @@ Rules:
   ```
 - Mutations invalidate the affected keys in `onSuccess`.
 - `shared/api/client.ts`:
-  - `credentials: 'same-origin'`, base URL = current origin (Vite proxies `/api` → `https://localhost:7100` in development; in production the Vercel rewrite proxies `/api` → Azure API, see [ADR-0011](adr/0011-hosting-vercel-azure.md)). Never configure an absolute API URL or CORS.
+  - `credentials: 'same-origin'`, base URL = current origin (Vite proxies `/api` → `https://localhost:7100` in development).
   - Adds `X-XSRF-TOKEN` header (read from `XSRF-TOKEN` cookie) for mutating requests.
   - On 401 → calls the handler registered with `onUnauthorized` (`App.tsx`: clear the query cache and navigate to `/login?returnUrl=…`). 401s from `/api/auth/*` are left to the auth feature (wrong password, not logged in).
   - `unwrap(api.GET(…))` returns the data or throws `ApiError { status, code, errors, traceId }` built from the ProblemDetails body (`code` falls back to `Common.Unexpected`).
