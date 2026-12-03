@@ -11,6 +11,7 @@ CoachDili is a web app for a **personal trainer** and their **clients**.
 - **Clients** log in to buy packages and single sessions online (**Stripe**), book/cancel sessions (with a credit, or book & pay in one step) and see their appointments, credits and payments.
 - MVP scope: **Client management · Products, packages & payments (Stripe + manual) · Scheduling · Practice settings** (see [docs/roadmap.md](docs/roadmap.md)).
 - UI languages: **German (default) and English** (i18n from day one).
+- The UI is built **mobile-first**: clients mainly use phones (see [docs/frontend.md](docs/frontend.md) §7).
 - PWA support is planned for later — keep the frontend PWA-ready (see [docs/frontend.md](docs/frontend.md)).
 
 ## 2. Tech stack (decided)

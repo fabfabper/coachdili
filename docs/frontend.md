@@ -103,7 +103,14 @@ Rules:
 
 ## 7. Accessibility & UX
 - Semantic HTML first; every input has a label; dialogs trap focus; keyboard navigable. `jsx-a11y` must pass.
-- Mobile-first layouts — clients will mainly use phones; the trainer uses phone and desktop.
+- **Mobile-first** — clients will mainly use phones; the trainer uses phone and desktop. Design and build every screen for a phone first, then enhance for larger screens:
+  - Base CSS (no media query) is the phone layout and must work from **320px** wide without horizontal scrolling.
+  - Widen only with `@media (min-width: …)` at the breakpoints documented in `shared/ui/tokens.css` (`40rem`, `64rem`). **No `max-width` media queries** — enforced by `shared/ui/mobileFirst.test.ts`.
+  - Touch targets (links, buttons, inputs) are at least `var(--tap-target-min)` (44px); no hover-only interactions or information (tooltips need a tap/focus alternative).
+  - Form controls use at least `1rem` font size (prevents iOS zoom on focus) and the right `type`/`inputmode`/`autocomplete` so phones show the matching keyboard.
+  - Use `dvh` instead of plain `vh` for full-height layouts and respect `env(safe-area-inset-*)` on edges (`viewport-fit=cover` is set in `index.html`).
+  - Prefer single-column layouts, stacked form fields and lists/cards over wide tables on phones; wide data (e.g. calendars, tables) gets a dedicated small-screen view instead of shrinking.
+  - Check every UI change at a phone viewport (e.g. 375×667 in browser dev tools) before a desktop viewport.
 - Loading/empty/error states for every data view.
 
 ## 8. PWA readiness (implementation later)

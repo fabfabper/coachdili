@@ -11,6 +11,7 @@ The visual design and styling approach are not decided yet. Agents must not lock
 - Build UI from semantic HTML via small wrappers in `frontend/src/shared/ui/` (`Button`, `TextField`, `Select`, `Dialog`, `Table`, `Card`, `PageLayout`, …). Feature code uses only these wrappers, never raw styled elements — so the styling solution can be swapped in one place later.
 - Minimal styling via a single global stylesheet with CSS custom properties (design tokens: colors, spacing, radius, font sizes) in `shared/ui/tokens.css`, plus CSS Modules for wrapper components if needed.
 - Accessibility requirements apply regardless (labels, focus states, contrast).
+- Mobile-first applies regardless: base styles for phones, `min-width` media queries only (see [frontend.md](../frontend.md) §7). Any chosen solution must support this.
 
 ## Options to decide between
 1. **Tailwind CSS + shadcn/ui (Radix primitives)** — fast to build, components copied into the repo, very agent-friendly, good a11y.

@@ -34,6 +34,7 @@ Conventions:
 - Query by role/label/text (`getByRole('button', { name: … })`), never by CSS class or test IDs unless unavoidable.
 - Render helpers `renderWithProviders()` / `renderApp(url)` (in `src/test/`) provide QueryClient, Router, i18n (language `de` in tests).
 - E2E tests seed data via API calls, not via UI, except for the flow under test.
+- E2E tests run on a **mobile viewport** project (e.g. Playwright `devices['Pixel 7']`) in addition to desktop, since the UI is mobile-first.
 
 ## 3. CI (GitHub Actions)
 Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), runs on PRs to `main` and pushes to `main`.
