@@ -1,5 +1,8 @@
 using CoachDili.Api.Infrastructure;
+using CoachDili.Api.IntegrationTests.TestUtilities.Email;
 using CoachDili.Application.Abstractions.Messaging;
+using CoachDili.Infrastructure.Email;
+using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -84,7 +87,15 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 new("ConnectionStrings:Database", ConnectionString),
                 // All test requests share one client IP; rate-limit tests use their own host with a low limit.
                 new("RateLimiting:AuthPermitLimit", "10000"),
+                new("Email:FromAddress", "noreply@test.local"),
+                new("Smtp:Host", "localhost"),
             ]));
-        builder.ConfigureTestServices(services => services.AddSingleton<IEndpointGroup, TestEndpoints>());
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IEndpointGroup, TestEndpoints>();
+            services.AddSingleton<IEmailTemplate<TestEmail>, TestEmailTemplate>();
+            // Tests drive the outbox deterministically through OutboxProcessor.ProcessOnceAsync.
+            services.Remove(services.Single(descriptor => descriptor.ImplementationType == typeof(OutboxBackgroundService)));
+        });
     }
 }

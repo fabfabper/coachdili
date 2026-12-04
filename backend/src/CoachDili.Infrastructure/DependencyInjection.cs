@@ -1,6 +1,9 @@
 using CoachDili.Application.Abstractions.Data;
+using CoachDili.Application.Abstractions.Email;
 using CoachDili.Application.Abstractions.Identity;
+using CoachDili.Infrastructure.Email;
 using CoachDili.Infrastructure.Identity;
+using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Persistence;
 using CoachDili.Infrastructure.Persistence.Interceptors;
 using CoachDili.Infrastructure.Persistence.Seeding;
@@ -26,7 +29,8 @@ public static class DependencyInjection
 
         return services
             .AddPersistence(configuration)
-            .AddIdentityServices();
+            .AddIdentityServices()
+            .AddEmail();
     }
 
     /// <summary>Applies pending EF Core migrations. Used in Development; production uses a migration bundle.</summary>
@@ -41,6 +45,30 @@ public static class DependencyInjection
     {
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync(cancellationToken);
+    }
+
+    private static IServiceCollection AddEmail(this IServiceCollection services)
+    {
+        services.AddOptions<EmailOptions>().BindConfiguration(EmailOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<SmtpOptions>().BindConfiguration(SmtpOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+
+        services.AddScoped<IEmailSender, OutboxEmailSender>();
+        services.AddSingleton<IEmailTransport, SmtpEmailTransport>();
+        services.AddScoped<OutboxProcessor>();
+        services.AddHostedService<OutboxBackgroundService>();
+
+        var templates = typeof(DependencyInjection).Assembly.GetTypes()
+            .Where(t => t is { IsAbstract: false, IsInterface: false, IsGenericTypeDefinition: false })
+            .SelectMany(t => t.GetInterfaces()
+                .Where(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEmailTemplate<>))
+                .Select(i => (Service: i, Implementation: t)));
+        foreach (var (service, implementation) in templates)
+        {
+            services.AddSingleton(service, implementation);
+        }
+
+        return services;
     }
 
     // Identity options per docs/auth.md §1. Authentication schemes and cookies are configured by the Api.

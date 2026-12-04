@@ -20,7 +20,7 @@ Conventions:
 - No sleeping/`Task.Delay` in tests.
 - **Stripe:** never call Stripe in automated tests. Use `FakePaymentGateway` and signed fake webhook payloads (see [payments.md](payments.md) §9).
 - **Settings:** tests set the settings they depend on explicitly (`PracticeSettingsBuilder` / seeding helper), so a changed default cannot silently change test outcomes.
-- **Background jobs** (outbox, Stripe inbox, hold expiry) expose a "process once" method that tests call directly, instead of waiting for the hosted service.
+- **Background jobs** (outbox, Stripe inbox, hold expiry) expose a "process once" method that tests call directly, instead of waiting for the hosted service. The test host removes `OutboxBackgroundService`; outbox tests create `OutboxProcessor` with a `FakeEmailTransport` and `FakeTimeProvider`. `SmtpEmailTransportTests` sends through a real Mailpit container.
 
 ## 2. Frontend
 

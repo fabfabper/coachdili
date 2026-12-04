@@ -57,6 +57,10 @@ services:
       ConnectionStrings__Database: "Host=postgres;Port=5432;Database=coachdili;Username=coachdili;Password=coachdili_dev"
       Seed__TrainerEmail: trainer@coachdili.local
       Seed__TrainerPassword: ${SEED_TRAINER_PASSWORD:-}   # set in .env to seed the trainer account
+      Email__FromAddress: noreply@coachdili.local
+      Smtp__Host: mailpit
+      Smtp__Port: "1025"
+      Smtp__UseSsl: "false"
     ports:
       - "8080:8080"
     depends_on:
