@@ -13,6 +13,7 @@
   "Auth.PasswordInvalid": "This password cannot be used. Please choose another one.",
   "Auth.PasswordRequired": "Please enter your password.",
   "Auth.PasswordTooShort": "The password must be at least 10 characters long.",
+  "Auth.PasswordsDoNotMatch": "The passwords do not match.",
   "Auth.TokenRequired": "The link is incomplete. Please use the link from the email.",
   "Email.Invalid": "The email address is not valid.",
   "Email.Required": "Please enter an email address.",

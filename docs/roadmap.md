@@ -26,7 +26,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [x] M1-2 | Auth endpoints: antiforgery, login, logout, me + integration tests (incl. lockout, rate limit). | M1-1 |
 | [x] M1-3 | Email infrastructure: `IEmailSender` (SMTP → Mailpit in dev), bilingual templates, outbox table + background processor. | M0-4 |
 | [x] M1-4 | Password forgot/reset/change endpoints. | M1-2, M1-3 |
-| [ ] M1-5 | Frontend: auth provider (`/me`), login page, logout, forgot/reset password pages, `RequireRole` guards, 401 handling, language switcher. | M0-6, M1-4 |
+| [x] M1-5 | Frontend: auth provider (`/me`), login page, logout, forgot/reset password pages, `RequireRole` guards, 401 handling, language switcher. | M0-6, M1-4 |
 | [ ] M1-6 | **Practice settings backend**: `PracticeSettings` aggregate with all settings from [settings.md](settings.md) §3 + defaults migration, `ISettingsProvider` with HybridCache + invalidation, `GET/PUT /api/trainer/settings`, `GET /api/public/settings`. Tests incl. validation ranges, concurrency and the currency lock. | M1-1 |
 | [ ] M1-7 | **Settings admin UI** (`/trainer/settings`): grouped form, help texts (de/en), 409 handling. Frontend loads public settings at startup. | M1-6, M1-5 |
 

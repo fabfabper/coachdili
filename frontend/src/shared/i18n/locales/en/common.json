@@ -9,7 +9,8 @@
   },
   "home": {
     "title": "Welcome to CoachDili",
-    "intro": "Packages, appointments and payments for your personal training in one place."
+    "intro": "Packages, appointments and payments for your personal training in one place.",
+    "login": "Sign in"
   },
   "trainerHome": {
     "title": "Overview",
@@ -28,5 +29,13 @@
     "title": "Something went wrong",
     "text": "Please reload the page. If the problem persists, try again later.",
     "backHome": "Back to home"
+  },
+  "retry": "Try again",
+  "language": {
+    "label": "Language",
+    "names": {
+      "de": "Deutsch",
+      "en": "English"
+    }
   }
 }

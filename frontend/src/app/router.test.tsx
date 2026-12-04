@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { signInAs } from '@/test/auth';
 import { renderApp } from '@/test/renderWithProviders';
 
 describe('routes', () => {
@@ -9,6 +10,8 @@ describe('routes', () => {
     ['/client', 'Mein Bereich'],
     ['/does-not-exist', 'Seite nicht gefunden'],
   ])('renders the page for %s inside its layout', async (route, heading) => {
+    if (route === '/client') signInAs('Client');
+    else signInAs('Trainer');
     renderApp(route);
 
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
@@ -17,6 +20,7 @@ describe('routes', () => {
   });
 
   it('shows the trainer navigation with the current page marked', async () => {
+    signInAs('Trainer');
     renderApp('/trainer');
 
     const navigation = await screen.findByRole('navigation', { name: 'Hauptnavigation' });

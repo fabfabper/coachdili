@@ -30,12 +30,31 @@ export function readCookie(name: string): string | undefined {
   return entry === undefined ? undefined : decodeURIComponent(entry.slice(prefix.length));
 }
 
+export const ANTIFORGERY_PATH = '/api/auth/antiforgery';
+
+let pendingTokenRequest: Promise<unknown> | undefined;
+
+/** The XSRF cookie is issued by the API on demand; fetch it once if the browser has none yet. */
+async function readOrRequestXsrfToken(): Promise<string | undefined> {
+  const token = readCookie(XSRF_COOKIE_NAME);
+  if (token !== undefined) {
+    return token;
+  }
+  pendingTokenRequest ??= globalThis
+    .fetch(new URL(ANTIFORGERY_PATH, globalThis.location.origin), { credentials: 'same-origin' })
+    .finally(() => {
+      pendingTokenRequest = undefined;
+    });
+  await pendingTokenRequest;
+  return readCookie(XSRF_COOKIE_NAME);
+}
+
 const xsrfMiddleware: Middleware = {
-  onRequest({ request }) {
+  async onRequest({ request }) {
     if (SAFE_METHODS.has(request.method)) {
       return undefined;
     }
-    const token = readCookie(XSRF_COOKIE_NAME);
+    const token = await readOrRequestXsrfToken();
     if (token !== undefined) {
       request.headers.set(XSRF_HEADER_NAME, token);
     }

@@ -1,8 +1,10 @@
 import { createInstance } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
+import deAuth from './locales/de/auth.json';
 import deCommon from './locales/de/common.json';
 import deErrors from './locales/de/errors.json';
+import enAuth from './locales/en/auth.json';
 import enCommon from './locales/en/common.json';
 import enErrors from './locales/en/errors.json';
 
@@ -11,8 +13,8 @@ export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = 'de';
 
 export const resources = {
-  de: { common: deCommon, errors: deErrors },
-  en: { common: enCommon, errors: enErrors },
+  de: { common: deCommon, errors: deErrors, auth: deAuth },
+  en: { common: enCommon, errors: enErrors, auth: enAuth },
 } as const;
 
 export const i18n = createInstance();
@@ -28,7 +30,7 @@ void i18n
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
     fallbackLng: DEFAULT_LANGUAGE,
-    ns: ['common', 'errors'],
+    ns: ['common', 'errors', 'auth'],
     defaultNS: 'common',
     initAsync: false,
     interpolation: { escapeValue: false },

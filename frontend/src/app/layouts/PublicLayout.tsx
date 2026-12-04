@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Outlet } from 'react-router';
 import { AppShell } from '@/shared/ui/AppShell';
-import { routePaths } from '../routePaths';
+import { LanguageSwitcher } from '@/shared/ui/LanguageSwitcher';
+import { routePaths } from '@/shared/routing/routePaths';
 
 export function PublicLayout() {
   const { t } = useTranslation();
@@ -11,6 +12,7 @@ export function PublicLayout() {
       homeHref={routePaths.home}
       navLabel={t('nav.label')}
       navItems={[]}
+      actions={<LanguageSwitcher />}
     >
       <Outlet />
     </AppShell>

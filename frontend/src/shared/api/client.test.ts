@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TEST_XSRF_TOKEN } from '@/test/handlers';
 import { server } from '@/test/server';
 import { ApiError } from './ApiError';
 import { createApiClient, onUnauthorized, unwrap, XSRF_HEADER_NAME } from './client';
@@ -81,6 +82,20 @@ describe('api client', () => {
     await unwrap(client.POST('/api/things', { body: { name: 'x' } }));
 
     expect(header).toBe('token/with+chars');
+  });
+
+  it('requests an XSRF token first when the browser has none yet', async () => {
+    let header: string | null = null;
+    server.use(
+      http.post('/api/things', ({ request }) => {
+        header = request.headers.get(XSRF_HEADER_NAME);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    await unwrap(client.POST('/api/things', { body: { name: 'x' } }));
+
+    expect(header).toBe(TEST_XSRF_TOKEN);
   });
 
   it('does not send the XSRF header on safe requests', async () => {
