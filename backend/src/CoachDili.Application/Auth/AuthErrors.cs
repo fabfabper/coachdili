@@ -23,4 +23,8 @@ public static class AuthErrors
     public const string PasswordTooShortCode = "Auth.PasswordTooShort";
     public const string PasswordInvalidCode = "Auth.PasswordInvalid";
     public const string CurrentPasswordIncorrectCode = "Auth.CurrentPasswordIncorrect";
+
+    /// <summary>Invalid, expired or already used token (reported on the <c>token</c> field).</summary>
+    public static ValidationError InvalidToken() =>
+        new(new Dictionary<string, string[]> { ["token"] = [InvalidTokenCode] });
 }

@@ -53,14 +53,16 @@ Values written as `Setting.Name` are **practice settings stored in the database*
 | `DateOfBirth` | optional `DateOnly`, between 1900-01-01 and today |
 | `PreferredLanguage` | `de` \| `en`, default `Practice.DefaultLanguage`. Used for emails and Stripe Checkout locale. |
 | `TrainerNotes` | optional, max 4000. **Sensitive** (may contain health info). Trainer-only, never returned to clients, never logged, never sent to Stripe. |
-| `UserId` | nullable link to the Identity user, set when the invitation is accepted |
+| `UserId` | nullable link to the Identity user, set when the client is first invited |
+| `InvitationStatus` | `NotInvited`, `Pending` (invitation sent, no password yet), `Accepted` (can log in). `InvitedAt` = time of the latest invitation |
 | `Status` | `Active`, `Archived` |
 
 Rules:
 - Email must be unique among all clients (archived included).
 - Archived clients cannot log in, buy or book, and are hidden from default lists. Archiving cancels all **future** appointments (releasing their credits) and expires open orders.
 - A client can be reactivated.
-- Changing a client's email also changes the login email (via `IIdentityService`) and requires reconfirmation.
+- Changing a client's email also changes the login email (via `IIdentityService`). **(default)** No reconfirmation of the new address: the trainer enters it and is trusted; the confirmation state of the login is kept.
+- The trainer can (re-)invite a client unless the client is archived or has already accepted. Re-inviting invalidates older links. Archiving blocks the login (existing sessions end within the security stamp interval); reactivating lifts the block. A password reset does not lift it.
 
 ### 4.2 Product (`Package` aggregate)
 One aggregate for packages and single sessions, distinguished by `Kind`.

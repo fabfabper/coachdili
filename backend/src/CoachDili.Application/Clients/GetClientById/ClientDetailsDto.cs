@@ -4,7 +4,7 @@ namespace CoachDili.Application.Clients.GetClientById;
 
 /// <summary>Trainer view of a client, including the sensitive <see cref="TrainerNotes"/>.</summary>
 /// <param name="PreferredLanguage"><c>de</c> or <c>en</c>.</param>
-/// <param name="HasLogin">True once the client accepted the invitation.</param>
+/// <param name="InvitedAt">When the latest invitation was sent.</param>
 public sealed record ClientDetailsDto(
     Guid Id,
     string FirstName,
@@ -15,5 +15,6 @@ public sealed record ClientDetailsDto(
     string PreferredLanguage,
     string? TrainerNotes,
     ClientStatus Status,
-    bool HasLogin,
+    InvitationStatus InvitationStatus,
+    DateTimeOffset? InvitedAt,
     DateTimeOffset CreatedAt);

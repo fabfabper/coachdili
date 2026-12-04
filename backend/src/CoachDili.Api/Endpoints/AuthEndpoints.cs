@@ -1,5 +1,6 @@
 using CoachDili.Api.Infrastructure;
 using CoachDili.Application.Abstractions.Messaging;
+using CoachDili.Application.Auth.AcceptInvitation;
 using CoachDili.Application.Auth.ChangePassword;
 using CoachDili.Application.Auth.ForgotPassword;
 using CoachDili.Application.Auth.GetCurrentUser;
@@ -71,6 +72,26 @@ internal sealed class AuthEndpoints : IEndpointGroup
             .WithName("GetCurrentUser")
             .RequireAuthorization(Policies.Authenticated);
 
+        group.MapPost("/invitations/accept", async Task<Results<NoContent, ProblemHttpResult>> (
+                AcceptInvitationRequest request,
+                ICommandHandler<AcceptInvitationCommand> handler,
+                HttpContext httpContext,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.Handle(request.ToCommand(), cancellationToken);
+                if (result.IsFailure)
+                {
+                    return result.ToProblem();
+                }
+
+                // Signed in now: the antiforgery token must be bound to the new identity.
+                httpContext.IssueRequestTokenCookie();
+                return TypedResults.NoContent();
+            })
+            .WithName("AcceptInvitation")
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.Auth);
+
         var password = group.MapGroup("/password");
 
         password.MapPost("/forgot", async Task<Results<Accepted, ProblemHttpResult>> (
@@ -125,6 +146,12 @@ public sealed record ForgotPasswordRequest(string Email, string? Language)
 public sealed record ResetPasswordRequest(string Email, string Token, string NewPassword)
 {
     public ResetPasswordCommand ToCommand() => new(Email, Token, NewPassword);
+}
+
+/// <param name="Token">The token from the invitation link, unchanged.</param>
+public sealed record AcceptInvitationRequest(Guid UserId, string Token, string Password)
+{
+    public AcceptInvitationCommand ToCommand() => new(UserId, Token, Password);
 }
 
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword)

@@ -25,7 +25,8 @@ internal sealed class GetClientByIdQueryHandler(IAppDbContext db) : IQueryHandle
                 c.PreferredLanguage == Language.En ? "en" : "de",
                 c.TrainerNotes,
                 c.Status,
-                c.UserId != null,
+                c.InvitationStatus,
+                c.InvitedAt,
                 c.CreatedAt))
             .SingleOrDefaultAsync(cancellationToken);
 

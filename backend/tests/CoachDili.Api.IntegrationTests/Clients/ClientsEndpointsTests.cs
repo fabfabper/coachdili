@@ -40,7 +40,7 @@ public sealed class ClientsEndpointsTests(ApiFactory factory) : IntegrationTestB
         client.ShouldNotBeNull();
         client.ShouldBe(new ClientDetailsDto(
             id, "Anna", "Muster", "anna.muster@example.com", "+41 79 123 45 67", new DateOnly(1990, 5, 17), "de", "Knee",
-            ClientStatus.Active, HasLogin: false, client.CreatedAt));
+            ClientStatus.Active, InvitationStatus.NotInvited, InvitedAt: null, client.CreatedAt));
     }
 
     [Fact]
@@ -152,6 +152,7 @@ public sealed class ClientsEndpointsTests(ApiFactory factory) : IntegrationTestB
     [InlineData("PUT", "")]
     [InlineData("POST", "/archive")]
     [InlineData("POST", "/reactivate")]
+    [InlineData("POST", "/invite")]
     public async Task Commands_UnknownClient_Return404(string method, string suffix)
     {
         var trainer = await SignInAsTrainerAsync();
@@ -250,6 +251,7 @@ public sealed class ClientsEndpointsTests(ApiFactory factory) : IntegrationTestB
     [InlineData("PUT", "/00000000-0000-0000-0000-000000000001")]
     [InlineData("POST", "/00000000-0000-0000-0000-000000000001/archive")]
     [InlineData("POST", "/00000000-0000-0000-0000-000000000001/reactivate")]
+    [InlineData("POST", "/00000000-0000-0000-0000-000000000001/invite")]
     public async Task Endpoints_RequireTheTrainerRole(string method, string suffix)
     {
         var anonymous = await SendAsync(CreateHttpsClient(), method, suffix);

@@ -9,4 +9,4 @@ public sealed record ClientListItemDto(
     string Email,
     string? Phone,
     ClientStatus Status,
-    bool HasLogin);
+    InvitationStatus InvitationStatus);

@@ -47,7 +47,7 @@ public sealed class ClientPersistenceTests(ApiFactory factory) : IntegrationTest
     public async Task SaveChanges_UnknownUserId_ViolatesForeignKey()
     {
         var client = NewClient("anna@example.com");
-        client.LinkUser(Guid.NewGuid());
+        client.Invite(Guid.NewGuid(), DateTimeOffset.UtcNow);
 
         await Should.ThrowAsync<DbUpdateException>(SaveAsync(client));
     }

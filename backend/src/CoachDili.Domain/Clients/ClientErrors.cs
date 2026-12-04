@@ -24,5 +24,14 @@ public static class ClientErrors
     public static readonly Error AlreadyLinkedToAnotherUser =
         Error.Conflict("Clients.AlreadyLinkedToAnotherUser", "The client is already linked to another user account.");
 
+    public static readonly Error InvitationAlreadyAccepted =
+        Error.Conflict("Clients.InvitationAlreadyAccepted", "The client has already accepted an invitation and can log in.");
+
+    public static readonly Error InvitationNotPending =
+        Error.Conflict("Clients.InvitationNotPending", "The client has no pending invitation.");
+
+    public static readonly Error EmailUsedByAnotherAccount =
+        Error.Conflict("Clients.EmailUsedByAnotherAccount", "Another user account already uses this email address.");
+
     public static Error NotFound(Guid id) => Error.NotFound("Clients.NotFound", $"Client '{id}' was not found.");
 }

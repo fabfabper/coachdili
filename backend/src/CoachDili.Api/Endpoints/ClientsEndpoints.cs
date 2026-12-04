@@ -5,6 +5,7 @@ using CoachDili.Application.Clients.ArchiveClient;
 using CoachDili.Application.Clients.CreateClient;
 using CoachDili.Application.Clients.GetClientById;
 using CoachDili.Application.Clients.GetClients;
+using CoachDili.Application.Clients.InviteClient;
 using CoachDili.Application.Clients.ReactivateClient;
 using CoachDili.Application.Clients.UpdateClient;
 using CoachDili.Domain.Abstractions;
@@ -83,6 +84,13 @@ internal sealed class ClientsEndpoints : IEndpointGroup
                 CancellationToken cancellationToken) =>
                 ToNoContent(await handler.Handle(new ReactivateClientCommand(id), cancellationToken)))
             .WithName("ReactivateClient");
+
+        group.MapPost("/{id:guid}/invite", async Task<Results<NoContent, ProblemHttpResult>> (
+                Guid id,
+                ICommandHandler<InviteClientCommand> handler,
+                CancellationToken cancellationToken) =>
+                ToNoContent(await handler.Handle(new InviteClientCommand(id), cancellationToken)))
+            .WithName("InviteClient");
     }
 
     private static Results<NoContent, ProblemHttpResult> ToNoContent(Result result) =>

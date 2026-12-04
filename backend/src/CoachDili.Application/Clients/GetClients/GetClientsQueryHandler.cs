@@ -48,7 +48,7 @@ internal sealed class GetClientsQueryHandler(IAppDbContext db) : IQueryHandler<G
         };
 
         var items = clients.Select(c => new ClientListItemDto(
-            c.Id.Value, c.FirstName, c.LastName, c.Email, c.Phone, c.Status, c.UserId != null));
+            c.Id.Value, c.FirstName, c.LastName, c.Email, c.Phone, c.Status, c.InvitationStatus));
 
         return await items.ToPagedListAsync(query.Page, query.PageSize, cancellationToken);
     }

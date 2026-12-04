@@ -39,8 +39,13 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
     /// <summary>Sensitive (may contain health info): trainer-only, never logged, never sent to clients or Stripe.</summary>
     public string? TrainerNotes { get; private set; }
 
-    /// <summary>The Identity user, set when the client accepts the invitation.</summary>
+    /// <summary>The Identity user, created when the client is first invited.</summary>
     public Guid? UserId { get; private set; }
+
+    public InvitationStatus InvitationStatus { get; private set; }
+
+    /// <summary>When the latest invitation was sent.</summary>
+    public DateTimeOffset? InvitedAt { get; private set; }
 
     public ClientStatus Status { get; private set; }
 
@@ -75,12 +80,13 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
         {
             PreferredLanguage = preferredLanguage,
             Status = ClientStatus.Active,
+            InvitationStatus = InvitationStatus.NotInvited,
         };
         client.Apply(details.Value);
         return client;
     }
 
-    /// <summary>Trainer edit of all master data. An email change raises <see cref="ClientEmailChanged"/>.</summary>
+    /// <summary>Trainer edit of all master data.</summary>
     public Result Update(
         string? firstName,
         string? lastName,
@@ -97,15 +103,8 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
             return details.Error;
         }
 
-        var emailChanged = details.Value.Email != Email;
         Apply(details.Value);
         PreferredLanguage = preferredLanguage;
-
-        if (emailChanged)
-        {
-            Raise(new ClientEmailChanged(Id, UserId));
-        }
-
         return Result.Success();
     }
 
@@ -147,12 +146,24 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
         return Result.Success();
     }
 
-    /// <summary>Links the login created by the invitation. Idempotent for the same user.</summary>
-    public Result LinkUser(Guid userId)
+    /// <summary>Whether an invitation may be sent now (checked before the login is created).</summary>
+    public Result CanBeInvited()
     {
         if (IsArchived)
         {
             return ClientErrors.Archived;
+        }
+
+        return InvitationStatus == InvitationStatus.Accepted ? ClientErrors.InvitationAlreadyAccepted : Result.Success();
+    }
+
+    /// <summary>Records a (re-)invitation for the login <paramref name="userId"/>.</summary>
+    public Result Invite(Guid userId, DateTimeOffset now)
+    {
+        var allowed = CanBeInvited();
+        if (allowed.IsFailure)
+        {
+            return allowed;
         }
 
         if (UserId is { } existing && existing != userId)
@@ -161,6 +172,24 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
         }
 
         UserId = userId;
+        InvitationStatus = InvitationStatus.Pending;
+        InvitedAt = now;
+        return Result.Success();
+    }
+
+    public Result AcceptInvitation()
+    {
+        if (IsArchived)
+        {
+            return ClientErrors.Archived;
+        }
+
+        if (InvitationStatus != InvitationStatus.Pending)
+        {
+            return ClientErrors.InvitationNotPending;
+        }
+
+        InvitationStatus = InvitationStatus.Accepted;
         return Result.Success();
     }
 

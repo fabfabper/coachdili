@@ -1,4 +1,5 @@
 using CoachDili.Application.Abstractions.Data;
+using CoachDili.Application.Abstractions.Identity;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Domain.Abstractions;
@@ -8,7 +9,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CoachDili.Application.Clients.UpdateClient;
 
-internal sealed class UpdateClientCommandHandler(IAppDbContext db, ISettingsProvider settingsProvider, TimeProvider clock)
+internal sealed class UpdateClientCommandHandler(
+    IAppDbContext db,
+    ISettingsProvider settingsProvider,
+    IIdentityService identityService,
+    TimeProvider clock)
     : ICommandHandler<UpdateClientCommand>
 {
     public async Task<Result> Handle(UpdateClientCommand command, CancellationToken cancellationToken)
@@ -20,6 +25,7 @@ internal sealed class UpdateClientCommandHandler(IAppDbContext db, ISettingsProv
             return ClientErrors.NotFound(command.ClientId);
         }
 
+        var previousEmail = client.Email;
         var settings = await settingsProvider.GetAsync(cancellationToken);
         var updated = client.Update(
             command.FirstName,
@@ -40,6 +46,9 @@ internal sealed class UpdateClientCommandHandler(IAppDbContext db, ISettingsProv
             return ClientErrors.EmailAlreadyInUse;
         }
 
-        return Result.Success();
+        // The login email follows the client email (docs/domain.md §4.1).
+        return client.Email != previousEmail && client.UserId is { } userId
+            ? await identityService.ChangeEmailAsync(userId, client.Email, cancellationToken)
+            : Result.Success();
     }
 }

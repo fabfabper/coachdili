@@ -27,6 +27,8 @@ public sealed class ClientTests
         client.TrainerNotes.ShouldBe("Knee");
         client.Status.ShouldBe(ClientStatus.Active);
         client.UserId.ShouldBeNull();
+        client.InvitationStatus.ShouldBe(InvitationStatus.NotInvited);
+        client.InvitedAt.ShouldBeNull();
         client.DomainEvents.ShouldBeEmpty();
     }
 
@@ -113,28 +115,6 @@ public sealed class ClientTests
     }
 
     [Fact]
-    public void Update_EmailChanged_RaisesClientEmailChanged()
-    {
-        var userId = Guid.NewGuid();
-        var client = new ClientBuilder().LinkedTo(userId).Build();
-
-        client.Update("Anna", "Muster", "NEW@example.com", null, null, Language.De, null, _today).IsSuccess.ShouldBeTrue();
-
-        client.Email.ShouldBe("new@example.com");
-        client.DomainEvents.ShouldBe([new ClientEmailChanged(client.Id, userId)]);
-    }
-
-    [Fact]
-    public void Update_EmailDiffersOnlyInCase_DoesNotRaiseEvent()
-    {
-        var client = new ClientBuilder().Build();
-
-        client.Update("Anna", "Muster", "Anna.Muster@Example.com", null, null, Language.De, null, _today).IsSuccess.ShouldBeTrue();
-
-        client.DomainEvents.ShouldBeEmpty();
-    }
-
-    [Fact]
     public void Update_InvalidInput_LeavesClientUnchanged()
     {
         var client = new ClientBuilder().Build();
@@ -175,7 +155,7 @@ public sealed class ClientTests
     public void Archive_ActiveClient_ArchivesAndRaisesEvent()
     {
         var userId = Guid.NewGuid();
-        var client = new ClientBuilder().LinkedTo(userId).Build();
+        var client = new ClientBuilder().Invited(userId).Build();
 
         client.Archive().IsSuccess.ShouldBeTrue();
 
@@ -209,28 +189,79 @@ public sealed class ClientTests
         new ClientBuilder().Build().Reactivate().Error.ShouldBe(ClientErrors.NotArchived);
 
     [Fact]
-    public void LinkUser_UnlinkedClient_SetsUserId()
+    public void Invite_NotInvitedClient_SetsUserAndPendingStatus()
     {
         var client = new ClientBuilder().Build();
         var userId = Guid.NewGuid();
+        var now = new DateTimeOffset(2026, 12, 4, 10, 0, 0, TimeSpan.Zero);
 
-        client.LinkUser(userId).IsSuccess.ShouldBeTrue();
-        client.LinkUser(userId).IsSuccess.ShouldBeTrue();
+        client.Invite(userId, now).IsSuccess.ShouldBeTrue();
 
         client.UserId.ShouldBe(userId);
+        client.InvitationStatus.ShouldBe(InvitationStatus.Pending);
+        client.InvitedAt.ShouldBe(now);
     }
 
     [Fact]
-    public void LinkUser_LinkedToAnotherUser_Fails()
+    public void Invite_PendingInvitation_CanBeResent()
     {
         var userId = Guid.NewGuid();
-        var client = new ClientBuilder().LinkedTo(userId).Build();
+        var client = new ClientBuilder().Invited(userId).Build();
+        var later = new DateTimeOffset(2026, 12, 5, 10, 0, 0, TimeSpan.Zero);
 
-        client.LinkUser(Guid.NewGuid()).Error.ShouldBe(ClientErrors.AlreadyLinkedToAnotherUser);
+        client.Invite(userId, later).IsSuccess.ShouldBeTrue();
+
+        client.InvitedAt.ShouldBe(later);
+        client.InvitationStatus.ShouldBe(InvitationStatus.Pending);
+    }
+
+    [Fact]
+    public void Invite_AnotherUser_Fails()
+    {
+        var userId = Guid.NewGuid();
+        var client = new ClientBuilder().Invited(userId).Build();
+
+        client.Invite(Guid.NewGuid(), DateTimeOffset.UnixEpoch).Error.ShouldBe(ClientErrors.AlreadyLinkedToAnotherUser);
         client.UserId.ShouldBe(userId);
     }
 
     [Fact]
-    public void LinkUser_ArchivedClient_Fails() =>
-        new ClientBuilder().Archived().Build().LinkUser(Guid.NewGuid()).Error.ShouldBe(ClientErrors.Archived);
+    public void Invite_AcceptedInvitation_Fails()
+    {
+        var userId = Guid.NewGuid();
+        var client = new ClientBuilder().WithAcceptedInvitation(userId).Build();
+
+        client.CanBeInvited().Error.ShouldBe(ClientErrors.InvitationAlreadyAccepted);
+        client.Invite(userId, DateTimeOffset.UnixEpoch).Error.ShouldBe(ClientErrors.InvitationAlreadyAccepted);
+    }
+
+    [Fact]
+    public void Invite_ArchivedClient_Fails()
+    {
+        var client = new ClientBuilder().Archived().Build();
+
+        client.CanBeInvited().Error.ShouldBe(ClientErrors.Archived);
+        client.Invite(Guid.NewGuid(), DateTimeOffset.UnixEpoch).Error.ShouldBe(ClientErrors.Archived);
+    }
+
+    [Fact]
+    public void AcceptInvitation_Pending_BecomesAccepted()
+    {
+        var client = new ClientBuilder().Invited(Guid.NewGuid()).Build();
+
+        client.AcceptInvitation().IsSuccess.ShouldBeTrue();
+
+        client.InvitationStatus.ShouldBe(InvitationStatus.Accepted);
+    }
+
+    [Fact]
+    public void AcceptInvitation_NotPending_Fails()
+    {
+        new ClientBuilder().Build().AcceptInvitation().Error.ShouldBe(ClientErrors.InvitationNotPending);
+        new ClientBuilder().WithAcceptedInvitation(Guid.NewGuid()).Build().AcceptInvitation().Error.ShouldBe(ClientErrors.InvitationNotPending);
+    }
+
+    [Fact]
+    public void AcceptInvitation_ArchivedClient_Fails() =>
+        new ClientBuilder().Invited(Guid.NewGuid()).Archived().Build().AcceptInvitation().Error.ShouldBe(ClientErrors.Archived);
 }

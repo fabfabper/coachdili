@@ -25,6 +25,8 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                     preferred_language = table.Column<string>(type: "character varying(2)", maxLength: 2, nullable: false),
                     trainer_notes = table.Column<string>(type: "character varying(4000)", maxLength: 4000, nullable: true),
                     user_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    invitation_status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    invited_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     status = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     created_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     created_by = table.Column<Guid>(type: "uuid", nullable: true),

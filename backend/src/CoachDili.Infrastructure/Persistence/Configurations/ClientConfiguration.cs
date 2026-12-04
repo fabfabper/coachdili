@@ -22,6 +22,7 @@ internal sealed class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(c => c.TrainerNotes).HasMaxLength(Client.TrainerNotesMaxLength);
         builder.Property(c => c.PreferredLanguage).HasConversion<string>().HasMaxLength(2);
         builder.Property(c => c.Status).HasConversion<string>().HasMaxLength(16);
+        builder.Property(c => c.InvitationStatus).HasConversion<string>().HasMaxLength(16);
         builder.HasIndex(c => new { c.Status, c.LastName, c.FirstName });
 
         builder.HasOne<ApplicationUser>()

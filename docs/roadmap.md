@@ -35,7 +35,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 |---|---|---|
 | [x] M2-1 | `Client` aggregate + EF config + migration + domain tests. | M0-4 |
 | [x] M2-2 | Trainer endpoints: create, update, get by id, list (search/paging/status filter), archive, reactivate. | M2-1, M1-1 |
-| [ ] M2-3 | Invitation: `POST /api/trainer/clients/{id}/invite`, `POST /api/auth/invitations/accept`, email; archiving locks the login. | M2-2, M1-3 |
+| [x] M2-3 | Invitation: `POST /api/trainer/clients/{id}/invite`, `POST /api/auth/invitations/accept`, email; archiving locks the login. | M2-2, M1-3 |
 | [ ] M2-4 | Frontend (trainer): client list, detail, create/edit form, archive/reactivate, invite button with status. | M2-3, M1-5 |
 | [ ] M2-5 | Frontend: invitation acceptance page (set password). Client profile page (`/api/me/profile` GET/PUT: phone, language). | M2-3, M1-5 |
 

@@ -11,6 +11,7 @@ internal sealed class ClientBuilder
     private string? _email = "anna.muster@example.com";
     private bool _archived;
     private Guid? _userId;
+    private bool _accepted;
 
     public ClientBuilder WithEmail(string? email)
     {
@@ -24,9 +25,16 @@ internal sealed class ClientBuilder
         return this;
     }
 
-    public ClientBuilder LinkedTo(Guid userId)
+    public ClientBuilder Invited(Guid userId)
     {
         _userId = userId;
+        return this;
+    }
+
+    public ClientBuilder WithAcceptedInvitation(Guid userId)
+    {
+        _userId = userId;
+        _accepted = true;
         return this;
     }
 
@@ -36,7 +44,11 @@ internal sealed class ClientBuilder
 
         if (_userId is { } userId)
         {
-            client.LinkUser(userId).IsSuccess.ShouldBeTrue();
+            client.Invite(userId, DateTimeOffset.UnixEpoch).IsSuccess.ShouldBeTrue();
+            if (_accepted)
+            {
+                client.AcceptInvitation().IsSuccess.ShouldBeTrue();
+            }
         }
 
         if (_archived)
