@@ -49,8 +49,8 @@ Values written as `Setting.Name` are **practice settings stored in the database*
 | `Id` | `ClientId` |
 | `FirstName`, `LastName` | required, max 100 |
 | `Email` | required, unique (case-insensitive), max 256 |
-| `Phone` | optional, E.164 if possible |
-| `DateOfBirth` | optional `DateOnly` |
+| `Phone` | optional, max 32. E.164 preferred; common formats (`079 123 45 67`) are accepted: optional leading `+`, then digits, spaces, `()-/`, 5–15 digits |
+| `DateOfBirth` | optional `DateOnly`, between 1900-01-01 and today |
 | `PreferredLanguage` | `de` \| `en`, default `Practice.DefaultLanguage`. Used for emails and Stripe Checkout locale. |
 | `TrainerNotes` | optional, max 4000. **Sensitive** (may contain health info). Trainer-only, never returned to clients, never logged, never sent to Stripe. |
 | `UserId` | nullable link to the Identity user, set when the invitation is accepted |
