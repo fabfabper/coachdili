@@ -2,7 +2,6 @@ using CoachDili.Api.Infrastructure;
 using CoachDili.Application.Abstractions.Identity;
 using CoachDili.Domain.Abstractions;
 using CoachDili.Infrastructure.Identity;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -11,8 +10,6 @@ using Microsoft.AspNetCore.Routing;
 namespace CoachDili.Api.IntegrationTests.TestUtilities;
 
 public sealed record EchoRequest(ErrorType Type);
-
-public sealed record AntiforgeryTokenResponse(string Token);
 
 public sealed record CurrentUserResponse(Guid? UserId, bool IsTrainer, Guid? ClientId);
 
@@ -53,10 +50,6 @@ internal sealed class TestEndpoints : IEndpointGroup
         });
 
         var api = app.MapGroup("/api/test");
-
-        api.MapGet("/antiforgery-token", (HttpContext context, IAntiforgery antiforgery) =>
-                TypedResults.Ok(new AntiforgeryTokenResponse(antiforgery.GetAndStoreTokens(context).RequestToken!)))
-            .AllowAnonymous();
 
         api.MapPost("/echo", (EchoRequest request) => TypedResults.Ok(request)).AllowAnonymous();
 

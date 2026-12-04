@@ -16,6 +16,8 @@ public sealed class ErrorHandlingTests(ApiFactory factory)
 
     [Theory]
     [InlineData(ErrorType.Validation, HttpStatusCode.BadRequest)]
+    [InlineData(ErrorType.Unauthorized, HttpStatusCode.Unauthorized)]
+    [InlineData(ErrorType.Locked, HttpStatusCode.Locked)]
     [InlineData(ErrorType.Forbidden, HttpStatusCode.Forbidden)]
     [InlineData(ErrorType.NotFound, HttpStatusCode.NotFound)]
     [InlineData(ErrorType.Conflict, HttpStatusCode.Conflict)]

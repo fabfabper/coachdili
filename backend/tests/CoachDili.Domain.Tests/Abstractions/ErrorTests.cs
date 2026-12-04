@@ -14,6 +14,8 @@ public sealed class ErrorTests
         { Error.Problem, ErrorType.Problem },
         { Error.Forbidden, ErrorType.Forbidden },
         { Error.Unavailable, ErrorType.Unavailable },
+        { Error.Unauthorized, ErrorType.Unauthorized },
+        { Error.Locked, ErrorType.Locked },
     };
 
     [Theory]

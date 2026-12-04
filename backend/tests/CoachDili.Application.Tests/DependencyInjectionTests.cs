@@ -1,4 +1,5 @@
 using CoachDili.Application.Abstractions.Data;
+using CoachDili.Application.Abstractions.Identity;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Tests.TestUtilities;
 using CoachDili.Domain.Abstractions;
@@ -72,6 +73,10 @@ public sealed class DependencyInjectionTests
         var services = new ServiceCollection();
         services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         services.AddScoped(_ => _dbContext);
+        // Ports implemented by Infrastructure, needed by the application's own handlers.
+        services.AddScoped(_ => Substitute.For<ICurrentUser>());
+        services.AddScoped(_ => Substitute.For<IIdentityService>());
+        services.AddScoped(_ => Substitute.For<ISignInService>());
         services.AddScoped(_ => _commandHandler);
         services.AddScoped(_ => _queryHandler);
         services.AddScoped<IValidator<TestCommand>, TestCommandValidator>();

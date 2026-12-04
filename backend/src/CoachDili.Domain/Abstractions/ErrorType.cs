@@ -9,4 +9,6 @@ public enum ErrorType
     Problem,
     Forbidden,
     Unavailable,
+    Unauthorized,
+    Locked,
 }

@@ -1,10 +1,12 @@
-using System.Net.Http.Json;
+using System.Globalization;
 using System.Security.Claims;
 using CoachDili.Api.Infrastructure;
 using CoachDili.Application.Abstractions.Identity;
 using CoachDili.Infrastructure.Identity;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
@@ -29,47 +31,80 @@ public abstract class IntegrationTestBase(ApiFactory factory) : IAsyncLifetime
     }
 
     // The auth and antiforgery cookies are __Host- cookies (Secure), so the client must use https.
-    protected HttpClient CreateHttpsClient() =>
-        Factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+    protected HttpClient CreateHttpsClient() => CreateHttpsClient(Factory);
+
+    protected static HttpClient CreateHttpsClient(WebApplicationFactory<Program> factory) =>
+        factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+
+    /// <summary>A separate host whose auth rate limit is <paramref name="permitLimit"/> (the shared host's limit is very high).</summary>
+    protected WebApplicationFactory<Program> CreateFactoryWithAuthRateLimit(int permitLimit) =>
+        Factory.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, configuration) =>
+            configuration.AddInMemoryCollection(
+                [new("RateLimiting:AuthPermitLimit", permitLimit.ToString(CultureInfo.InvariantCulture))])));
 
     protected Task<TestUser> SignInAsTrainerAsync() => SignInAsync(Roles.Trainer, clientId: null);
 
     protected Task<TestUser> SignInAsClientAsync(Guid clientId) => SignInAsync(Roles.Client, clientId);
 
+    /// <summary>Calls <c>GET /api/auth/antiforgery</c> and returns the token from the <c>XSRF-TOKEN</c> cookie.</summary>
     protected static async Task<string> GetAntiforgeryTokenAsync(HttpClient client)
     {
-        var response = await client.GetFromJsonAsync<AntiforgeryTokenResponse>("/api/test/antiforgery-token", CancellationToken);
-        return response!.Token;
+        var response = await client.GetAsync("/api/auth/antiforgery", CancellationToken);
+        response.EnsureSuccessStatusCode();
+        return GetCookieValue(response, AntiforgeryExtensions.RequestTokenCookieName).ShouldNotBeNull();
     }
 
-    private async Task<TestUser> SignInAsync(string role, Guid? clientId)
+    protected static void SetAntiforgeryHeader(HttpClient client, string token)
     {
-        var userId = await CreateUserAsync(role, clientId);
-        var client = CreateHttpsClient();
-
-        var signIn = await client.PostAsync($"/test/sign-in/{userId}", content: null, CancellationToken);
-        signIn.IsSuccessStatusCode.ShouldBeTrue();
-
-        // The antiforgery token is bound to the signed-in identity, so fetch it after signing in.
-        client.DefaultRequestHeaders.Add(AntiforgeryExtensions.HeaderName, await GetAntiforgeryTokenAsync(client));
-        return new TestUser(userId, client);
+        client.DefaultRequestHeaders.Remove(AntiforgeryExtensions.HeaderName);
+        client.DefaultRequestHeaders.Add(AntiforgeryExtensions.HeaderName, token);
     }
 
-    private async Task<Guid> CreateUserAsync(string role, Guid? clientId)
+    /// <summary>The raw <c>Set-Cookie</c> header for <paramref name="name"/>, or null.</summary>
+    protected static string? FindSetCookie(HttpResponseMessage response, string name) =>
+        response.Headers.TryGetValues("Set-Cookie", out var cookies)
+            ? cookies.SingleOrDefault(c => c.StartsWith(name + "=", StringComparison.Ordinal))
+            : null;
+
+    protected static string? GetCookieValue(HttpResponseMessage response, string name) =>
+        FindSetCookie(response, name) is { } cookie
+            ? Uri.UnescapeDataString(cookie[(name.Length + 1)..].Split(';')[0])
+            : null;
+
+    /// <summary>Creates a user directly via Identity. Without <paramref name="password"/> the user cannot log in.</summary>
+    protected async Task<Guid> CreateUserAsync(
+        string email,
+        string role,
+        string? password = null,
+        Guid? clientId = null,
+        bool emailConfirmed = true)
     {
         await using var scope = Factory.Services.CreateAsyncScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-        var email = $"{role}-{Guid.NewGuid():N}@test.local";
-        var user = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
-        (await users.CreateAsync(user)).Succeeded.ShouldBeTrue();
+        var user = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = emailConfirmed };
+        var created = password is null ? await users.CreateAsync(user) : await users.CreateAsync(user, password);
+        created.Succeeded.ShouldBeTrue();
         (await users.AddToRoleAsync(user, role)).Succeeded.ShouldBeTrue();
         if (clientId is { } id)
         {
-            var claim = new Claim(CoachDiliClaimTypes.ClientId, id.ToString());
-            (await users.AddClaimAsync(user, claim)).Succeeded.ShouldBeTrue();
+            (await users.AddClaimAsync(user, new Claim(CoachDiliClaimTypes.ClientId, id.ToString()))).Succeeded.ShouldBeTrue();
         }
 
         return user.Id;
+    }
+
+    private async Task<TestUser> SignInAsync(string role, Guid? clientId)
+    {
+        var userId = await CreateUserAsync($"{role}-{Guid.NewGuid():N}@test.local", role, clientId: clientId);
+        var client = CreateHttpsClient();
+
+        // Test-only shortcut that skips password hashing; the real login is covered by AuthEndpointsTests.
+        var signIn = await client.PostAsync($"/test/sign-in/{userId}", content: null, CancellationToken);
+        signIn.IsSuccessStatusCode.ShouldBeTrue();
+
+        // The antiforgery token is bound to the signed-in identity, so fetch it after signing in.
+        SetAntiforgeryHeader(client, await GetAntiforgeryTokenAsync(client));
+        return new TestUser(userId, client);
     }
 }

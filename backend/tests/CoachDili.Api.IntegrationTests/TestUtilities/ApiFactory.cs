@@ -79,7 +79,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         // Added last, so it wins over appsettings.{Environment}.json (some tests run the host as Development).
         builder.ConfigureAppConfiguration((_, configuration) =>
-            configuration.AddInMemoryCollection([new("ConnectionStrings:Database", ConnectionString)]));
+            configuration.AddInMemoryCollection(
+            [
+                new("ConnectionStrings:Database", ConnectionString),
+                // All test requests share one client IP; rate-limit tests use their own host with a low limit.
+                new("RateLimiting:AuthPermitLimit", "10000"),
+            ]));
         builder.ConfigureTestServices(services => services.AddSingleton<IEndpointGroup, TestEndpoints>());
     }
 }

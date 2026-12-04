@@ -23,7 +23,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | ID | Task | Depends on |
 |---|---|---|
 | [x] M1-1 | Identity configuration, cookie settings, roles, trainer seeding, `ICurrentUser`, policies (see [auth.md](auth.md)). | M0-5 |
-| [ ] M1-2 | Auth endpoints: antiforgery, login, logout, me + integration tests (incl. lockout, rate limit). | M1-1 |
+| [x] M1-2 | Auth endpoints: antiforgery, login, logout, me + integration tests (incl. lockout, rate limit). | M1-1 |
 | [ ] M1-3 | Email infrastructure: `IEmailSender` (SMTP → Mailpit in dev), bilingual templates, outbox table + background processor. | M0-4 |
 | [ ] M1-4 | Password forgot/reset/change endpoints. | M1-2, M1-3 |
 | [ ] M1-5 | Frontend: auth provider (`/me`), login page, logout, forgot/reset password pages, `RequireRole` guards, 401 handling, language switcher. | M0-6, M1-4 |

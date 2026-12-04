@@ -18,4 +18,8 @@ public record Error(string Code, string Description, ErrorType Type)
     public static Error Forbidden(string code, string description) => new(code, description, ErrorType.Forbidden);
 
     public static Error Unavailable(string code, string description) => new(code, description, ErrorType.Unavailable);
+
+    public static Error Unauthorized(string code, string description) => new(code, description, ErrorType.Unauthorized);
+
+    public static Error Locked(string code, string description) => new(code, description, ErrorType.Locked);
 }
