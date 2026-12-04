@@ -14,6 +14,19 @@ public sealed class EmailOptions
     public string FromName { get; set; } = "CoachDili";
 }
 
+/// <summary>Where users reach the app (the SPA). Used for links in emails and, later, Stripe return URLs.</summary>
+public sealed class AppOptions
+{
+    public const string SectionName = "App";
+
+    [Required]
+    [Url]
+    public string BaseUrl { get; set; } = string.Empty;
+
+    /// <summary>An absolute URL for a SPA route, e.g. <c>/reset-password</c> with its query string.</summary>
+    public Uri BuildUrl(string pathAndQuery) => new(new Uri(BaseUrl.TrimEnd('/') + "/"), pathAndQuery.TrimStart('/'));
+}
+
 /// <summary>SMTP server. The password is a secret: user-secrets locally, Key Vault / env vars in production.</summary>
 public sealed class SmtpOptions
 {

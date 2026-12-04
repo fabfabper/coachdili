@@ -68,6 +68,14 @@ internal sealed class SignInService(
         hasher.VerifyHashedPassword(dummy, _dummyPasswordHash, password);
     }
 
+    public async Task RefreshSignInAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await userManager.GetUserAsync(httpContextAccessor.HttpContext?.User ?? new ClaimsPrincipal())
+            ?? throw new InvalidOperationException("Refreshing the sign-in requires a signed-in user.");
+        await signInManager.RefreshSignInAsync(user);
+    }
+
     private void SetCurrentPrincipal(ClaimsPrincipal principal)
     {
         var httpContext = httpContextAccessor.HttpContext

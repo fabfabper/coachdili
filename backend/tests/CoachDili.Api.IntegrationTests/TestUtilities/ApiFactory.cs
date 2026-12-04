@@ -87,6 +87,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 new("ConnectionStrings:Database", ConnectionString),
                 // All test requests share one client IP; rate-limit tests use their own host with a low limit.
                 new("RateLimiting:AuthPermitLimit", "10000"),
+                new("App:BaseUrl", "https://coachdili.test"),
                 new("Email:FromAddress", "noreply@test.local"),
                 new("Smtp:Host", "localhost"),
             ]));

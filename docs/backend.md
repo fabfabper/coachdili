@@ -139,9 +139,10 @@ internal sealed class CancelAppointmentCommandHandler(
 ```
 
 ## 10. Emails & outbox
-- Application code sends an email with `IEmailSender.Enqueue(to, language, model)`. `model` is a record implementing `IEmailModel` (Application, e.g. `PasswordResetEmail(Uri ResetLink)`) that holds data only, no text.
+- Application code sends an email with `IEmailSender.Enqueue(to, language, model)`. `model` is a record implementing `IEmailModel` (Application, e.g. `PasswordResetEmail(string Email, string Token)`) that holds data only, no text or URLs.
 - Infrastructure renders it right away with the matching `IEmailTemplate<TModel>` (registered automatically) in German or English, using `EmailLayout.Compose` (HTML + plain text, all text HTML-encoded). The result is added to `app.outbox_messages` and saved with the next `SaveChangesAsync`, so an email is only sent if the change that caused it is committed.
 - `OutboxBackgroundService` runs `OutboxProcessor.ProcessOnceAsync` in a loop. It claims due messages with a lease (`FOR UPDATE SKIP LOCKED`), sends them via SMTP without holding row locks, and retries failures with exponential backoff (`Outbox:*` options). After `Outbox:MaxAttempts` a message is kept unprocessed with `last_error` for inspection. Delivery is at least once.
-- Configuration (infrastructure, not practice settings): `Email:FromAddress`, `Email:FromName`, `Smtp:Host`, `Smtp:Port` (587), `Smtp:UseSsl` (STARTTLS, default true), `Smtp:UserName`, `Smtp:Password` (secret). Development uses Mailpit (`localhost:1025`, UI on http://localhost:8025).
+- Templates build links with `AppOptions.BuildUrl` from `App:BaseUrl` (dev: `http://localhost:5173`).
+- Configuration (infrastructure, not practice settings): `App:BaseUrl`, `Email:FromAddress`, `Email:FromName`, `Smtp:Host`, `Smtp:Port` (587), `Smtp:UseSsl` (STARTTLS, default true), `Smtp:UserName`, `Smtp:Password` (secret). Development uses Mailpit (`localhost:1025`, UI on http://localhost:8025).
 - Never log recipients or email content; the processor logs message IDs and exception types only.
 

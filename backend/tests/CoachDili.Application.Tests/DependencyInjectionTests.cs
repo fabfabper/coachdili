@@ -1,4 +1,5 @@
 using CoachDili.Application.Abstractions.Data;
+using CoachDili.Application.Abstractions.Email;
 using CoachDili.Application.Abstractions.Identity;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Tests.TestUtilities;
@@ -77,6 +78,7 @@ public sealed class DependencyInjectionTests
         services.AddScoped(_ => Substitute.For<ICurrentUser>());
         services.AddScoped(_ => Substitute.For<IIdentityService>());
         services.AddScoped(_ => Substitute.For<ISignInService>());
+        services.AddScoped(_ => Substitute.For<IEmailSender>());
         services.AddScoped(_ => _commandHandler);
         services.AddScoped(_ => _queryHandler);
         services.AddScoped<IValidator<TestCommand>, TestCommandValidator>();

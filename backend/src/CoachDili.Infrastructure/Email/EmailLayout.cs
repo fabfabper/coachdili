@@ -34,7 +34,7 @@ internal static class EmailLayout
     private static string Html(Language language, string subject, IReadOnlyList<string> paragraphs, EmailButton? button, string footer)
     {
         var html = new StringBuilder()
-            .Append("<!doctype html><html lang=\"").Append(language == Language.En ? "en" : "de").Append("\"><head><meta charset=\"utf-8\">")
+            .Append("<!doctype html><html lang=\"").Append(language.ToCode()).Append("\"><head><meta charset=\"utf-8\">")
             .Append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>").Append(Encode(subject)).Append("</title></head>")
             .Append("<body style=\"margin:0;padding:24px 16px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b;\">")
             .Append("<div style=\"max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;padding:24px;\">");
