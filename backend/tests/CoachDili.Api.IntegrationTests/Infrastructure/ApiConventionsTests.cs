@@ -3,8 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using CoachDili.Api.Infrastructure;
 using CoachDili.Api.IntegrationTests.TestUtilities;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using Shouldly;
 
 namespace CoachDili.Api.IntegrationTests.Infrastructure;
@@ -67,10 +65,11 @@ public sealed class ApiConventionsTests(ApiFactory factory) : IntegrationTestBas
     [Fact]
     public async Task Get_AuthRateLimitedEndpoint_Returns429ProblemOncePermitLimitIsExceeded()
     {
-        var limits = Factory.Services.GetRequiredService<IOptions<RateLimitingOptions>>().Value;
-        var client = CreateHttpsClient();
+        const int permitLimit = 2;
+        await using var factory = CreateFactoryWithAuthRateLimit(permitLimit);
+        var client = CreateHttpsClient(factory);
 
-        for (var i = 0; i < limits.AuthPermitLimit; i++)
+        for (var i = 0; i < permitLimit; i++)
         {
             (await client.GetAsync("/api/test/rate-limited", CancellationToken)).StatusCode.ShouldBe(HttpStatusCode.OK);
         }

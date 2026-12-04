@@ -21,6 +21,8 @@ public static class DependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<IIdentityService, IdentityService>();
+        services.AddScoped<ISignInService, SignInService>();
 
         return services
             .AddPersistence(configuration)

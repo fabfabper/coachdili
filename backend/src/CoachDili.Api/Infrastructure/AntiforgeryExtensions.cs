@@ -12,6 +12,9 @@ public static class AntiforgeryExtensions
     public const string HeaderName = "X-XSRF-TOKEN";
     public const string CookieName = "__Host-coachdili-antiforgery";
 
+    /// <summary>Readable by the SPA, which echoes it in <see cref="HeaderName"/>. Not a secret on its own.</summary>
+    public const string RequestTokenCookieName = "XSRF-TOKEN";
+
     public static IServiceCollection AddCoachDiliAntiforgery(this IServiceCollection services) =>
         services.AddAntiforgery(options =>
         {
@@ -34,6 +37,22 @@ public static class AntiforgeryExtensions
         });
 
         return builder;
+    }
+
+    /// <summary>
+    /// Issues a request token for the current <see cref="HttpContext.User"/> as the <see cref="RequestTokenCookieName"/>
+    /// cookie. Must be re-issued whenever the user signs in or out, because tokens are bound to the identity.
+    /// </summary>
+    public static void IssueRequestTokenCookie(this HttpContext httpContext)
+    {
+        var tokens = httpContext.RequestServices.GetRequiredService<IAntiforgery>().GetAndStoreTokens(httpContext);
+        httpContext.Response.Cookies.Append(RequestTokenCookieName, tokens.RequestToken!, new CookieOptions
+        {
+            HttpOnly = false,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Path = "/",
+        });
     }
 
     private static bool IsProtected(string routePattern)

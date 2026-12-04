@@ -47,6 +47,7 @@ services.ConfigureApplicationCookie(o =>
 Cookie auth requires CSRF protection for state-changing requests:
 1. `SameSite=Strict` cookie (primary defence).
 2. ASP.NET Core **antiforgery** with the cookie-to-header pattern: the API sets a readable `XSRF-TOKEN` cookie (`GET /api/auth/antiforgery`, also refreshed after login); the frontend sends it as header `X-XSRF-TOKEN` on every `POST/PUT/PATCH/DELETE`. All mutating `/api` endpoints validate it (endpoint filter applied to the `/api` group). **Exception:** `/api/webhooks/*` is called server-to-server by Stripe, carries no cookie, and is authenticated by verifying the `Stripe-Signature` header instead (see [payments.md](payments.md) §4).
+   - Antiforgery tokens are bound to the signed-in identity, so login and logout re-issue `XSRF-TOKEN` in their response; the SPA always reads the current cookie value.
    - Implementation: `MapEndpointGroups()` adds the filter automatically to every endpoint whose route starts with `/api` (except `/api/webhooks`). Endpoint groups do nothing extra.
 
 ## 4. Auth endpoints (custom, not `MapIdentityApi`)
@@ -55,15 +56,16 @@ Cookie auth requires CSRF protection for state-changing requests:
 
 | Method | Route | Auth | Purpose |
 |---|---|---|---|
-| GET | `/api/auth/antiforgery` | anonymous | Issue XSRF token cookie |
-| POST | `/api/auth/login` | anonymous | `{ email, password, rememberMe }` → sets cookie; 401 on failure (generic message), 423 when locked out |
-| POST | `/api/auth/logout` | authenticated | Clears cookie |
-| GET | `/api/auth/me` | authenticated | `{ userId, email, roles, clientId?, displayName, language }` |
+| GET | `/api/auth/antiforgery` | anonymous | 204; issues the readable `XSRF-TOKEN` cookie |
+| POST | `/api/auth/login` | anonymous | `{ email, password, rememberMe }` → 204, sets the auth cookie (persistent only with `rememberMe`) and a fresh `XSRF-TOKEN`; 401 `Auth.InvalidCredentials` for unknown email, wrong password or unconfirmed email; 423 `Auth.LockedOut` |
+| POST | `/api/auth/logout` | authenticated | 204; clears the auth cookie and issues an anonymous `XSRF-TOKEN` |
+| GET | `/api/auth/me` | authenticated | `{ userId, email, roles, clientId?, displayName, language? }` — until clients exist (M2), `displayName` is the email and `language` is `null` |
 | POST | `/api/auth/invitations/accept` | anonymous | `{ userId, token, password }` → confirms email, sets password, signs in |
 | POST | `/api/auth/password/forgot` | anonymous | `{ email }` → always 202 (no user enumeration) |
 | POST | `/api/auth/password/reset` | anonymous | `{ email, token, newPassword }` |
 | POST | `/api/auth/password/change` | authenticated | `{ currentPassword, newPassword }` |
 
+- Implementation: endpoints in `Api/Endpoints/AuthEndpoints.cs` call Application use cases in `Application/Auth/`, which use the ports `ISignInService` (cookie sign-in/out) and `IIdentityService`. Failed attempts count towards lockout even though the command fails (Identity saves them itself).
 - Rate limiting (ASP.NET Core `RateLimiter`, fixed window per IP) on `login`, `forgot`, `reset`, `invitations/accept`: apply `.RequireRateLimiting(RateLimitPolicies.Auth)`. Limits are security configuration in appsettings (`RateLimiting:AuthPermitLimit`, default 10; `RateLimiting:AuthWindowSeconds`, default 60), not practice settings. Behind a reverse proxy, forwarded headers must be configured so the client IP is used (M5-5).
 - Invitation flow: trainer creates client → trainer clicks "invite" → `IIdentityService` creates an unconfirmed user without password in role `Client`, generates an email-confirmation token → outbox email with link `/invitation?userId=…&token=…&lang=de` (token Base64Url-encoded). Re-inviting invalidates older tokens (update security stamp).
 - 2FA: not in MVP; Identity supports adding TOTP later for the trainer account.

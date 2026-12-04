@@ -87,7 +87,7 @@ public interface IQueryHandler<in TQuery, TResponse> where TQuery : IQuery<TResp
 ## 5. Result & error handling
 
 - Expected failures (validation, not found, conflict, business rule violation, forbidden) are returned as `Result` / `Result<T>` carrying an `Error(Code, Description, ErrorType)` — **no exceptions for control flow**.
-- `ErrorType` → HTTP: `Validation` 400, `NotFound` 404, `Conflict` 409, `Problem` 422 (business rule), `Forbidden` 403, `Unavailable` 503 (external provider such as Stripe down), `Failure` 500.
+- `ErrorType` → HTTP: `Validation` 400, `NotFound` 404, `Conflict` 409, `Problem` 422 (business rule), `Forbidden` 403, `Unavailable` 503 (external provider such as Stripe down), `Unauthorized` 401 (e.g. wrong credentials), `Locked` 423 (account locked out), `Failure` 500.
 - Errors are rendered as RFC 9457 **ProblemDetails**; validation errors include an `errors` dictionary. The error `code` (e.g. `Clients.EmailAlreadyInUse`) is included as extension `code` so the frontend can map it to an i18n key.
 - Unexpected exceptions → global `IExceptionHandler` → 500 ProblemDetails without internal details.
 - Errors are defined as static members per aggregate: `ClientErrors.NotFound(id)`, `ClientPackageErrors.NoCreditsLeft`.

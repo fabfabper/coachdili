@@ -1,0 +1,18 @@
+using CoachDili.Domain.Abstractions;
+
+namespace CoachDili.Application.Auth;
+
+public static class AuthErrors
+{
+    // Deliberately generic: must not reveal whether the email exists.
+    public static readonly Error InvalidCredentials =
+        Error.Unauthorized("Auth.InvalidCredentials", "The email address or password is incorrect.");
+
+    public static readonly Error LockedOut =
+        Error.Locked("Auth.LockedOut", "The account is temporarily locked because of too many failed sign-in attempts.");
+
+    public static readonly Error NotAuthenticated =
+        Error.Unauthorized("Auth.NotAuthenticated", "You are not signed in.");
+
+    public const string PasswordRequiredCode = "Auth.PasswordRequired";
+}

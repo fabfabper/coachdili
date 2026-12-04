@@ -4,9 +4,13 @@
   "Common.ConcurrencyConflict": "Die Daten wurden inzwischen geändert. Bitte lade die Seite neu.",
   "Common.AntiforgeryTokenInvalid": "Deine Sitzung ist abgelaufen. Bitte lade die Seite neu.",
   "Common.RateLimited": "Zu viele Anfragen. Bitte warte einen Moment und versuche es dann nochmals.",
+  "Auth.InvalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
+  "Auth.LockedOut": "Zu viele fehlgeschlagene Anmeldeversuche. Dein Konto ist für einige Minuten gesperrt.",
+  "Auth.NotAuthenticated": "Bitte melde dich an.",
+  "Auth.PasswordRequired": "Bitte gib dein Passwort ein.",
+  "Email.Invalid": "Die E-Mail-Adresse ist ungültig.",
   "Email.Required": "Bitte gib eine E-Mail-Adresse ein.",
   "Email.TooLong": "Die E-Mail-Adresse ist zu lang.",
-  "Email.Invalid": "Die E-Mail-Adresse ist ungültig.",
   "Money.InvalidCurrency": "Die Währung ist ungültig.",
   "Money.TooManyDecimalPlaces": "Der Betrag darf höchstens zwei Nachkommastellen haben."
 }
