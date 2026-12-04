@@ -32,6 +32,10 @@ public sealed record PracticeSettingsDto(
 
     /// <summary>The default language as enum (always valid: it was validated when saved).</summary>
     public Language DefaultLanguage => LanguageCodes.FromCode(Practice.DefaultLanguage) ?? Language.De;
+
+    /// <summary>The calendar date of <paramref name="now"/> in the practice time zone.</summary>
+    public DateOnly Today(DateTimeOffset now) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(Practice.TimeZone)).DateTime);
 }
 
 public sealed record PracticeInfoDto(string Name, string? ContactEmail, string TimeZone, string Currency, string DefaultLanguage);

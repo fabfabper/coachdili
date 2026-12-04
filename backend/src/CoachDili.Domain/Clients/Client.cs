@@ -27,7 +27,8 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
 
     public string LastName { get; private set; } = null!;
 
-    public Email Email { get; private set; } = null!;
+    /// <summary>Normalized (lower case), so uniqueness is case-insensitive.</summary>
+    public string Email { get; private set; } = null!;
 
     public string? Phone { get; private set; }
 
@@ -194,7 +195,7 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
     private sealed record Details(
         string FirstName,
         string LastName,
-        Email Email,
+        string Email,
         string? Phone,
         DateOnly? DateOfBirth,
         string? TrainerNotes)
@@ -218,7 +219,7 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
             errors.Require(last.Length > 0, "lastName", ClientErrors.LastNameRequired)
                 .Require(last.Length <= NameMaxLength, "lastName", ClientErrors.LastNameTooLong);
 
-            var emailResult = Email.Create(email);
+            var emailResult = Common.Email.Create(email);
             if (emailResult.IsFailure)
             {
                 errors.Add("email", emailResult.Error.Code);
@@ -237,7 +238,7 @@ public sealed partial class Client : AggregateRoot<ClientId>, IAuditable
 
             return errors.HasErrors
                 ? errors.ToError()
-                : new Details(first, last, emailResult.Value, phoneResult.Value, dateOfBirth, notes);
+                : new Details(first, last, emailResult.Value.Value, phoneResult.Value, dateOfBirth, notes);
         }
     }
 }

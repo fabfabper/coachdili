@@ -20,7 +20,7 @@ public sealed class ClientTests
         client.Id.Value.ShouldNotBe(Guid.Empty);
         client.FirstName.ShouldBe("Anna");
         client.LastName.ShouldBe("Muster");
-        client.Email.Value.ShouldBe("anna.muster@example.com");
+        client.Email.ShouldBe("anna.muster@example.com");
         client.Phone.ShouldBe("+41 79 123 45 67");
         client.DateOfBirth.ShouldBe(new DateOnly(1990, 5, 17));
         client.PreferredLanguage.ShouldBe(Language.En);
@@ -120,7 +120,7 @@ public sealed class ClientTests
 
         client.Update("Anna", "Muster", "NEW@example.com", null, null, Language.De, null, _today).IsSuccess.ShouldBeTrue();
 
-        client.Email.Value.ShouldBe("new@example.com");
+        client.Email.ShouldBe("new@example.com");
         client.DomainEvents.ShouldBe([new ClientEmailChanged(client.Id, userId)]);
     }
 
@@ -143,7 +143,7 @@ public sealed class ClientTests
 
         result.Error.ShouldBeOfType<ValidationError>().Errors.Keys.ShouldBe(["firstName"]);
         client.FirstName.ShouldBe("Anna");
-        client.Email.Value.ShouldBe("anna.muster@example.com");
+        client.Email.ShouldBe("anna.muster@example.com");
         client.PreferredLanguage.ShouldBe(Language.De);
     }
 

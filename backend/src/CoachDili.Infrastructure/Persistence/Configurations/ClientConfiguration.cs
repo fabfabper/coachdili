@@ -16,9 +16,7 @@ internal sealed class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(c => c.FirstName).HasMaxLength(Client.NameMaxLength);
         builder.Property(c => c.LastName).HasMaxLength(Client.NameMaxLength);
         // Email is stored normalized (lower case), so a plain unique index enforces case-insensitive uniqueness.
-        builder.Property(c => c.Email)
-            .HasConversion(email => email.Value, value => Domain.Common.Email.Create(value).Value)
-            .HasMaxLength(Domain.Common.Email.MaxLength);
+        builder.Property(c => c.Email).HasMaxLength(Domain.Common.Email.MaxLength);
         builder.HasIndex(c => c.Email).IsUnique();
         builder.Property(c => c.Phone).HasMaxLength(Client.PhoneMaxLength);
         builder.Property(c => c.TrainerNotes).HasMaxLength(Client.TrainerNotesMaxLength);

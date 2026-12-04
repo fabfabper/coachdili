@@ -26,7 +26,7 @@ public sealed class ClientPersistenceTests(ApiFactory factory) : IntegrationTest
 
         loaded.FirstName.ShouldBe("Anna");
         loaded.LastName.ShouldBe("Muster");
-        loaded.Email.Value.ShouldBe("anna.muster@example.com");
+        loaded.Email.ShouldBe("anna.muster@example.com");
         loaded.Phone.ShouldBe("+41791234567");
         loaded.DateOfBirth.ShouldBe(new DateOnly(1990, 5, 17));
         loaded.PreferredLanguage.ShouldBe(Language.En);

@@ -13,7 +13,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace CoachDili.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261204163617_AddClients")]
+    [Migration("20261204163949_AddClients")]
     partial class AddClients
     {
         /// <inheritdoc />

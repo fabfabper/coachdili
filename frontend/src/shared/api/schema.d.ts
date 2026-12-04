@@ -116,6 +116,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClients"];
+        put?: never;
+        post: operations["CreateClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/clients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClientById"];
+        put: operations["UpdateClient"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/clients/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ArchiveClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/clients/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReactivateClient"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -172,6 +236,46 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        ClientDetailsDto: {
+            /** Format: uuid */
+            id: string;
+            firstName: string;
+            lastName: string;
+            email: string;
+            phone: null | string;
+            /** Format: date */
+            dateOfBirth: null | string;
+            preferredLanguage: string;
+            trainerNotes: null | string;
+            status: components["schemas"]["ClientStatus"];
+            hasLogin: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ClientListItemDto: {
+            /** Format: uuid */
+            id: string;
+            firstName: string;
+            lastName: string;
+            email: string;
+            phone: null | string;
+            status: components["schemas"]["ClientStatus"];
+            hasLogin: boolean;
+        };
+        /** @enum {unknown} */
+        ClientStatus: "Active" | "Archived";
+        /** @enum {unknown} */
+        ClientStatusFilter: "Active" | "Archived" | "All" | null;
+        CreateClientRequest: {
+            firstName: string;
+            lastName: string;
+            email: string;
+            phone: null | string;
+            /** Format: date */
+            dateOfBirth: null | string;
+            preferredLanguage: null | string;
+            trainerNotes: null | string;
+        };
         CurrentUserDto: {
             /** Format: uuid */
             userId: string;
@@ -189,6 +293,10 @@ export interface components {
         HealthResponse: {
             status: string;
         };
+        IdResponse: {
+            /** Format: uuid */
+            id: string;
+        };
         LoginRequest: {
             email: string;
             password: string;
@@ -198,6 +306,15 @@ export interface components {
             notifyTrainerOnClientBooking: boolean;
             /** Format: int32 */
             reminderHoursBefore: null | number;
+        };
+        PagedListOfClientListItemDto: {
+            items: components["schemas"]["ClientListItemDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
         };
         PaymentSettingsDto: {
             onlinePaymentsEnabled: boolean;
@@ -247,6 +364,16 @@ export interface components {
             /** Format: int32 */
             maxOpenBookingsPerClient: number;
             clientSelfBookingEnabled: boolean;
+        };
+        UpdateClientRequest: {
+            firstName: string;
+            lastName: string;
+            email: string;
+            phone: null | string;
+            /** Format: date */
+            dateOfBirth: null | string;
+            preferredLanguage: string;
+            trainerNotes: null | string;
         };
         UpdatePracticeSettingsRequest: {
             /** Format: uint32 */
@@ -399,6 +526,142 @@ export interface operations {
                 "application/json": components["schemas"]["ChangePasswordRequest"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetClients: {
+        parameters: {
+            query?: {
+                search?: string;
+                status?: components["schemas"]["ClientStatusFilter"];
+                sort?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfClientListItemDto"];
+                };
+            };
+        };
+    };
+    CreateClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateClientRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    GetClientById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientDetailsDto"];
+                };
+            };
+        };
+    };
+    UpdateClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateClientRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ArchiveClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReactivateClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {
