@@ -6,7 +6,8 @@
     "home": "Home",
     "trainerArea": "Trainer area",
     "clientArea": "Client area",
-    "settings": "Settings"
+    "settings": "Settings",
+    "clients": "Clients"
   },
   "home": {
     "title": "Welcome to CoachDili",

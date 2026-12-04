@@ -15,6 +15,8 @@
   --color-primary: #1f4e79;
   --color-primary-contrast: #ffffff;
   --color-danger: #b00020;
+  --color-success: #1b6e3a;
+  --color-warning: #8a5300;
   --color-focus: #0b6bcb;
 
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

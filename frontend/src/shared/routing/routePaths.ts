@@ -7,5 +7,18 @@ export const routePaths = {
   resetPassword: '/reset-password',
   trainerHome: '/trainer',
   trainerSettings: '/trainer/settings',
+  trainerClients: '/trainer/clients',
+  trainerClientNew: '/trainer/clients/new',
+  /** Route pattern; build URLs with `trainerClientPath(id)`. */
+  trainerClient: '/trainer/clients/:clientId',
+  trainerClientEdit: '/trainer/clients/:clientId/edit',
   clientHome: '/client',
 } as const;
+
+export function trainerClientPath(clientId: string): string {
+  return routePaths.trainerClient.replace(':clientId', encodeURIComponent(clientId));
+}
+
+export function trainerClientEditPath(clientId: string): string {
+  return routePaths.trainerClientEdit.replace(':clientId', encodeURIComponent(clientId));
+}

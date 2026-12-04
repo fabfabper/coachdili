@@ -1,0 +1,98 @@
+{
+  "languages": {
+    "de": "Deutsch",
+    "en": "Englisch"
+  },
+  "status": {
+    "Active": "Aktiv",
+    "Archived": "Archiviert"
+  },
+  "invitation": {
+    "NotInvited": "Nicht eingeladen",
+    "Pending": "Einladung offen",
+    "Accepted": "Konto aktiv"
+  },
+  "fields": {
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "dateOfBirth": "Geburtsdatum",
+    "preferredLanguage": "Bevorzugte Sprache",
+    "trainerNotes": "Notizen (nur für dich)"
+  },
+  "list": {
+    "title": "Kundschaft",
+    "new": "Neue Kundin / neuer Kunde",
+    "searchLabel": "Kundschaft suchen",
+    "searchHelp": "Name, E-Mail oder Telefon",
+    "searchButton": "Suchen",
+    "statusFilter": "Anzeigen",
+    "statusFilters": {
+      "Active": "Aktive",
+      "Archived": "Archivierte",
+      "All": "Alle"
+    },
+    "count_one": "{{count}} Person",
+    "count_other": "{{count}} Personen",
+    "empty": "Noch keine Kundschaft erfasst.",
+    "noResults": "Niemand gefunden. Versuche einen anderen Suchbegriff.",
+    "pagination": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {{page}} von {{total}}"
+  },
+  "form": {
+    "sections": {
+      "person": "Person",
+      "contact": "Kontakt",
+      "notes": "Notizen"
+    },
+    "optional": "Optional",
+    "emailHelp": "Wird auch für die Anmeldung und für E-Mails verwendet.",
+    "phoneHelp": "Optional, z. B. +41 79 123 45 67",
+    "languageHelp": "Sprache für E-Mails und die Zahlungsseite.",
+    "trainerNotesHelp": "Optional, höchstens {{max}} Zeichen. Nur für dich sichtbar – die Person sieht diese Notizen nie.",
+    "saving": "Wird gespeichert …",
+    "cancel": "Abbrechen"
+  },
+  "create": {
+    "title": "Neue Kundin / neuer Kunde",
+    "submit": "Erfassen"
+  },
+  "edit": {
+    "title": "Kundendaten bearbeiten",
+    "submit": "Speichern"
+  },
+  "detail": {
+    "title": "Kunde / Kundin",
+    "contact": "Kontakt",
+    "none": "–",
+    "noNotes": "Keine Notizen.",
+    "edit": "Bearbeiten",
+    "login": "Anmeldung",
+    "invitationText": {
+      "NotInvited": "Noch nicht eingeladen. Mit der Einladung legt die Person ein Passwort fest und kann sich anmelden.",
+      "Pending": "Eingeladen am {{date}}. Die Person hat ihr Konto noch nicht aktiviert. Eine neue Einladung macht den alten Link ungültig.",
+      "Accepted": "Die Person hat ihr Konto aktiviert und kann sich anmelden."
+    },
+    "invite": "Einladen",
+    "resendInvitation": "Einladung erneut senden",
+    "statusTitle": "Status",
+    "activeText": "Aktiv. Archivierte Personen können sich nicht mehr anmelden und erscheinen nicht mehr in der Liste.",
+    "archivedText": "Archiviert. Die Person kann sich nicht anmelden. Nach dem Reaktivieren ist die Anmeldung wieder möglich.",
+    "archive": "Archivieren",
+    "archiveConfirmText": "Wirklich archivieren? Die Person kann sich danach nicht mehr anmelden. Du kannst sie später reaktivieren.",
+    "archiveConfirm": "Ja, archivieren",
+    "archiveCancel": "Abbrechen",
+    "reactivate": "Reaktivieren",
+    "backToList": "Zur Liste",
+    "notices": {
+      "created": "Erfasst. Du kannst die Person jetzt einladen.",
+      "saved": "Gespeichert.",
+      "invited": "Einladung an {{email}} gesendet.",
+      "archived": "Archiviert. Die Anmeldung ist gesperrt.",
+      "reactivated": "Reaktiviert."
+    }
+  }
+}

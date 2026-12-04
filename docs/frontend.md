@@ -24,7 +24,7 @@ frontend/
     app/                     App.tsx, router.tsx, queryClient.ts, layouts/, pages/ (app-level pages)
     features/
       auth/                  api.ts, roles.ts, RequireRole.tsx, LogoutButton.tsx, Login/ForgotPassword/ResetPassword pages (InvitationPage in M2-5)
-      clients/               (trainer) list, detail, form
+      clients/               (trainer) list (search/status/page in the URL), detail (invite, archive/reactivate), create/edit form
       packages/              (trainer) package templates, sell package
       payments/              (trainer) record/void payments, online orders list
       shop/                  (client) buy packages & single sessions, checkout success/cancelled pages
@@ -33,8 +33,8 @@ frontend/
       settings/              (trainer) practice settings admin, availability, time off; (client) profile
     shared/
       api/                   client.ts (openapi-fetch + XSRF + 401 handling), schema.d.ts (generated)
-      ui/                    reusable presentational components (Button, TextField, CheckboxField, Form, Alert, LanguageSwitcher, …)
-      lib/                   formatting (money, dates), utils, forms.ts (`applyServerErrors`)
+      ui/                    reusable presentational components (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, Alert, Badge, LanguageSwitcher, …)
+      lib/                   format.ts (dates via `Intl`, practice time zone), utils, forms.ts (`applyServerErrors`)
       routing/               routePaths.ts (all URL paths; importable from features)
       i18n/                  i18n.ts, locales/de/*.json, locales/en/*.json
     test/                    test setup, MSW server + handlers, renderWithProviders/renderApp

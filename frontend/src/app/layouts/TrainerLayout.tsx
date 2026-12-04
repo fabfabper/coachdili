@@ -16,6 +16,7 @@ export function TrainerLayout() {
       navLabel={t('nav.label')}
       navItems={[
         { to: routePaths.trainerHome, label: t('nav.trainerArea'), end: true },
+        { to: routePaths.trainerClients, label: t('nav.clients') },
         { to: routePaths.trainerSettings, label: t('nav.settings') },
       ]}
       actions={
