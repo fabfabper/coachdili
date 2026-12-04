@@ -24,6 +24,20 @@
   color: inherit;
 }
 
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -74,6 +88,15 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
+  }
+
+  /* Brand left, navigation in the middle, actions right. */
+  .topRow {
+    display: contents;
+  }
+
+  .actions {
+    order: 1;
   }
 
   .navList {

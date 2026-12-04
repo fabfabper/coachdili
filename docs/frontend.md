@@ -21,9 +21,9 @@
 frontend/
   public/                    icons, manifest (later PWA)
   src/
-    app/                     App.tsx, router.tsx, routePaths.ts, queryClient.ts, providers (auth), layouts/, pages/ (app-level pages)
+    app/                     App.tsx, router.tsx, queryClient.ts, layouts/, pages/ (app-level pages)
     features/
-      auth/                  api.ts, hooks.ts, LoginPage.tsx, InvitationPage.tsx, RequireRole.tsx
+      auth/                  api.ts, roles.ts, RequireRole.tsx, LogoutButton.tsx, Login/ForgotPassword/ResetPassword pages (InvitationPage in M2-5)
       clients/               (trainer) list, detail, form
       packages/              (trainer) package templates, sell package
       payments/              (trainer) record/void payments, online orders list
@@ -33,8 +33,9 @@ frontend/
       settings/              (trainer) practice settings admin, availability, time off; (client) profile
     shared/
       api/                   client.ts (openapi-fetch + XSRF + 401 handling), schema.d.ts (generated)
-      ui/                    reusable presentational components (Button, Input, Dialog, …)
-      lib/                   formatting (money, dates), utils
+      ui/                    reusable presentational components (Button, TextField, CheckboxField, Form, Alert, LanguageSwitcher, …)
+      lib/                   formatting (money, dates), utils, forms.ts (`applyServerErrors`)
+      routing/               routePaths.ts (all URL paths; importable from features)
       i18n/                  i18n.ts, locales/de/*.json, locales/en/*.json
     test/                    test setup, MSW server + handlers, renderWithProviders/renderApp
 ```
@@ -46,7 +47,8 @@ Rules:
 - Imports across top-level folders use the `@/` alias (`@/shared/ui/Page`).
 
 ## 2a. Routing & layouts
-- Routes are defined in `app/router.tsx`; URL paths live in `app/routePaths.ts` (never as string literals in components).
+- Routes are defined in `app/router.tsx`; URL paths live in `shared/routing/routePaths.ts` (never as string literals in components).
+- Feature pages are exposed as lazy loaders through the feature's `index.ts` (e.g. `authPages.login`), so the router does not deep-import features.
 - Pages are lazy route modules (`lazy: page(() => import('./SomePage'))`) with a default export.
 - Three **pathless layout routes**, so a page can sit in a layout without sharing its URL prefix (e.g. `/checkout/success` in the client layout):
 
@@ -55,7 +57,9 @@ Rules:
   | `PublicLayout` | `/` (home), login/invitation/password pages, catch-all not-found page |
   | `TrainerLayout` | `/trainer/**` |
   | `ClientLayout` | `/client/**`, `/checkout/**` |
-- The root route has an `ErrorBoundary` (render/lazy-load errors) and a `HydrateFallback` (first lazy load). Role guards (`RequireRole`) are added in M1-5.
+- The root route has an `ErrorBoundary` (render/lazy-load errors) and a `HydrateFallback` (first lazy load).
+- `TrainerLayout` and `ClientLayout` sit inside `<RequireRole requires="Trainer" | "Client" />` (features/auth). It loads `GET /api/auth/me` (`useCurrentUser`, `null` when anonymous): anonymous users go to `/login?returnUrl=…`, users of the other role to their own home. UX only — the API authorizes every request.
+- After login the user returns to `returnUrl` if it is a same-origin path (`safeReturnUrl`), otherwise to the home of their role. Login and logout clear the whole query cache.
 
 ## 3. Data fetching
 - Each feature has `api.ts` with query-key factories and hooks:
@@ -75,7 +79,7 @@ Rules:
 - Mutations invalidate the affected keys in `onSuccess`.
 - `shared/api/client.ts`:
   - `credentials: 'same-origin'`, base URL = current origin (Vite proxies `/api` → `https://localhost:7100` in development).
-  - Adds `X-XSRF-TOKEN` header (read from `XSRF-TOKEN` cookie) for mutating requests.
+  - Adds `X-XSRF-TOKEN` header (read from `XSRF-TOKEN` cookie) for mutating requests. If the cookie is missing, it first calls `GET /api/auth/antiforgery`. If the API rejects the token (400 `Common.AntiforgeryTokenInvalid`, e.g. the session ended without the page noticing), it fetches a fresh token and retries the request **once**.
   - On 401 → calls the handler registered with `onUnauthorized` (`App.tsx`: clear the query cache and navigate to `/login?returnUrl=…`). 401s from `/api/auth/*` are left to the auth feature (wrong password, not logged in).
   - `unwrap(api.GET(…))` returns the data or throws `ApiError { status, code, errors, traceId }` built from the ProblemDetails body (`code` falls back to `Common.Unexpected`).
 - `pnpm generate:api` reads `http://localhost:5100/openapi/v1.json`, so the backend must be running (`dotnet run --project src/CoachDili.Api`).
@@ -83,12 +87,13 @@ Rules:
 
 ## 4. Forms & validation
 - zod schemas mirror backend validation for UX; the **backend remains authoritative**. Map server `errors` (400) back to fields with `setError`.
-- Error messages are i18n keys, not literals. `useErrorMessage()` (shared/i18n) turns any thrown error into the translated `errors` message, falling back to `Common.Unexpected` for unknown codes.
+- Error messages are i18n keys, not literals: zod messages are error **codes** (`'Email.Required'`, frontend-only ones such as `'Auth.PasswordsDoNotMatch'` also live in `errors.json`). `useErrorCodeMessage()` translates a code (field errors), `useErrorMessage()` any thrown error; unknown codes fall back to `Common.Unexpected`.
+- `applyServerErrors(error, setError, fields)` (shared/lib/forms) puts 400 `errors` on the matching fields; when nothing matched, show the error as a form-level `Alert`.
 
 ## 5. i18n
 - Namespaces per feature: `locales/de/clients.json`, `locales/en/clients.json`, plus `common.json` and `errors.json` (keys = backend error codes, e.g. `"Appointments.Overlap": "Dieser Termin überschneidet sich …"`).
 - **No hard-coded user-facing strings** in components (ESLint `i18next/no-literal-string` in JSX).
-- Language resolution: user preference from `/api/auth/me` → `?lang=` → `localStorage` (`coachdili.language`) → browser → `de`. `<html lang>` follows the active language. Changing the language in the UI also updates the user's `PreferredLanguage` via API.
+- Language resolution: user preference from `/api/auth/me` → `?lang=` → `localStorage` (`coachdili.language`) → browser → `de`. `<html lang>` follows the active language. The `LanguageSwitcher` in the header changes the language (remembered in `localStorage`); the user's preference from `/me` is applied by `RequireRole`. Saving the choice as the user's `PreferredLanguage` follows with the profile API (M2-5).
 - Format money/dates with `Intl` using the active locale (`de-CH` / `en-GB` **(default)**).
 - German UI uses Swiss conventions where relevant (`ss` instead of `ß`, `CHF 120.00`) **(default)**.
 
@@ -99,7 +104,8 @@ Rules:
 - Book & pay shows the hold duration ("Slot reserved for 30 minutes") using the value from the API response or public settings.
 - Feature flags come from `GET /api/public/settings` (`onlinePaymentsEnabled`, `clientSelfBookingEnabled`). Hide the shop or booking UI accordingly. The server enforces them anyway.
 - Do not hard-code business values (deadlines, lead times, currency) in the UI. Read them from settings and show them in help texts, e.g. "Free cancellation up to {{hours}} h before".
-- Trainer settings page: one form with sections, zod schema mirroring [settings.md](settings.md) §3 ranges, `version` sent back on save, 409 → "settings changed by someone else, reload".
+- Trainer settings page (`/trainer/settings`, `features/settings`): one form with `FormSection`s (Practice, Appointments, Payments, Notifications), a help text per field (with the allowed range), zod schema mirroring [settings.md](settings.md) §3 ranges, `version` sent back on save. After saving, a notice says changes apply to future bookings only. 409 → "settings changed elsewhere" + reload button. The form is keyed by `version`, so it restarts from stored values after a save or reload; use `mutateAsync` there (mutate() callbacks are dropped when the component unmounts). The currency select is disabled when `currencyLocked`. `Notifications.ReminderHoursBefore` is not shown yet and is sent back unchanged.
+- Public settings (`GET /api/public/settings`, `usePublicSettings`) are prefetched when the app starts; the header shows the practice name.
 
 ## 7. Accessibility & UX
 - Semantic HTML first; every input has a label; dialogs trap focus; keyboard navigable. `jsx-a11y` must pass.

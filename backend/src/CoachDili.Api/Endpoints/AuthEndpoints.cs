@@ -1,8 +1,12 @@
 using CoachDili.Api.Infrastructure;
 using CoachDili.Application.Abstractions.Messaging;
+using CoachDili.Application.Auth.ChangePassword;
+using CoachDili.Application.Auth.ForgotPassword;
 using CoachDili.Application.Auth.GetCurrentUser;
 using CoachDili.Application.Auth.Login;
 using CoachDili.Application.Auth.Logout;
+using CoachDili.Application.Auth.ResetPassword;
+using CoachDili.Domain.Common;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CoachDili.Api.Endpoints;
@@ -66,10 +70,64 @@ internal sealed class AuthEndpoints : IEndpointGroup
             })
             .WithName("GetCurrentUser")
             .RequireAuthorization(Policies.Authenticated);
+
+        var password = group.MapGroup("/password");
+
+        password.MapPost("/forgot", async Task<Results<Accepted, ProblemHttpResult>> (
+                ForgotPasswordRequest request,
+                ICommandHandler<ForgotPasswordCommand> handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.Handle(request.ToCommand(), cancellationToken);
+                return result.IsSuccess ? TypedResults.Accepted((string?)null) : result.ToProblem();
+            })
+            .WithName("ForgotPassword")
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.Auth);
+
+        password.MapPost("/reset", async Task<Results<NoContent, ProblemHttpResult>> (
+                ResetPasswordRequest request,
+                ICommandHandler<ResetPasswordCommand> handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.Handle(request.ToCommand(), cancellationToken);
+                return result.IsSuccess ? TypedResults.NoContent() : result.ToProblem();
+            })
+            .WithName("ResetPassword")
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.Auth);
+
+        password.MapPost("/change", async Task<Results<NoContent, ProblemHttpResult>> (
+                ChangePasswordRequest request,
+                ICommandHandler<ChangePasswordCommand> handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.Handle(request.ToCommand(), cancellationToken);
+                return result.IsSuccess ? TypedResults.NoContent() : result.ToProblem();
+            })
+            .WithName("ChangePassword")
+            .RequireAuthorization(Policies.Authenticated);
     }
 }
 
 public sealed record LoginRequest(string Email, string Password, bool RememberMe)
 {
     public LoginCommand ToCommand() => new(Email, Password, RememberMe);
+}
+
+/// <param name="Language">UI language of the requester (<c>de</c>/<c>en</c>) for the email; optional.</param>
+public sealed record ForgotPasswordRequest(string Email, string? Language)
+{
+    public ForgotPasswordCommand ToCommand() => new(Email, LanguageCodes.FromCode(Language));
+}
+
+/// <param name="Token">The token from the reset link, unchanged.</param>
+public sealed record ResetPasswordRequest(string Email, string Token, string NewPassword)
+{
+    public ResetPasswordCommand ToCommand() => new(Email, Token, NewPassword);
+}
+
+public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword)
+{
+    public ChangePasswordCommand ToCommand() => new(CurrentPassword, NewPassword);
 }

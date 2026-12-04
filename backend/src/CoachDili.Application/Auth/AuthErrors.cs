@@ -15,4 +15,12 @@ public static class AuthErrors
         Error.Unauthorized("Auth.NotAuthenticated", "You are not signed in.");
 
     public const string PasswordRequiredCode = "Auth.PasswordRequired";
+    public const string NewPasswordRequiredCode = "Auth.NewPasswordRequired";
+    public const string TokenRequiredCode = "Auth.TokenRequired";
+
+    // Validation codes returned by IIdentityService (as ValidationError entries).
+    public const string InvalidTokenCode = "Auth.InvalidToken";
+    public const string PasswordTooShortCode = "Auth.PasswordTooShort";
+    public const string PasswordInvalidCode = "Auth.PasswordInvalid";
+    public const string CurrentPasswordIncorrectCode = "Auth.CurrentPasswordIncorrect";
 }

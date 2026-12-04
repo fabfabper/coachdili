@@ -5,11 +5,13 @@
     "label": "Hauptnavigation",
     "home": "Start",
     "trainerArea": "Trainer-Bereich",
-    "clientArea": "Kunden-Bereich"
+    "clientArea": "Kunden-Bereich",
+    "settings": "Einstellungen"
   },
   "home": {
     "title": "Willkommen bei CoachDili",
-    "intro": "Pakete, Termine und Zahlungen für dein Personal Training an einem Ort."
+    "intro": "Pakete, Termine und Zahlungen für dein Personal Training an einem Ort.",
+    "login": "Anmelden"
   },
   "trainerHome": {
     "title": "Übersicht",
@@ -28,5 +30,13 @@
     "title": "Etwas ist schiefgelaufen",
     "text": "Bitte lade die Seite neu. Falls das Problem bestehen bleibt, versuche es später nochmals.",
     "backHome": "Zur Startseite"
+  },
+  "retry": "Nochmals versuchen",
+  "language": {
+    "label": "Sprache",
+    "names": {
+      "de": "Deutsch",
+      "en": "English"
+    }
   }
 }

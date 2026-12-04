@@ -30,16 +30,75 @@ export function readCookie(name: string): string | undefined {
   return entry === undefined ? undefined : decodeURIComponent(entry.slice(prefix.length));
 }
 
+export const ANTIFORGERY_PATH = '/api/auth/antiforgery';
+
+const ANTIFORGERY_INVALID_CODE = 'Common.AntiforgeryTokenInvalid';
+
+let pendingTokenRequest: Promise<unknown> | undefined;
+
+/** Copies of mutating requests (by middleware request id), so one can be retried with a fresh token. */
+const retryableRequests = new Map<string, Request>();
+
+/** The XSRF cookie is issued by the API on demand; fetch it if the browser has none (or a stale one). */
+async function readOrRequestXsrfToken(forceRefresh = false): Promise<string | undefined> {
+  const token = readCookie(XSRF_COOKIE_NAME);
+  if (token !== undefined && !forceRefresh) {
+    return token;
+  }
+  pendingTokenRequest ??= globalThis
+    .fetch(new URL(ANTIFORGERY_PATH, globalThis.location.origin), { credentials: 'same-origin' })
+    .finally(() => {
+      pendingTokenRequest = undefined;
+    });
+  await pendingTokenRequest;
+  return readCookie(XSRF_COOKIE_NAME);
+}
+
+async function isAntiforgeryRejection(response: Response): Promise<boolean> {
+  if (response.status !== 400) {
+    return false;
+  }
+  const body: unknown = await response
+    .clone()
+    .json()
+    .catch(() => undefined);
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    'code' in body &&
+    body.code === ANTIFORGERY_INVALID_CODE
+  );
+}
+
 const xsrfMiddleware: Middleware = {
-  onRequest({ request }) {
+  async onRequest({ request, id }) {
     if (SAFE_METHODS.has(request.method)) {
       return undefined;
     }
-    const token = readCookie(XSRF_COOKIE_NAME);
+    const token = await readOrRequestXsrfToken();
     if (token !== undefined) {
       request.headers.set(XSRF_HEADER_NAME, token);
     }
+    retryableRequests.set(id, request.clone());
     return request;
+  },
+  // The token is bound to the signed-in user. If the session ended without this page noticing (cookie expired,
+  // signed out in another tab), the stored token no longer matches: get a fresh one and retry once.
+  async onResponse({ response, id }) {
+    const original = retryableRequests.get(id);
+    retryableRequests.delete(id);
+    if (original === undefined || !(await isAntiforgeryRejection(response))) {
+      return undefined;
+    }
+    const token = await readOrRequestXsrfToken(true);
+    if (token === undefined) {
+      return undefined;
+    }
+    original.headers.set(XSRF_HEADER_NAME, token);
+    return globalThis.fetch(original);
+  },
+  onError({ id }) {
+    retryableRequests.delete(id);
   },
 };
 

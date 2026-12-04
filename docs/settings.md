@@ -13,8 +13,9 @@ If a value changes business behaviour and the trainer could reasonably want to c
 
 ## 2. Model
 - `PracticeSettings` is a **single-row aggregate** in Domain (`Settings/`) with grouped value objects. It has typed properties, not a key/value table, which gives type safety, validation and simple EF mapping.
-- `RowVersion` (`xmin`) handles optimistic concurrency.
-- The initial migration/seeder creates the row with the defaults below. Adding a new setting = add a property + a default in the migration + an admin UI field + i18n keys.
+- `Version` (PostgreSQL `xmin`) handles optimistic concurrency.
+- Groups are value objects (`PracticeInfo`, `SchedulingSettings`, `PaymentSettings`, `NotificationSettings`) whose `Create` methods check the ranges below and return per-field error codes (`practice.name`, `scheduling.bufferMinutes`, …). They are mapped as EF complex properties into one table `app.practice_settings`.
+- The row (fixed ID `PracticeSettingsId.Singleton`) is created on startup by `SettingsSeeder` with the defaults below, so `Practice.ContactEmail` can come from `Seed:TrainerEmail`. Adding a new setting = add a property + its default (in the value object's `Default`, and a migration default for the existing row) + an admin UI field + i18n keys.
 - Changes are audited (`ModifiedAt/By`). **(later)** History table.
 
 ## 3. Settings
@@ -22,10 +23,10 @@ If a value changes business behaviour and the trainer could reasonably want to c
 | Setting | Type | Default | Validation |
 |---|---|---|---|
 | `Practice.Name` | string | "CoachDili" | 1–100 chars |
-| `Practice.ContactEmail` | email | from seed config | valid email |
+| `Practice.ContactEmail` | email | from seed config (`Seed:TrainerEmail`), else empty | valid email, or empty |
 | `Practice.TimeZone` | IANA tz id | `Europe/Zurich` | must exist in `TimeZoneInfo` |
-| `Practice.Currency` | ISO 4217 | `CHF` | supported by Stripe; **read-only once any product, order or payment exists** |
-| `Practice.DefaultLanguage` | `de`\|`en` | `de` | |
+| `Practice.Currency` | ISO 4217 | `CHF` | one of `CHF`, `EUR`, `USD`, `GBP` (all supported by Stripe); **read-only once any product, order or payment exists** (`ICurrencyUsage`; M3 must extend its implementation) |
+| `Practice.DefaultLanguage` | `de`\|`en` | `de` | used for emails when the recipient's language is unknown |
 | `Scheduling.CancellationDeadlineHours` | int | 24 | 0–168 |
 | `Scheduling.MinBookingLeadTimeHours` | int | 24 | 0–168 |
 | `Scheduling.MaxBookingHorizonDays` | int | 56 | 1–365 |
@@ -40,12 +41,12 @@ If a value changes business behaviour and the trainer could reasonably want to c
 
 ## 4. Access in code
 - Application port: `ISettingsProvider` with `Task<PracticeSettingsDto> GetAsync(CancellationToken ct)`, returning an immutable snapshot.
-- Infrastructure implementation: reads from the DB and caches with `HybridCache` (in-memory; one app instance). The cache is invalidated by the `PracticeSettingsChanged` domain event handler. If multiple instances are ever deployed, a distributed cache or short expiration is needed (ADR).
+- Infrastructure implementation (`CachedSettingsProvider`): reads from the DB and caches with `HybridCache` (in-memory; one app instance) for at most 5 minutes. The cache is invalidated by the `PracticeSettingsChanged` domain event handler. That handler runs just before the transaction commits, so a read racing with a save can re-cache the old values; the 5-minute expiration bounds this. If multiple instances are ever deployed, a distributed cache or short expiration is needed (ADR).
 - Handlers call `ISettingsProvider` and pass values into domain methods, e.g. `appointment.Cancel(by, reason, now, deadline: TimeSpan.FromHours(s.Scheduling.CancellationDeadlineHours))`. The domain **never** reads settings itself.
-- Tests: build settings with a `PracticeSettingsBuilder`. Never rely on implicit defaults in assertions.
+- Tests: build update requests with `PracticeSettingsRequestBuilder` (integration tests). Never rely on implicit defaults in assertions. The settings row is re-seeded with the defaults (and the cache cleared) after every database reset.
 
 ## 5. API & UI
-- `GET /api/trainer/settings` → all settings + `version`.
-- `PUT /api/trainer/settings` → full replacement with `version`; validation errors per field (400); version mismatch → 409.
-- `GET /api/public/settings` → only public, non-sensitive values (practice name, default language, time zone, currency, online payments enabled, self-booking enabled).
+- `GET /api/trainer/settings` → `{ version, currencyLocked, practice: {…}, scheduling: {…}, payments: {…}, notifications: {…} }`. Languages are `de`/`en`.
+- `PUT /api/trainer/settings` → full replacement `{ version, practice, scheduling, payments, notifications }`; 200 with the saved settings and their **new** `version`. Validation errors per field (400, keys like `scheduling.bufferMinutes`, codes `Settings.*`; a changed currency while locked → `practice.currency: Settings.CurrencyLocked`); version mismatch → 409 `Common.ConcurrencyConflict`.
+- `GET /api/public/settings` (anonymous) → `{ practiceName, defaultLanguage, timeZone, currency, onlinePaymentsEnabled, clientSelfBookingEnabled }`. Served from the cache.
 - Admin UI: `/trainer/settings`, grouped sections (Practice, Scheduling, Payments, Notifications). Every field has a help text explaining its effect (i18n de + en). After saving, a notice reminds the trainer that changes apply to future bookings only.

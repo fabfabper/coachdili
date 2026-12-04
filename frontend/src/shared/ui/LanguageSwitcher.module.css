@@ -1,0 +1,25 @@
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Visually hidden but announced: the select shows the language names itself. */
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.select {
+  min-height: var(--tap-target-min);
+  padding-inline: var(--space-2);
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}

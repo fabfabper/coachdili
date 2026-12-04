@@ -4,6 +4,7 @@
 - REST-ish JSON API under `/api`. Minimal APIs grouped per feature (`MapGroup`), one `IEndpointGroup` class per feature folder, discovered and mapped in `Program.cs`.
 - No API versioning for now (single first-party client deployed together with the API). Breaking changes are allowed because frontend and backend ship together; regenerate frontend types in the same PR.
 - JSON: `camelCase`, enums as **strings** using the C# member name (`JsonStringEnumConverter`, e.g. `"Active"`), dates as ISO 8601 (`DateTimeOffset` with offset, `DateOnly` as `yyyy-MM-dd`, `TimeOnly` as `HH:mm`).
+- Numbers are JSON numbers only (`JsonNumberHandling.Strict`); numeric strings such as `"30"` are rejected. This also keeps the generated frontend types `number` instead of `number | string`.
 - Money in JSON: `{ "amount": 120.00, "currency": "CHF" }`.
 - IDs are GUID strings.
 

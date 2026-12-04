@@ -16,14 +16,17 @@
     "generate:api": "openapi-typescript http://localhost:5100/openapi/v1.json -o src/shared/api/schema.d.ts"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.10",
     "@tanstack/react-query": "^5.108.4",
     "i18next": "^27.2.10",
     "i18next-browser-languagedetector": "^8.3.1",
     "openapi-fetch": "^0.17.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
     "react-i18next": "^18.0.3",
-    "react-router": "^8.5.3"
+    "react-router": "^8.5.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

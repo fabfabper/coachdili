@@ -7,6 +7,9 @@ public interface ISignInService
     Task<SignInOutcome> PasswordSignInAsync(string email, string password, bool rememberMe, CancellationToken cancellationToken);
 
     Task SignOutAsync();
+
+    /// <summary>Re-issues the cookie of the signed-in user, e.g. after a password change updated the security stamp.</summary>
+    Task RefreshSignInAsync(CancellationToken cancellationToken);
 }
 
 public enum SignInOutcome

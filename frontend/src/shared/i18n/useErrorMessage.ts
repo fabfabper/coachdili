@@ -9,15 +9,23 @@ function isKnownErrorCode(code: string): code is ErrorCode {
   return Object.hasOwn(resources.de.errors, code);
 }
 
-/** Translates any thrown error into a user-facing message via the `errors` namespace (keys = backend codes). */
-export function useErrorMessage(): (error: unknown) => string {
+/** Translates an error code (backend code or frontend validation code) via the `errors` namespace. */
+export function useErrorCodeMessage(): (code: string) => string {
   const { t } = useTranslation('errors');
 
   return useCallback(
-    (error: unknown) => {
-      const code = error instanceof ApiError ? error.code : UNEXPECTED_ERROR_CODE;
-      return t(isKnownErrorCode(code) ? code : UNEXPECTED_ERROR_CODE);
-    },
+    (code: string) => t(isKnownErrorCode(code) ? code : UNEXPECTED_ERROR_CODE),
     [t],
+  );
+}
+
+/** Translates any thrown error into a user-facing message via the `errors` namespace (keys = backend codes). */
+export function useErrorMessage(): (error: unknown) => string {
+  const translateCode = useErrorCodeMessage();
+
+  return useCallback(
+    (error: unknown) =>
+      translateCode(error instanceof ApiError ? error.code : UNEXPECTED_ERROR_CODE),
+    [translateCode],
   );
 }

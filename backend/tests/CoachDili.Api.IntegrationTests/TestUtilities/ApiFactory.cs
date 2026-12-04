@@ -1,5 +1,10 @@
 using CoachDili.Api.Infrastructure;
+using CoachDili.Api.IntegrationTests.TestUtilities.Email;
 using CoachDili.Application.Abstractions.Messaging;
+using CoachDili.Application.Abstractions.Settings;
+using CoachDili.Infrastructure;
+using CoachDili.Infrastructure.Email;
+using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -66,6 +71,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner!.ResetAsync(connection);
+
+        // The settings row is reference data that every request may need: recreate it with the defaults.
+        await Services.SeedDatabaseAsync();
+        await using var scope = Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ISettingsProvider>().InvalidateAsync(CancellationToken.None);
     }
 
     public override async ValueTask DisposeAsync()
@@ -84,7 +94,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 new("ConnectionStrings:Database", ConnectionString),
                 // All test requests share one client IP; rate-limit tests use their own host with a low limit.
                 new("RateLimiting:AuthPermitLimit", "10000"),
+                new("App:BaseUrl", "https://coachdili.test"),
+                new("Email:FromAddress", "noreply@test.local"),
+                new("Smtp:Host", "localhost"),
             ]));
-        builder.ConfigureTestServices(services => services.AddSingleton<IEndpointGroup, TestEndpoints>());
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IEndpointGroup, TestEndpoints>();
+            services.AddSingleton<IEmailTemplate<TestEmail>, TestEmailTemplate>();
+            // Tests drive the outbox deterministically through OutboxProcessor.ProcessOnceAsync.
+            services.Remove(services.Single(descriptor => descriptor.ImplementationType == typeof(OutboxBackgroundService)));
+        });
     }
 }

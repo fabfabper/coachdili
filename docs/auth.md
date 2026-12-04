@@ -61,12 +61,13 @@ Cookie auth requires CSRF protection for state-changing requests:
 | POST | `/api/auth/logout` | authenticated | 204; clears the auth cookie and issues an anonymous `XSRF-TOKEN` |
 | GET | `/api/auth/me` | authenticated | `{ userId, email, roles, clientId?, displayName, language? }` — until clients exist (M2), `displayName` is the email and `language` is `null` |
 | POST | `/api/auth/invitations/accept` | anonymous | `{ userId, token, password }` → confirms email, sets password, signs in |
-| POST | `/api/auth/password/forgot` | anonymous | `{ email }` → always 202 (no user enumeration) |
-| POST | `/api/auth/password/reset` | anonymous | `{ email, token, newPassword }` |
-| POST | `/api/auth/password/change` | authenticated | `{ currentPassword, newPassword }` |
+| POST | `/api/auth/password/forgot` | anonymous | `{ email, language? }` → always 202 (no user enumeration). Only confirmed accounts get an email (in `language`, `de`/`en`, default `de`) with the link `/reset-password?email=…&token=…&lang=…` |
+| POST | `/api/auth/password/reset` | anonymous | `{ email, token, newPassword }` → 204; signs out all sessions and lifts a lockout. 400 with `errors.token: Auth.InvalidToken` (also for an unknown email) or `errors.newPassword: Auth.PasswordTooShort` |
+| POST | `/api/auth/password/change` | authenticated | `{ currentPassword, newPassword }` → 204; other sessions are signed out (security stamp), this one gets a refreshed cookie. 400 with `errors.currentPassword: Auth.CurrentPasswordIncorrect` or `errors.newPassword: Auth.PasswordTooShort` |
 
 - Implementation: endpoints in `Api/Endpoints/AuthEndpoints.cs` call Application use cases in `Application/Auth/`, which use the ports `ISignInService` (cookie sign-in/out) and `IIdentityService`. Failed attempts count towards lockout even though the command fails (Identity saves them itself).
 - Rate limiting (ASP.NET Core `RateLimiter`, fixed window per IP) on `login`, `forgot`, `reset`, `invitations/accept`: apply `.RequireRateLimiting(RateLimitPolicies.Auth)`. Limits are security configuration in appsettings (`RateLimiting:AuthPermitLimit`, default 10; `RateLimiting:AuthWindowSeconds`, default 60), not practice settings. Behind a reverse proxy, forwarded headers must be configured so the client IP is used (M5-5).
+- Tokens in links (reset, invitation) are Base64Url-encoded by `IIdentityService` and passed back unchanged. Links are built from configuration `App:BaseUrl` (the SPA's public URL).
 - Invitation flow: trainer creates client → trainer clicks "invite" → `IIdentityService` creates an unconfirmed user without password in role `Client`, generates an email-confirmation token → outbox email with link `/invitation?userId=…&token=…&lang=de` (token Base64Url-encoded). Re-inviting invalidates older tokens (update security stamp).
 - 2FA: not in MVP; Identity supports adding TOTP later for the trainer account.
 

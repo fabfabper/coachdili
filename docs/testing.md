@@ -8,7 +8,7 @@ Tests are part of every task (see Definition of Done in [AGENTS.md](../AGENTS.md
 |---|---|---|---|
 | `CoachDili.Domain.Tests` | Aggregates, value objects, domain services (e.g. slot calculation, credit selection, status transitions) | xUnit v3, Shouldly | Pure, fast, no mocks needed. **Every business rule in [domain.md](domain.md) has at least one test.** |
 | `CoachDili.Application.Tests` | Handlers & validators with non-trivial logic | xUnit v3, Shouldly, NSubstitute | Use NSubstitute for ports (`ICurrentUser`, `IIdentityService`, `IEmailSender`) and `FakeTimeProvider`. For DB access prefer integration tests over mocking `DbSet`. |
-| `CoachDili.Api.IntegrationTests` | Endpoints end-to-end incl. auth, validation, persistence | `WebApplicationFactory`, Testcontainers.PostgreSql, Respawn | `ApiFactory` is an xUnit v3 **assembly fixture**: one PostgreSQL container and one migrated API host per test run. Test classes inject `ApiFactory` and derive from `IntegrationTestBase`, which resets data with Respawn before each test. `SignInAsTrainerAsync()` / `SignInAsClientAsync(clientId)` return a `TestUser` whose `HttpClient` sends the auth cookie and XSRF header. Tests in this assembly run serially (shared database). The shared host has a very high auth rate limit; rate-limit tests use `CreateFactoryWithAuthRateLimit(n)`. |
+| `CoachDili.Api.IntegrationTests` | Endpoints end-to-end incl. auth, validation, persistence | `WebApplicationFactory`, Testcontainers.PostgreSql, Respawn | `ApiFactory` is an xUnit v3 **assembly fixture**: one PostgreSQL container and one migrated API host per test run. Test classes inject `ApiFactory` and derive from `IntegrationTestBase`, which resets data with Respawn before each test. `SignInAsTrainerAsync()` / `SignInAsClientAsync(clientId)` return a `TestUser` whose `HttpClient` sends the auth cookie and XSRF header. Tests in this assembly run serially (shared database). After each reset the practice settings row is re-seeded with its defaults and the settings cache is cleared. The shared host has a very high auth rate limit; rate-limit tests use `CreateFactoryWithAuthRateLimit(n)`. |
 | `CoachDili.ArchitectureTests` | Layer dependency rules, naming conventions, handlers are `internal sealed`, domain has no EF/ASP.NET references | NetArchTest.eNhancedEdition | Must always pass. |
 
 Conventions:
@@ -20,7 +20,7 @@ Conventions:
 - No sleeping/`Task.Delay` in tests.
 - **Stripe:** never call Stripe in automated tests. Use `FakePaymentGateway` and signed fake webhook payloads (see [payments.md](payments.md) §9).
 - **Settings:** tests set the settings they depend on explicitly (`PracticeSettingsBuilder` / seeding helper), so a changed default cannot silently change test outcomes.
-- **Background jobs** (outbox, Stripe inbox, hold expiry) expose a "process once" method that tests call directly, instead of waiting for the hosted service.
+- **Background jobs** (outbox, Stripe inbox, hold expiry) expose a "process once" method that tests call directly, instead of waiting for the hosted service. The test host removes `OutboxBackgroundService`; outbox tests create `OutboxProcessor` with a `FakeEmailTransport` and `FakeTimeProvider`. `SmtpEmailTransportTests` sends through a real Mailpit container.
 
 ## 2. Frontend
 
@@ -32,7 +32,9 @@ Conventions:
 
 Conventions:
 - Query by role/label/text (`getByRole('button', { name: … })`), never by CSS class or test IDs unless unavoidable.
+- `shared/i18n/locales.test.ts` fails when a translation key exists in only one language.
 - Render helpers `renderWithProviders()` / `renderApp(url)` (in `src/test/`) provide QueryClient, Router, i18n (language `de` in tests).
+- Default MSW handlers (`src/test/handlers.ts`): `GET /api/auth/me` → 401 (anonymous) and `GET /api/auth/antiforgery` (sets the `XSRF-TOKEN` cookie to `TEST_XSRF_TOKEN`), `GET /api/public/settings` (defaults). Use `signInAs('Trainer' | 'Client', overrides?)` from `src/test/auth.ts` for a signed-in user. Cookies and `localStorage` are cleared after each test.
 - E2E tests seed data via API calls, not via UI, except for the flow under test.
 - E2E tests run on a **mobile viewport** project (e.g. Playwright `devices['Pixel 7']`) in addition to desktop, since the UI is mobile-first.
 

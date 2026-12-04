@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { TEST_XSRF_TOKEN } from '@/test/handlers';
 import { server } from '@/test/server';
 import { ApiError } from './ApiError';
 import { createApiClient, onUnauthorized, unwrap, XSRF_HEADER_NAME } from './client';
@@ -81,6 +82,61 @@ describe('api client', () => {
     await unwrap(client.POST('/api/things', { body: { name: 'x' } }));
 
     expect(header).toBe('token/with+chars');
+  });
+
+  it('requests an XSRF token first when the browser has none yet', async () => {
+    let header: string | null = null;
+    server.use(
+      http.post('/api/things', ({ request }) => {
+        header = request.headers.get(XSRF_HEADER_NAME);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    await unwrap(client.POST('/api/things', { body: { name: 'x' } }));
+
+    expect(header).toBe(TEST_XSRF_TOKEN);
+  });
+
+  it('retries once with a fresh XSRF token when the stored one is rejected', async () => {
+    setCookie('XSRF-TOKEN', 'stale-token');
+    const received: { token: string | null; body: unknown }[] = [];
+    server.use(
+      http.post('/api/things', async ({ request }) => {
+        const token = request.headers.get(XSRF_HEADER_NAME);
+        received.push({ token, body: await request.json() });
+        return token === TEST_XSRF_TOKEN
+          ? new HttpResponse(null, { status: 204 })
+          : HttpResponse.json(
+              { status: 400, code: 'Common.AntiforgeryTokenInvalid' },
+              { status: 400 },
+            );
+      }),
+    );
+
+    await unwrap(client.POST('/api/things', { body: { name: 'x' } }));
+
+    expect(received).toEqual([
+      { token: 'stale-token', body: { name: 'x' } },
+      { token: TEST_XSRF_TOKEN, body: { name: 'x' } },
+    ]);
+  });
+
+  it('does not retry other validation errors', async () => {
+    setCookie('XSRF-TOKEN', 'token');
+    let calls = 0;
+    server.use(
+      http.post('/api/things', () => {
+        calls++;
+        return HttpResponse.json({ status: 400, code: 'Common.ValidationFailed' }, { status: 400 });
+      }),
+    );
+
+    await expect(unwrap(client.POST('/api/things', { body: { name: '' } }))).rejects.toMatchObject({
+      status: 400,
+    });
+
+    expect(calls).toBe(1);
   });
 
   it('does not send the XSRF header on safe requests', async () => {

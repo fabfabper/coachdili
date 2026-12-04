@@ -1,3 +1,6 @@
+using CoachDili.Domain.Settings;
+using Microsoft.EntityFrameworkCore;
+
 namespace CoachDili.Application.Abstractions.Data;
 
 /// <summary>
@@ -6,5 +9,7 @@ namespace CoachDili.Application.Abstractions.Data;
 /// </summary>
 public interface IAppDbContext
 {
+    DbSet<PracticeSettings> PracticeSettings { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
