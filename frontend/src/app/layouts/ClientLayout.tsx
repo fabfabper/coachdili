@@ -14,7 +14,10 @@ export function ClientLayout() {
       appName={publicSettings?.practiceName ?? t('appName')}
       homeHref={routePaths.clientHome}
       navLabel={t('nav.label')}
-      navItems={[{ to: routePaths.clientHome, label: t('nav.clientArea'), end: true }]}
+      navItems={[
+        { to: routePaths.clientHome, label: t('nav.clientArea'), end: true },
+        { to: routePaths.clientProfile, label: t('nav.profile') },
+      ]}
       actions={
         <>
           <LanguageSwitcher />

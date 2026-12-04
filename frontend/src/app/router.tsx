@@ -46,6 +46,7 @@ export const routes: RouteObject[] = [
             Component: ClientLayout,
             children: [
               { path: routePaths.clientHome, lazy: page(() => import('./pages/ClientHomePage')) },
+              { path: routePaths.clientProfile, lazy: page(settingsPages.profile) },
             ],
           },
         ],
@@ -57,6 +58,7 @@ export const routes: RouteObject[] = [
           { path: routePaths.login, lazy: page(authPages.login) },
           { path: routePaths.forgotPassword, lazy: page(authPages.forgotPassword) },
           { path: routePaths.resetPassword, lazy: page(authPages.resetPassword) },
+          { path: routePaths.invitation, lazy: page(authPages.invitation) },
           { path: '*', lazy: page(() => import('./pages/NotFoundPage')) },
         ],
       },

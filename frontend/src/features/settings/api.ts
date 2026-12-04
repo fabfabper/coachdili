@@ -1,4 +1,5 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { invalidateCurrentUser } from '@/features/auth';
 import { api, unwrap } from '@/shared/api/client';
 import type { components } from '@/shared/api/schema';
 
@@ -40,6 +41,37 @@ export function useUpdatePracticeSettings() {
     onSuccess: async (saved) => {
       queryClient.setQueryData(settingsKeys.practice(), saved);
       await queryClient.invalidateQueries({ queryKey: settingsKeys.public() });
+    },
+  });
+}
+
+export type MyProfile = components['schemas']['MyProfileDto'];
+export type UpdateMyProfileRequest = components['schemas']['UpdateMyProfileRequest'];
+
+export const profileKeys = {
+  all: ['profile'] as const,
+  mine: () => [...profileKeys.all, 'mine'] as const,
+};
+
+/** The signed-in client's own profile. */
+export function useMyProfile() {
+  return useQuery({
+    queryKey: profileKeys.mine(),
+    queryFn: () => unwrap(api.GET('/api/me/profile')),
+  });
+}
+
+export function useUpdateMyProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: UpdateMyProfileRequest) =>
+      unwrap(api.PUT('/api/me/profile', { body: request })),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: profileKeys.mine() }),
+        // The preferred language is also part of /api/auth/me.
+        invalidateCurrentUser(queryClient),
+      ]);
     },
   });
 }

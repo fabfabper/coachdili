@@ -244,6 +244,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyProfile"];
+        put: operations["UpdateMyProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainer/settings": {
         parameters: {
             query?: never;
@@ -344,6 +360,13 @@ export interface components {
             password: string;
             rememberMe: boolean;
         };
+        MyProfileDto: {
+            firstName: string;
+            lastName: string;
+            email: string;
+            phone: null | string;
+            preferredLanguage: string;
+        };
         NotificationSettingsDto: {
             notifyTrainerOnClientBooking: boolean;
             /** Format: int32 */
@@ -416,6 +439,10 @@ export interface components {
             dateOfBirth: null | string;
             preferredLanguage: string;
             trainerNotes: null | string;
+        };
+        UpdateMyProfileRequest: {
+            phone: null | string;
+            preferredLanguage: string;
         };
         UpdatePracticeSettingsRequest: {
             /** Format: uint32 */
@@ -793,6 +820,48 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PublicSettingsDto"];
                 };
+            };
+        };
+    };
+    GetMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProfileDto"];
+                };
+            };
+        };
+    };
+    UpdateMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMyProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

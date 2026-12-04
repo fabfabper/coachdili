@@ -5,6 +5,8 @@ export const routePaths = {
   forgotPassword: '/forgot-password',
   /** Linked from the reset email (backend `PasswordResetEmailTemplate`): `?email=…&token=…&lang=…`. */
   resetPassword: '/reset-password',
+  /** Linked from the invitation email (backend `ClientInvitationEmailTemplate`): `?userId=…&token=…&lang=…`. */
+  invitation: '/invitation',
   trainerHome: '/trainer',
   trainerSettings: '/trainer/settings',
   trainerClients: '/trainer/clients',
@@ -13,6 +15,7 @@ export const routePaths = {
   trainerClient: '/trainer/clients/:clientId',
   trainerClientEdit: '/trainer/clients/:clientId/edit',
   clientHome: '/client',
+  clientProfile: '/client/profile',
 } as const;
 
 export function trainerClientPath(clientId: string): string {

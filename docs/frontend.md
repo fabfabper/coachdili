@@ -23,14 +23,14 @@ frontend/
   src/
     app/                     App.tsx, router.tsx, queryClient.ts, layouts/, pages/ (app-level pages)
     features/
-      auth/                  api.ts, roles.ts, RequireRole.tsx, LogoutButton.tsx, Login/ForgotPassword/ResetPassword pages (InvitationPage in M2-5)
+      auth/                  api.ts, roles.ts, RequireRole.tsx, LogoutButton.tsx, Login/ForgotPassword/ResetPassword/Invitation pages
       clients/               (trainer) list (search/status/page in the URL), detail (invite, archive/reactivate), create/edit form
       packages/              (trainer) package templates, sell package
       payments/              (trainer) record/void payments, online orders list
       shop/                  (client) buy packages & single sessions, checkout success/cancelled pages
       appointments/          (trainer) calendar, (client) my appointments
       booking/               (client) slot selection & booking (with credit, or book & pay)
-      settings/              (trainer) practice settings admin, availability, time off; (client) profile
+      settings/              (trainer) practice settings admin, availability, time off; (client) profile (`/client/profile`)
     shared/
       api/                   client.ts (openapi-fetch + XSRF + 401 handling), schema.d.ts (generated)
       ui/                    reusable presentational components (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, Alert, Badge, LanguageSwitcher, …)
@@ -93,7 +93,7 @@ Rules:
 ## 5. i18n
 - Namespaces per feature: `locales/de/clients.json`, `locales/en/clients.json`, plus `common.json` and `errors.json` (keys = backend error codes, e.g. `"Appointments.Overlap": "Dieser Termin überschneidet sich …"`).
 - **No hard-coded user-facing strings** in components (ESLint `i18next/no-literal-string` in JSX).
-- Language resolution: user preference from `/api/auth/me` → `?lang=` → `localStorage` (`coachdili.language`) → browser → `de`. `<html lang>` follows the active language. The `LanguageSwitcher` in the header changes the language (remembered in `localStorage`); the user's preference from `/me` is applied by `RequireRole`. Saving the choice as the user's `PreferredLanguage` follows with the profile API (M2-5).
+- Language resolution: user preference from `/api/auth/me` → `?lang=` → `localStorage` (`coachdili.language`) → browser → `de`. `<html lang>` follows the active language. The `LanguageSwitcher` in the header changes the language (remembered in `localStorage`); the user's preference from `/me` is applied by `RequireRole`. Clients save their `PreferredLanguage` on the profile page (`PUT /api/me/profile`), which also switches the UI language; the header switcher itself does not save it.
 - Format money/dates with `Intl` using the active locale (`de-CH` / `en-GB` **(default)**).
 - German UI uses Swiss conventions where relevant (`ss` instead of `ß`, `CHF 120.00`) **(default)**.
 
@@ -118,6 +118,7 @@ Rules:
   - Prefer single-column layouts, stacked form fields and lists/cards over wide tables on phones; wide data (e.g. calendars, tables) gets a dedicated small-screen view instead of shrinking.
   - Check every UI change at a phone viewport (e.g. 375×667 in browser dev tools) before a desktop viewport.
 - Loading/empty/error states for every data view.
+- Invitation page (`/invitation?userId=…&token=…&lang=…`, linked from the invitation email): the client chooses a password (twice); on success the API signs them in and the page goes to their home. Incomplete links and `Auth.InvalidToken` show an "ask your trainer for a new invitation" message.
 
 ## 8. PWA readiness (implementation later)
 - Keep `public/` icons + `manifest.webmanifest` ready; add `vite-plugin-pwa` in a later milestone.

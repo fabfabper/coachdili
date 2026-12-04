@@ -1,0 +1,29 @@
+.details {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.details dt {
+  font-weight: 600;
+}
+
+.details dd {
+  margin: 0 0 var(--space-2);
+}
+
+.hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 40rem) {
+  .details {
+    grid-template-columns: max-content 1fr;
+  }
+
+  .details dd {
+    margin: 0;
+  }
+}

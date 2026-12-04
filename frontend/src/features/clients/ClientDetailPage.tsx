@@ -4,6 +4,7 @@ import { useLocation, useParams } from 'react-router';
 import { usePublicSettings } from '@/features/settings';
 import { useErrorMessage } from '@/shared/i18n/useErrorMessage';
 import { formatDate, formatDateTime } from '@/shared/lib/format';
+import { telHref } from '@/shared/lib/phone';
 import { routePaths, trainerClientEditPath } from '@/shared/routing/routePaths';
 import { Alert } from '@/shared/ui/Alert';
 import { Button } from '@/shared/ui/Button';
@@ -93,11 +94,7 @@ function ClientDetail({ client }: { client: ClientDetails }) {
           </dd>
           <dt>{t('fields.phone')}</dt>
           <dd>
-            {client.phone ? (
-              <a href={`tel:${client.phone.replace(/[^\d+]/g, '')}`}>{client.phone}</a>
-            ) : (
-              t('detail.none')
-            )}
+            {client.phone ? <a href={telHref(client.phone)}>{client.phone}</a> : t('detail.none')}
           </dd>
           <dt>{t('fields.dateOfBirth')}</dt>
           <dd>

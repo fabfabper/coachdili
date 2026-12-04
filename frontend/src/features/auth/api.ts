@@ -13,6 +13,7 @@ export type CurrentUser = components['schemas']['CurrentUserDto'];
 export type LoginRequest = components['schemas']['LoginRequest'];
 export type ForgotPasswordRequest = components['schemas']['ForgotPasswordRequest'];
 export type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
+export type AcceptInvitationRequest = components['schemas']['AcceptInvitationRequest'];
 
 export const authKeys = {
   all: ['auth'] as const,
@@ -75,4 +76,21 @@ export function useResetPassword() {
     mutationFn: (request: ResetPasswordRequest) =>
       unwrap(api.POST('/api/auth/password/reset', { body: request })),
   });
+}
+
+/** Sets the first password from the invitation link; the API signs the client in. Returns the new user. */
+export function useAcceptInvitation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (request: AcceptInvitationRequest) => {
+      await unwrap(api.POST('/api/auth/invitations/accept', { body: request }));
+      queryClient.clear();
+      return queryClient.query(currentUserQuery);
+    },
+  });
+}
+
+/** Reloads the signed-in user, e.g. after the client changed their preferred language. */
+export function invalidateCurrentUser(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({ queryKey: authKeys.currentUser() });
 }

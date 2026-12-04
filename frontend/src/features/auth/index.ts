@@ -1,6 +1,6 @@
 export { RequireRole } from './RequireRole';
 export { LogoutButton } from './LogoutButton';
-export { clearSession, useCurrentUser } from './api';
+export { clearSession, invalidateCurrentUser, useCurrentUser } from './api';
 export type { CurrentUser } from './api';
 export type { Role } from './roles';
 
@@ -9,4 +9,5 @@ export const authPages = {
   login: () => import('./LoginPage'),
   forgotPassword: () => import('./ForgotPasswordPage'),
   resetPassword: () => import('./ResetPasswordPage'),
+  invitation: () => import('./InvitationPage'),
 };
