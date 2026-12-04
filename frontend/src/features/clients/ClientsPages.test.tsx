@@ -103,11 +103,9 @@ describe('Clients list', () => {
     signInAs('Trainer');
     const { user } = renderApp('/trainer');
 
-    await user.click(await screen.findByRole('link', { name: 'Kundschaft' }));
+    await user.click(await screen.findByRole('link', { name: 'Kunden' }));
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Kundschaft' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Kunden' })).toBeInTheDocument();
     expect(await screen.findByText('2 Personen')).toBeInTheDocument();
     const anna = screen.getByRole('link', { name: /Muster, Anna/ });
     expect(within(anna).getByText('Nicht eingeladen')).toBeInTheDocument();
@@ -122,7 +120,7 @@ describe('Clients list', () => {
     const { user, router } = renderApp('/trainer/clients');
     await screen.findByText('60 Personen');
 
-    await user.type(screen.getByRole('searchbox', { name: 'Kundschaft suchen' }), 'anna');
+    await user.type(screen.getByRole('searchbox', { name: 'Kunden suchen' }), 'anna');
     await user.click(screen.getByRole('button', { name: 'Suchen' }));
     await user.selectOptions(screen.getByLabelText('Anzeigen'), 'Archivierte');
     await user.click(await screen.findByRole('button', { name: 'Weiter' }));
@@ -142,7 +140,7 @@ describe('Clients list', () => {
     signInAs('Trainer');
     renderApp('/trainer/clients');
 
-    expect(await screen.findByText('Noch keine Kundschaft erfasst.')).toBeInTheDocument();
+    expect(await screen.findByText('Noch keine Kunden erfasst.')).toBeInTheDocument();
   });
 
   it('shows an error with a retry button when loading fails', async () => {

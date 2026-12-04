@@ -22,9 +22,9 @@
     "trainerNotes": "Notizen (nur für dich)"
   },
   "list": {
-    "title": "Kundschaft",
+    "title": "Kunden",
     "new": "Neue Kundin / neuer Kunde",
-    "searchLabel": "Kundschaft suchen",
+    "searchLabel": "Kunden suchen",
     "searchHelp": "Name, E-Mail oder Telefon",
     "searchButton": "Suchen",
     "statusFilter": "Anzeigen",
@@ -35,7 +35,7 @@
     },
     "count_one": "{{count}} Person",
     "count_other": "{{count}} Personen",
-    "empty": "Noch keine Kundschaft erfasst.",
+    "empty": "Noch keine Kunden erfasst.",
     "noResults": "Niemand gefunden. Versuche einen anderen Suchbegriff.",
     "pagination": "Seiten",
     "previous": "Zurück",
