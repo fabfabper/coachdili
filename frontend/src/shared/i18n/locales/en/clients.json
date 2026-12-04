@@ -1,0 +1,98 @@
+{
+  "languages": {
+    "de": "German",
+    "en": "English"
+  },
+  "status": {
+    "Active": "Active",
+    "Archived": "Archived"
+  },
+  "invitation": {
+    "NotInvited": "Not invited",
+    "Pending": "Invitation pending",
+    "Accepted": "Account active"
+  },
+  "fields": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "email": "Email",
+    "phone": "Phone",
+    "dateOfBirth": "Date of birth",
+    "preferredLanguage": "Preferred language",
+    "trainerNotes": "Notes (only for you)"
+  },
+  "list": {
+    "title": "Clients",
+    "new": "New client",
+    "searchLabel": "Search clients",
+    "searchHelp": "Name, email or phone",
+    "searchButton": "Search",
+    "statusFilter": "Show",
+    "statusFilters": {
+      "Active": "Active",
+      "Archived": "Archived",
+      "All": "All"
+    },
+    "count_one": "{{count}} client",
+    "count_other": "{{count}} clients",
+    "empty": "No clients yet.",
+    "noResults": "No clients found. Try another search term.",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}"
+  },
+  "form": {
+    "sections": {
+      "person": "Person",
+      "contact": "Contact",
+      "notes": "Notes"
+    },
+    "optional": "Optional",
+    "emailHelp": "Also used for logging in and for emails.",
+    "phoneHelp": "Optional, e.g. +41 79 123 45 67",
+    "languageHelp": "Language of emails and the payment page.",
+    "trainerNotesHelp": "Optional, at most {{max}} characters. Only visible to you – the client never sees these notes.",
+    "saving": "Saving …",
+    "cancel": "Cancel"
+  },
+  "create": {
+    "title": "New client",
+    "submit": "Create"
+  },
+  "edit": {
+    "title": "Edit client",
+    "submit": "Save"
+  },
+  "detail": {
+    "title": "Client",
+    "contact": "Contact",
+    "none": "–",
+    "noNotes": "No notes.",
+    "edit": "Edit",
+    "login": "Login",
+    "invitationText": {
+      "NotInvited": "Not invited yet. With the invitation the client chooses a password and can log in.",
+      "Pending": "Invited on {{date}}. The client has not activated their account yet. A new invitation makes the old link invalid.",
+      "Accepted": "The client has activated their account and can log in."
+    },
+    "invite": "Invite",
+    "resendInvitation": "Resend invitation",
+    "statusTitle": "Status",
+    "activeText": "Active. Archived clients can no longer log in and are hidden from the list.",
+    "archivedText": "Archived. The client cannot log in. Reactivating allows logging in again.",
+    "archive": "Archive",
+    "archiveConfirmText": "Really archive? The client will no longer be able to log in. You can reactivate them later.",
+    "archiveConfirm": "Yes, archive",
+    "archiveCancel": "Cancel",
+    "reactivate": "Reactivate",
+    "backToList": "Back to list",
+    "notices": {
+      "created": "Created. You can invite the client now.",
+      "saved": "Saved.",
+      "invited": "Invitation sent to {{email}}.",
+      "archived": "Archived. Logging in is blocked.",
+      "reactivated": "Reactivated."
+    }
+  }
+}

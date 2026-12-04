@@ -85,5 +85,17 @@
   "saving": "Wird gespeichert …",
   "saved": "Gespeichert. Die Änderungen gelten nur für künftige Buchungen, Bestellungen und Pakete; bestehende bleiben unverändert.",
   "conflict": "Die Einstellungen wurden inzwischen an anderer Stelle geändert. Lade sie neu und nimm deine Änderungen danach nochmals vor.",
-  "reload": "Neu laden"
+  "reload": "Neu laden",
+  "profile": {
+    "title": "Mein Profil",
+    "name": "Name",
+    "email": "E-Mail",
+    "managedByTrainer": "Name und E-Mail-Adresse kann dein Trainer für dich ändern.",
+    "phone": "Telefon",
+    "phoneHelp": "Optional, z. B. +41 79 123 45 67",
+    "preferredLanguage": "Bevorzugte Sprache",
+    "preferredLanguageHelp": "Für die Anzeige, E-Mails und die Zahlungsseite.",
+    "save": "Profil speichern",
+    "saved": "Gespeichert."
+  }
 }

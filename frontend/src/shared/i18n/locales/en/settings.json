@@ -85,5 +85,17 @@
   "saving": "Saving …",
   "saved": "Saved. The changes apply only to future bookings, orders and packages; existing ones stay unchanged.",
   "conflict": "The settings were changed elsewhere in the meantime. Reload them and make your changes again.",
-  "reload": "Reload"
+  "reload": "Reload",
+  "profile": {
+    "title": "My profile",
+    "name": "Name",
+    "email": "Email",
+    "managedByTrainer": "Your trainer can change your name and email address for you.",
+    "phone": "Phone",
+    "phoneHelp": "Optional, e.g. +41 79 123 45 67",
+    "preferredLanguage": "Preferred language",
+    "preferredLanguageHelp": "Used for the app, emails and the payment page.",
+    "save": "Save profile",
+    "saved": "Saved."
+  }
 }

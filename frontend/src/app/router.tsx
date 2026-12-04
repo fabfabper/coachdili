@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { authPages, RequireRole } from '@/features/auth';
+import { clientsPages } from '@/features/clients';
 import { settingsPages } from '@/features/settings';
 import { InitialLoadingFallback } from './InitialLoadingFallback';
 import { ClientLayout } from './layouts/ClientLayout';
@@ -29,6 +30,10 @@ export const routes: RouteObject[] = [
                 path: routePaths.trainerHome,
                 lazy: page(() => import('./pages/TrainerHomePage')),
               },
+              { path: routePaths.trainerClients, lazy: page(clientsPages.list) },
+              { path: routePaths.trainerClientNew, lazy: page(clientsPages.create) },
+              { path: routePaths.trainerClient, lazy: page(clientsPages.detail) },
+              { path: routePaths.trainerClientEdit, lazy: page(clientsPages.edit) },
               { path: routePaths.trainerSettings, lazy: page(settingsPages.settings) },
             ],
           },
@@ -41,6 +46,7 @@ export const routes: RouteObject[] = [
             Component: ClientLayout,
             children: [
               { path: routePaths.clientHome, lazy: page(() => import('./pages/ClientHomePage')) },
+              { path: routePaths.clientProfile, lazy: page(settingsPages.profile) },
             ],
           },
         ],
@@ -52,6 +58,7 @@ export const routes: RouteObject[] = [
           { path: routePaths.login, lazy: page(authPages.login) },
           { path: routePaths.forgotPassword, lazy: page(authPages.forgotPassword) },
           { path: routePaths.resetPassword, lazy: page(authPages.resetPassword) },
+          { path: routePaths.invitation, lazy: page(authPages.invitation) },
           { path: '*', lazy: page(() => import('./pages/NotFoundPage')) },
         ],
       },

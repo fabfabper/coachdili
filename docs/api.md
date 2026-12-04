@@ -18,6 +18,23 @@
 | `/api/public` | anonymous (rare) | `GET /api/public/settings` (practice name, languages) |
 | `/api/webhooks` | anonymous, **signature-verified** | `POST /api/webhooks/stripe` — no antiforgery, raw body |
 
+Client management (trainer only, details in [domain.md](domain.md) §4.1):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/clients` | Paged list. `search` (every whitespace-separated term must match first/last name, email or phone, case-insensitive), `status=Active` (default) \| `Archived` \| `All`, `sort=lastName` (default) \| `-lastName` \| `createdAt` \| `-createdAt` |
+| POST | `/api/trainer/clients` | Create → 201 `{ id }`. `preferredLanguage` omitted = `Practice.DefaultLanguage`. Duplicate email (case-insensitive, archived included) → 409 `Clients.EmailAlreadyInUse` |
+| GET / PUT | `/api/trainer/clients/{id}` | Details incl. `trainerNotes`, `invitationStatus`, `invitedAt` / full update (204). An email change also changes the login email; 409 `Clients.EmailUsedByAnotherAccount` if another login uses it |
+| POST | `/api/trainer/clients/{id}/archive`, `/reactivate` | 204; repeating the transition → 409. Archiving blocks the login, reactivating lifts the block |
+| POST | `/api/trainer/clients/{id}/invite` | 204; sends (or re-sends) the invitation email. 409 `Clients.Archived`, `Clients.InvitationAlreadyAccepted` or `Clients.EmailUsedByAnotherAccount` (e.g. the trainer's email) |
+
+Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/me/profile` | `{ firstName, lastName, email, phone, preferredLanguage }` (never trainer notes); 404 `Clients.NotFound` if the login has no client |
+| PUT | `/api/me/profile` | `{ phone, preferredLanguage }` → 204. Name and email are changed by the trainer only |
+
 Payment and settings endpoints (details in [payments.md](payments.md), [settings.md](settings.md)):
 
 | Method | Route | Purpose |

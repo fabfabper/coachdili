@@ -1,6 +1,7 @@
 using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Clients;
 using CoachDili.Domain.Settings;
 using CoachDili.Infrastructure.Identity;
 using CoachDili.Infrastructure.Outbox;
@@ -33,6 +34,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     internal DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    public DbSet<Client> Clients => Set<Client>();
 
     public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
 

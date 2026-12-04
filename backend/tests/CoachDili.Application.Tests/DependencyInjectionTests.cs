@@ -82,6 +82,7 @@ public sealed class DependencyInjectionTests
         services.AddScoped(_ => Substitute.For<IEmailSender>());
         services.AddScoped(_ => Substitute.For<ISettingsProvider>());
         services.AddScoped(_ => Substitute.For<ICurrencyUsage>());
+        services.AddSingleton(TimeProvider.System);
         services.AddScoped(_ => _commandHandler);
         services.AddScoped(_ => _queryHandler);
         services.AddScoped<IValidator<TestCommand>, TestCommandValidator>();

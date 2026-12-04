@@ -5,7 +5,23 @@ export const routePaths = {
   forgotPassword: '/forgot-password',
   /** Linked from the reset email (backend `PasswordResetEmailTemplate`): `?email=…&token=…&lang=…`. */
   resetPassword: '/reset-password',
+  /** Linked from the invitation email (backend `ClientInvitationEmailTemplate`): `?userId=…&token=…&lang=…`. */
+  invitation: '/invitation',
   trainerHome: '/trainer',
   trainerSettings: '/trainer/settings',
+  trainerClients: '/trainer/clients',
+  trainerClientNew: '/trainer/clients/new',
+  /** Route pattern; build URLs with `trainerClientPath(id)`. */
+  trainerClient: '/trainer/clients/:clientId',
+  trainerClientEdit: '/trainer/clients/:clientId/edit',
   clientHome: '/client',
+  clientProfile: '/client/profile',
 } as const;
+
+export function trainerClientPath(clientId: string): string {
+  return routePaths.trainerClient.replace(':clientId', encodeURIComponent(clientId));
+}
+
+export function trainerClientEditPath(clientId: string): string {
+  return routePaths.trainerClientEdit.replace(':clientId', encodeURIComponent(clientId));
+}

@@ -29,7 +29,8 @@ internal sealed class SignInService(
         var result = await signInManager.PasswordSignInAsync(user, password, rememberMe, lockoutOnFailure: true);
         if (result.IsLockedOut)
         {
-            return SignInOutcome.LockedOut;
+            // A blocked login (archived client) is not a temporary lockout; do not reveal it.
+            return IdentityService.IsBlocked(user) ? SignInOutcome.Failed : SignInOutcome.LockedOut;
         }
 
         if (result.IsNotAllowed)
@@ -48,6 +49,15 @@ internal sealed class SignInService(
         // anything issued in the same response (the antiforgery token) is bound to the signed-in user.
         SetCurrentPrincipal(await signInManager.CreateUserPrincipalAsync(user));
         return SignInOutcome.Succeeded;
+    }
+
+    public async Task SignInAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new InvalidOperationException($"User '{userId}' does not exist.");
+        await signInManager.SignInAsync(user, isPersistent: false);
+        SetCurrentPrincipal(await signInManager.CreateUserPrincipalAsync(user));
     }
 
     public async Task SignOutAsync()
