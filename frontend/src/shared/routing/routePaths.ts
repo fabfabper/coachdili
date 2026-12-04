@@ -6,5 +6,6 @@ export const routePaths = {
   /** Linked from the reset email (backend `PasswordResetEmailTemplate`): `?email=…&token=…&lang=…`. */
   resetPassword: '/reset-password',
   trainerHome: '/trainer',
+  trainerSettings: '/trainer/settings',
   clientHome: '/client',
 } as const;

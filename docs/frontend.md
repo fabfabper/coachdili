@@ -79,7 +79,7 @@ Rules:
 - Mutations invalidate the affected keys in `onSuccess`.
 - `shared/api/client.ts`:
   - `credentials: 'same-origin'`, base URL = current origin (Vite proxies `/api` → `https://localhost:7100` in development).
-  - Adds `X-XSRF-TOKEN` header (read from `XSRF-TOKEN` cookie) for mutating requests. If the cookie is missing, it first calls `GET /api/auth/antiforgery`.
+  - Adds `X-XSRF-TOKEN` header (read from `XSRF-TOKEN` cookie) for mutating requests. If the cookie is missing, it first calls `GET /api/auth/antiforgery`. If the API rejects the token (400 `Common.AntiforgeryTokenInvalid`, e.g. the session ended without the page noticing), it fetches a fresh token and retries the request **once**.
   - On 401 → calls the handler registered with `onUnauthorized` (`App.tsx`: clear the query cache and navigate to `/login?returnUrl=…`). 401s from `/api/auth/*` are left to the auth feature (wrong password, not logged in).
   - `unwrap(api.GET(…))` returns the data or throws `ApiError { status, code, errors, traceId }` built from the ProblemDetails body (`code` falls back to `Common.Unexpected`).
 - `pnpm generate:api` reads `http://localhost:5100/openapi/v1.json`, so the backend must be running (`dotnet run --project src/CoachDili.Api`).
@@ -104,7 +104,8 @@ Rules:
 - Book & pay shows the hold duration ("Slot reserved for 30 minutes") using the value from the API response or public settings.
 - Feature flags come from `GET /api/public/settings` (`onlinePaymentsEnabled`, `clientSelfBookingEnabled`). Hide the shop or booking UI accordingly. The server enforces them anyway.
 - Do not hard-code business values (deadlines, lead times, currency) in the UI. Read them from settings and show them in help texts, e.g. "Free cancellation up to {{hours}} h before".
-- Trainer settings page: one form with sections, zod schema mirroring [settings.md](settings.md) §3 ranges, `version` sent back on save, 409 → "settings changed by someone else, reload".
+- Trainer settings page (`/trainer/settings`, `features/settings`): one form with `FormSection`s (Practice, Appointments, Payments, Notifications), a help text per field (with the allowed range), zod schema mirroring [settings.md](settings.md) §3 ranges, `version` sent back on save. After saving, a notice says changes apply to future bookings only. 409 → "settings changed elsewhere" + reload button. The form is keyed by `version`, so it restarts from stored values after a save or reload; use `mutateAsync` there (mutate() callbacks are dropped when the component unmounts). The currency select is disabled when `currencyLocked`. `Notifications.ReminderHoursBefore` is not shown yet and is sent back unchanged.
+- Public settings (`GET /api/public/settings`, `usePublicSettings`) are prefetched when the app starts; the header shows the practice name.
 
 ## 7. Accessibility & UX
 - Semantic HTML first; every input has a label; dialogs trap focus; keyboard navigable. `jsx-a11y` must pass.

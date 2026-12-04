@@ -1,0 +1,89 @@
+{
+  "title": "Settings",
+  "intro": "These settings apply to the whole practice. Changes only affect future bookings, orders and packages.",
+  "sections": {
+    "practice": "Practice",
+    "scheduling": "Appointments",
+    "payments": "Payments",
+    "notifications": "Notifications"
+  },
+  "languages": {
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "practice": {
+    "name": {
+      "label": "Practice name",
+      "help": "Shown in the app and in emails."
+    },
+    "contactEmail": {
+      "label": "Contact email",
+      "help": "Optional. The address where clients can reach you."
+    },
+    "timeZone": {
+      "label": "Time zone",
+      "help": "All appointments and deadlines are calculated and shown in this time zone."
+    },
+    "currency": {
+      "label": "Currency",
+      "help": "Currency of all prices and payments.",
+      "locked": "The currency can no longer be changed because products, orders or payments already exist."
+    },
+    "defaultLanguage": {
+      "label": "Default language",
+      "help": "Used for emails to people whose language is unknown and for new clients."
+    }
+  },
+  "scheduling": {
+    "cancellationDeadlineHours": {
+      "label": "Cancellation deadline (hours)",
+      "help": "Clients can cancel an appointment themselves free of charge up to this many hours before it starts. Allowed: {{min}}–{{max}}."
+    },
+    "minBookingLeadTimeHours": {
+      "label": "Minimum booking notice (hours)",
+      "help": "Appointments can be booked at the earliest this many hours ahead. Allowed: {{min}}–{{max}}."
+    },
+    "maxBookingHorizonDays": {
+      "label": "Booking horizon (days)",
+      "help": "Appointments can be booked at most this many days ahead. Allowed: {{min}}–{{max}}."
+    },
+    "bufferMinutes": {
+      "label": "Buffer between appointments (minutes)",
+      "help": "Free time planned after every appointment. Allowed: {{min}}–{{max}}, in steps of 5 minutes."
+    },
+    "slotGranularityMinutes": {
+      "label": "Start time interval",
+      "help": "Possible start times are offered at this interval.",
+      "option": "Every {{minutes}} minutes"
+    },
+    "maxOpenBookingsPerClient": {
+      "label": "Max. open bookings per client",
+      "help": "How many future appointments a client may have booked at the same time. Allowed: {{min}}–{{max}}."
+    },
+    "clientSelfBookingEnabled": {
+      "label": "Clients can book themselves",
+      "help": "When off, only you can enter appointments."
+    }
+  },
+  "payments": {
+    "onlinePaymentsEnabled": {
+      "label": "Online payments enabled",
+      "help": "When off, the shop and “book & pay” are hidden. Manual payments remain possible."
+    },
+    "checkoutTimeoutMinutes": {
+      "label": "Time to pay online (minutes)",
+      "help": "How long a payment stays open and an appointment stays reserved. Allowed: {{min}}–{{max}}."
+    }
+  },
+  "notifications": {
+    "notifyTrainerOnClientBooking": {
+      "label": "Notify me about bookings",
+      "help": "You receive an email when a client books or cancels an appointment."
+    }
+  },
+  "save": "Save settings",
+  "saving": "Saving …",
+  "saved": "Saved. The changes apply only to future bookings, orders and packages; existing ones stay unchanged.",
+  "conflict": "The settings were changed elsewhere in the meantime. Reload them and make your changes again.",
+  "reload": "Reload"
+}

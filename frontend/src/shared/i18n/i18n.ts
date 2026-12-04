@@ -4,17 +4,19 @@ import { initReactI18next } from 'react-i18next';
 import deAuth from './locales/de/auth.json';
 import deCommon from './locales/de/common.json';
 import deErrors from './locales/de/errors.json';
+import deSettings from './locales/de/settings.json';
 import enAuth from './locales/en/auth.json';
 import enCommon from './locales/en/common.json';
 import enErrors from './locales/en/errors.json';
+import enSettings from './locales/en/settings.json';
 
 export const SUPPORTED_LANGUAGES = ['de', 'en'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = 'de';
 
 export const resources = {
-  de: { common: deCommon, errors: deErrors, auth: deAuth },
-  en: { common: enCommon, errors: enErrors, auth: enAuth },
+  de: { common: deCommon, errors: deErrors, auth: deAuth, settings: deSettings },
+  en: { common: enCommon, errors: enErrors, auth: enAuth, settings: enSettings },
 } as const;
 
 export const i18n = createInstance();
@@ -30,7 +32,7 @@ void i18n
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
     fallbackLng: DEFAULT_LANGUAGE,
-    ns: ['common', 'errors', 'auth'],
+    ns: ['common', 'errors', 'auth', 'settings'],
     defaultNS: 'common',
     initAsync: false,
     interpolation: { escapeValue: false },

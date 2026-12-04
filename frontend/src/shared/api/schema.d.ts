@@ -197,12 +197,12 @@ export interface components {
         NotificationSettingsDto: {
             notifyTrainerOnClientBooking: boolean;
             /** Format: int32 */
-            reminderHoursBefore: null | number | string;
+            reminderHoursBefore: null | number;
         };
         PaymentSettingsDto: {
             onlinePaymentsEnabled: boolean;
             /** Format: int32 */
-            checkoutTimeoutMinutes: number | string;
+            checkoutTimeoutMinutes: number;
         };
         PracticeInfoDto: {
             name: string;
@@ -213,7 +213,7 @@ export interface components {
         };
         PracticeSettingsDetailsDto: {
             /** Format: uint32 */
-            version: number | string;
+            version: number;
             currencyLocked: boolean;
             practice: components["schemas"]["PracticeInfoDto"];
             scheduling: components["schemas"]["SchedulingSettingsDto"];
@@ -235,22 +235,22 @@ export interface components {
         };
         SchedulingSettingsDto: {
             /** Format: int32 */
-            cancellationDeadlineHours: number | string;
+            cancellationDeadlineHours: number;
             /** Format: int32 */
-            minBookingLeadTimeHours: number | string;
+            minBookingLeadTimeHours: number;
             /** Format: int32 */
-            maxBookingHorizonDays: number | string;
+            maxBookingHorizonDays: number;
             /** Format: int32 */
-            bufferMinutes: number | string;
+            bufferMinutes: number;
             /** Format: int32 */
-            slotGranularityMinutes: number | string;
+            slotGranularityMinutes: number;
             /** Format: int32 */
-            maxOpenBookingsPerClient: number | string;
+            maxOpenBookingsPerClient: number;
             clientSelfBookingEnabled: boolean;
         };
         UpdatePracticeSettingsRequest: {
             /** Format: uint32 */
-            version: number | string;
+            version: number;
             practice: components["schemas"]["PracticeInfoDto"];
             scheduling: components["schemas"]["SchedulingSettingsDto"];
             payments: components["schemas"]["PaymentSettingsDto"];

@@ -15,7 +15,12 @@ builder.Services
     .AddCoachDiliRateLimiting()
     .AddEndpointGroups()
     .AddOpenApi()
-    .ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .ConfigureHttpJsonOptions(options =>
+    {
+        options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        // Numbers are JSON numbers only (the web default also accepts strings, which types them as `number | string` in OpenAPI).
+        options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+    });
 
 var app = builder.Build();
 

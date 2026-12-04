@@ -5,7 +5,8 @@
     "label": "Hauptnavigation",
     "home": "Start",
     "trainerArea": "Trainer-Bereich",
-    "clientArea": "Kunden-Bereich"
+    "clientArea": "Kunden-Bereich",
+    "settings": "Einstellungen"
   },
   "home": {
     "title": "Willkommen bei CoachDili",

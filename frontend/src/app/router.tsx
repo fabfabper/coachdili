@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { authPages, RequireRole } from '@/features/auth';
+import { settingsPages } from '@/features/settings';
 import { InitialLoadingFallback } from './InitialLoadingFallback';
 import { ClientLayout } from './layouts/ClientLayout';
 import { PublicLayout } from './layouts/PublicLayout';
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
                 path: routePaths.trainerHome,
                 lazy: page(() => import('./pages/TrainerHomePage')),
               },
+              { path: routePaths.trainerSettings, lazy: page(settingsPages.settings) },
             ],
           },
         ],

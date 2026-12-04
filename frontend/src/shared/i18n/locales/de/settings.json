@@ -1,0 +1,89 @@
+{
+  "title": "Einstellungen",
+  "intro": "Diese Einstellungen gelten für die ganze Praxis. Änderungen wirken sich nur auf künftige Buchungen, Bestellungen und Pakete aus.",
+  "sections": {
+    "practice": "Praxis",
+    "scheduling": "Termine",
+    "payments": "Zahlungen",
+    "notifications": "Benachrichtigungen"
+  },
+  "languages": {
+    "de": "Deutsch",
+    "en": "English"
+  },
+  "practice": {
+    "name": {
+      "label": "Name der Praxis",
+      "help": "Wird in der App und in E-Mails angezeigt."
+    },
+    "contactEmail": {
+      "label": "Kontakt-E-Mail",
+      "help": "Optional. Adresse, unter der dich Kundinnen und Kunden erreichen."
+    },
+    "timeZone": {
+      "label": "Zeitzone",
+      "help": "Alle Termine und Fristen werden in dieser Zeitzone berechnet und angezeigt."
+    },
+    "currency": {
+      "label": "Währung",
+      "help": "Währung aller Preise und Zahlungen.",
+      "locked": "Die Währung kann nicht mehr geändert werden, weil bereits Produkte, Bestellungen oder Zahlungen existieren."
+    },
+    "defaultLanguage": {
+      "label": "Standardsprache",
+      "help": "Für E-Mails an Personen, deren Sprache unbekannt ist, und für neue Kundinnen und Kunden."
+    }
+  },
+  "scheduling": {
+    "cancellationDeadlineHours": {
+      "label": "Stornierungsfrist (Stunden)",
+      "help": "Bis so viele Stunden vor Beginn können Kundinnen und Kunden einen Termin selbst kostenlos absagen. Erlaubt: {{min}}–{{max}}."
+    },
+    "minBookingLeadTimeHours": {
+      "label": "Mindestvorlauf für Buchungen (Stunden)",
+      "help": "Termine können frühestens so viele Stunden im Voraus gebucht werden. Erlaubt: {{min}}–{{max}}."
+    },
+    "maxBookingHorizonDays": {
+      "label": "Buchungshorizont (Tage)",
+      "help": "So viele Tage im Voraus können Termine höchstens gebucht werden. Erlaubt: {{min}}–{{max}}."
+    },
+    "bufferMinutes": {
+      "label": "Pufferzeit zwischen Terminen (Minuten)",
+      "help": "Freie Zeit, die nach jedem Termin eingeplant wird. Erlaubt: {{min}}–{{max}}, in 5-Minuten-Schritten."
+    },
+    "slotGranularityMinutes": {
+      "label": "Raster für Startzeiten",
+      "help": "In diesem Abstand werden mögliche Startzeiten angeboten.",
+      "option": "Alle {{minutes}} Minuten"
+    },
+    "maxOpenBookingsPerClient": {
+      "label": "Max. offene Buchungen pro Kundin/Kunde",
+      "help": "So viele künftige Termine darf eine Person gleichzeitig gebucht haben. Erlaubt: {{min}}–{{max}}."
+    },
+    "clientSelfBookingEnabled": {
+      "label": "Kundinnen und Kunden dürfen selbst buchen",
+      "help": "Ist dies aus, kannst nur du Termine eintragen."
+    }
+  },
+  "payments": {
+    "onlinePaymentsEnabled": {
+      "label": "Online-Zahlung aktiv",
+      "help": "Ist dies aus, sind der Shop und «Buchen & bezahlen» ausgeblendet. Manuelle Zahlungen bleiben möglich."
+    },
+    "checkoutTimeoutMinutes": {
+      "label": "Zeit für die Online-Zahlung (Minuten)",
+      "help": "So lange bleibt eine Zahlung offen und ein Termin reserviert. Erlaubt: {{min}}–{{max}}."
+    }
+  },
+  "notifications": {
+    "notifyTrainerOnClientBooking": {
+      "label": "Mich bei Buchungen benachrichtigen",
+      "help": "Du erhältst eine E-Mail, wenn eine Kundin oder ein Kunde einen Termin bucht oder absagt."
+    }
+  },
+  "save": "Einstellungen speichern",
+  "saving": "Wird gespeichert …",
+  "saved": "Gespeichert. Die Änderungen gelten nur für künftige Buchungen, Bestellungen und Pakete; bestehende bleiben unverändert.",
+  "conflict": "Die Einstellungen wurden inzwischen an anderer Stelle geändert. Lade sie neu und nimm deine Änderungen danach nochmals vor.",
+  "reload": "Neu laden"
+}

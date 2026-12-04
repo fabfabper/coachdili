@@ -13,4 +13,14 @@ export const handlers: HttpHandler[] = [
   http.get('/api/auth/me', () =>
     HttpResponse.json({ code: 'Auth.NotAuthenticated' }, { status: 401 }),
   ),
+  http.get('/api/public/settings', () =>
+    HttpResponse.json({
+      practiceName: 'CoachDili',
+      defaultLanguage: 'de',
+      timeZone: 'Europe/Zurich',
+      currency: 'CHF',
+      onlinePaymentsEnabled: true,
+      clientSelfBookingEnabled: true,
+    }),
+  ),
 ];
