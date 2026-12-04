@@ -14,6 +14,8 @@ using Respawn.Graph;
 using Testcontainers.PostgreSql;
 
 [assembly: AssemblyFixture(typeof(CoachDili.Api.IntegrationTests.TestUtilities.ApiFactory))]
+// All tests share one database that is reset before each test, so they must not run concurrently.
+[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
 
 namespace CoachDili.Api.IntegrationTests.TestUtilities;
 
@@ -44,6 +46,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 new Table(Schemas.App, Schemas.MigrationsHistoryTable),
                 // Infrastructure state, not test data: the key ring is cached in memory anyway.
                 new Table(Schemas.Identity, "data_protection_keys"),
+                // Reference data seeded on startup by IdentitySeeder.
+                new Table(Schemas.Identity, "roles"),
             ],
         });
     }

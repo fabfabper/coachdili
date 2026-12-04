@@ -8,6 +8,7 @@ Decision: [ADR-0004](adr/0004-cookie-auth-same-origin.md) — ASP.NET Core Ident
 - `AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>`; Identity tables live in schema `identity`, domain tables in schema `app`.
 - The link between a domain `Client` and a login is `Client.UserId` (Guid). There is **no** `Trainer` aggregate; the trainer is a user in role `Trainer`.
 - Application code accesses users only via `IIdentityService` (create user, add to role, generate invitation/reset tokens, change email, lock/unlock) and the current user via `ICurrentUser` (`UserId`, `IsTrainer`, `ClientId?`).
+- `ICurrentUser.ClientId` is read from the `coachdili:client_id` claim (`CoachDiliClaimTypes.ClientId`) of the auth cookie; it is only present for users in role `Client`. Role names live in `Roles` (Application), policy names in `Policies` (Api).
 
 Identity options:
 ```csharp
@@ -70,6 +71,10 @@ Cookie auth requires CSRF protection for state-changing requests:
 ## 5. Trainer seeding
 
 On startup (Development **and** Production) an idempotent seeder ensures roles `Trainer` and `Client` exist and that a trainer user exists, using configuration `Seed:TrainerEmail` / `Seed:TrainerPassword` (secret). If the trainer user exists, nothing is changed.
+
+- Implementation: `IdentitySeeder` (Infrastructure `Persistence/Seeding`), called via `app.Services.SeedDatabaseAsync()` in `Program.cs` after migrations.
+- The trainer is created with a confirmed email. If `Seed:TrainerEmail` or `Seed:TrainerPassword` is missing, only the roles are seeded and a warning is logged. A password that violates the Identity rules (e.g. shorter than 10 characters) fails startup.
+- Local development: `appsettings.Development.json` sets `Seed:TrainerEmail` to `trainer@coachdili.local`; set the password once with `dotnet user-secrets set "Seed:TrainerPassword" "<at least 10 chars>" --project src/CoachDili.Api`. The compose `app` profile reads it from `SEED_TRAINER_PASSWORD` in `.env`.
 
 ## 6. Authorization
 

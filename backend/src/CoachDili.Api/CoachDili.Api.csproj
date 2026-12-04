@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <UserSecretsId>coachdili-api</UserSecretsId>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="../CoachDili.Application/CoachDili.Application.csproj" />
     <ProjectReference Include="../CoachDili.Infrastructure/CoachDili.Infrastructure.csproj" />

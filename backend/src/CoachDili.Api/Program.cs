@@ -24,6 +24,8 @@ if (app.Environment.IsDevelopment())
     await app.Services.MigrateDatabaseAsync();
 }
 
+await app.Services.SeedDatabaseAsync();
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSpaAssets();
