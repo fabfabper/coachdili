@@ -3,7 +3,6 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using CoachDili.Api.Infrastructure;
 using CoachDili.Api.IntegrationTests.TestUtilities;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Shouldly;
@@ -81,16 +80,6 @@ public sealed class ApiConventionsTests(ApiFactory factory) : IntegrationTestBas
         rejected.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
         rejected.Headers.RetryAfter.ShouldNotBeNull();
         (await ReadJsonAsync(rejected)).GetProperty("code").GetString().ShouldBe(ApiErrors.RateLimitedCode);
-    }
-
-    // The auth and antiforgery cookies are __Host- cookies (Secure), so the client must use https.
-    private HttpClient CreateHttpsClient() =>
-        Factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-
-    private static async Task<string> GetAntiforgeryTokenAsync(HttpClient client)
-    {
-        var response = await client.GetFromJsonAsync<AntiforgeryTokenResponse>("/api/test/antiforgery-token", CancellationToken);
-        return response!.Token;
     }
 
     private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>

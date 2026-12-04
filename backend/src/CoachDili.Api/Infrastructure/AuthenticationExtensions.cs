@@ -1,9 +1,10 @@
+using CoachDili.Application.Abstractions.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 
 namespace CoachDili.Api.Infrastructure;
 
-/// <summary>Cookie authentication per docs/auth.md §2. Identity services, roles and policies follow in M1-1.</summary>
+/// <summary>Cookie authentication (docs/auth.md §2) and authorization policies (§6). Identity itself is registered by Infrastructure.</summary>
 public static class AuthenticationExtensions
 {
     public const string CookieName = "__Host-coachdili";
@@ -36,7 +37,10 @@ public static class AuthenticationExtensions
 
         // Endpoints without an explicit policy or .AllowAnonymous() require a signed-in user (fail closed).
         services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+            .AddPolicy(Policies.Trainer, policy => policy.RequireAuthenticatedUser().RequireRole(Roles.Trainer))
+            .AddPolicy(Policies.Client, policy => policy.RequireAuthenticatedUser().RequireRole(Roles.Client))
+            .AddPolicy(Policies.Authenticated, policy => policy.RequireAuthenticatedUser());
 
         return services;
     }
