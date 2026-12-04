@@ -42,9 +42,11 @@ public abstract class IntegrationTestBase(ApiFactory factory) : IAsyncLifetime
             configuration.AddInMemoryCollection(
                 [new("RateLimiting:AuthPermitLimit", permitLimit.ToString(CultureInfo.InvariantCulture))])));
 
-    protected Task<TestUser> SignInAsTrainerAsync() => SignInAsync(Roles.Trainer, clientId: null);
+    /// <param name="factory">Another host (e.g. with replaced services); defaults to the shared one.</param>
+    protected Task<TestUser> SignInAsTrainerAsync(WebApplicationFactory<Program>? factory = null) =>
+        SignInAsync(Roles.Trainer, clientId: null, factory ?? Factory);
 
-    protected Task<TestUser> SignInAsClientAsync(Guid clientId) => SignInAsync(Roles.Client, clientId);
+    protected Task<TestUser> SignInAsClientAsync(Guid clientId) => SignInAsync(Roles.Client, clientId, Factory);
 
     /// <summary>Calls <c>GET /api/auth/antiforgery</c> and returns the token from the <c>XSRF-TOKEN</c> cookie.</summary>
     protected static async Task<string> GetAntiforgeryTokenAsync(HttpClient client)
@@ -94,10 +96,10 @@ public abstract class IntegrationTestBase(ApiFactory factory) : IAsyncLifetime
         return user.Id;
     }
 
-    private async Task<TestUser> SignInAsync(string role, Guid? clientId)
+    private async Task<TestUser> SignInAsync(string role, Guid? clientId, WebApplicationFactory<Program> factory)
     {
         var userId = await CreateUserAsync($"{role}-{Guid.NewGuid():N}@test.local", role, clientId: clientId);
-        var client = CreateHttpsClient();
+        var client = CreateHttpsClient(factory);
 
         // Test-only shortcut that skips password hashing; the real login is covered by AuthEndpointsTests.
         var signIn = await client.PostAsync($"/test/sign-in/{userId}", content: null, CancellationToken);

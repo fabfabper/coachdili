@@ -1,6 +1,8 @@
 using CoachDili.Api.Infrastructure;
 using CoachDili.Api.IntegrationTests.TestUtilities.Email;
 using CoachDili.Application.Abstractions.Messaging;
+using CoachDili.Application.Abstractions.Settings;
+using CoachDili.Infrastructure;
 using CoachDili.Infrastructure.Email;
 using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Persistence;
@@ -69,6 +71,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner!.ResetAsync(connection);
+
+        // The settings row is reference data that every request may need: recreate it with the defaults.
+        await Services.SeedDatabaseAsync();
+        await using var scope = Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ISettingsProvider>().InvalidateAsync(CancellationToken.None);
     }
 
     public override async ValueTask DisposeAsync()

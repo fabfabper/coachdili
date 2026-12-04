@@ -132,6 +132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPublicSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPracticeSettings"];
+        put: operations["UpdatePracticeSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -162,10 +194,67 @@ export interface components {
             password: string;
             rememberMe: boolean;
         };
+        NotificationSettingsDto: {
+            notifyTrainerOnClientBooking: boolean;
+            /** Format: int32 */
+            reminderHoursBefore: null | number | string;
+        };
+        PaymentSettingsDto: {
+            onlinePaymentsEnabled: boolean;
+            /** Format: int32 */
+            checkoutTimeoutMinutes: number | string;
+        };
+        PracticeInfoDto: {
+            name: string;
+            contactEmail: null | string;
+            timeZone: string;
+            currency: string;
+            defaultLanguage: string;
+        };
+        PracticeSettingsDetailsDto: {
+            /** Format: uint32 */
+            version: number | string;
+            currencyLocked: boolean;
+            practice: components["schemas"]["PracticeInfoDto"];
+            scheduling: components["schemas"]["SchedulingSettingsDto"];
+            payments: components["schemas"]["PaymentSettingsDto"];
+            notifications: components["schemas"]["NotificationSettingsDto"];
+        };
+        PublicSettingsDto: {
+            practiceName: string;
+            defaultLanguage: string;
+            timeZone: string;
+            currency: string;
+            onlinePaymentsEnabled: boolean;
+            clientSelfBookingEnabled: boolean;
+        };
         ResetPasswordRequest: {
             email: string;
             token: string;
             newPassword: string;
+        };
+        SchedulingSettingsDto: {
+            /** Format: int32 */
+            cancellationDeadlineHours: number | string;
+            /** Format: int32 */
+            minBookingLeadTimeHours: number | string;
+            /** Format: int32 */
+            maxBookingHorizonDays: number | string;
+            /** Format: int32 */
+            bufferMinutes: number | string;
+            /** Format: int32 */
+            slotGranularityMinutes: number | string;
+            /** Format: int32 */
+            maxOpenBookingsPerClient: number | string;
+            clientSelfBookingEnabled: boolean;
+        };
+        UpdatePracticeSettingsRequest: {
+            /** Format: uint32 */
+            version: number | string;
+            practice: components["schemas"]["PracticeInfoDto"];
+            scheduling: components["schemas"]["SchedulingSettingsDto"];
+            payments: components["schemas"]["PaymentSettingsDto"];
+            notifications: components["schemas"]["NotificationSettingsDto"];
         };
     };
     responses: never;
@@ -336,6 +425,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    GetPublicSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicSettingsDto"];
+                };
+            };
+        };
+    };
+    GetPracticeSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSettingsDetailsDto"];
+                };
+            };
+        };
+    };
+    UpdatePracticeSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePracticeSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSettingsDetailsDto"];
                 };
             };
         };

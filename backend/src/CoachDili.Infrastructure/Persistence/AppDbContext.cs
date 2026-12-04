@@ -1,6 +1,7 @@
 using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Settings;
 using CoachDili.Infrastructure.Identity;
 using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Persistence.Conventions;
@@ -32,6 +33,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     internal DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
 
     /// <summary>
     /// Saves and then dispatches domain events raised by tracked aggregates. Changes made by event handlers

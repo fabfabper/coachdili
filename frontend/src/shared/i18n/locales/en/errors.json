@@ -4,6 +4,7 @@
   "Common.ConcurrencyConflict": "The data has been changed in the meantime. Please reload the page.",
   "Common.AntiforgeryTokenInvalid": "Your session has expired. Please reload the page.",
   "Common.RateLimited": "Too many requests. Please wait a moment and try again.",
+  "Common.Required": "This field is required.",
   "Auth.CurrentPasswordIncorrect": "The current password is incorrect.",
   "Auth.InvalidCredentials": "The email address or password is incorrect.",
   "Auth.InvalidToken": "This link is invalid or has expired. Please request a new one.",
@@ -19,5 +20,14 @@
   "Email.Required": "Please enter an email address.",
   "Email.TooLong": "The email address is too long.",
   "Money.InvalidCurrency": "The currency is not valid.",
-  "Money.TooManyDecimalPlaces": "The amount must not have more than two decimal places."
+  "Money.TooManyDecimalPlaces": "The amount must not have more than two decimal places.",
+  "Settings.BufferNotMultipleOfFive": "The buffer must be a multiple of 5 minutes.",
+  "Settings.CurrencyLocked": "The currency can no longer be changed because products, orders or payments already exist.",
+  "Settings.CurrencyUnsupported": "This currency is not supported.",
+  "Settings.LanguageInvalid": "Please choose German or English.",
+  "Settings.NameRequired": "Please enter a name.",
+  "Settings.NameTooLong": "The name must not exceed 100 characters.",
+  "Settings.OutOfRange": "The value is outside the allowed range.",
+  "Settings.SlotGranularityInvalid": "Please choose 15, 30 or 60 minutes.",
+  "Settings.TimeZoneInvalid": "This time zone is unknown."
 }

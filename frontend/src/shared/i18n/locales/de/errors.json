@@ -4,6 +4,7 @@
   "Common.ConcurrencyConflict": "Die Daten wurden inzwischen geändert. Bitte lade die Seite neu.",
   "Common.AntiforgeryTokenInvalid": "Deine Sitzung ist abgelaufen. Bitte lade die Seite neu.",
   "Common.RateLimited": "Zu viele Anfragen. Bitte warte einen Moment und versuche es dann nochmals.",
+  "Common.Required": "Dieses Feld ist erforderlich.",
   "Auth.CurrentPasswordIncorrect": "Das aktuelle Passwort ist falsch.",
   "Auth.InvalidCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
   "Auth.InvalidToken": "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an.",
@@ -19,5 +20,14 @@
   "Email.Required": "Bitte gib eine E-Mail-Adresse ein.",
   "Email.TooLong": "Die E-Mail-Adresse ist zu lang.",
   "Money.InvalidCurrency": "Die Währung ist ungültig.",
-  "Money.TooManyDecimalPlaces": "Der Betrag darf höchstens zwei Nachkommastellen haben."
+  "Money.TooManyDecimalPlaces": "Der Betrag darf höchstens zwei Nachkommastellen haben.",
+  "Settings.BufferNotMultipleOfFive": "Die Pufferzeit muss ein Vielfaches von 5 Minuten sein.",
+  "Settings.CurrencyLocked": "Die Währung kann nicht mehr geändert werden, weil bereits Produkte, Bestellungen oder Zahlungen existieren.",
+  "Settings.CurrencyUnsupported": "Diese Währung wird nicht unterstützt.",
+  "Settings.LanguageInvalid": "Bitte wähle Deutsch oder Englisch.",
+  "Settings.NameRequired": "Bitte gib einen Namen ein.",
+  "Settings.NameTooLong": "Der Name darf höchstens 100 Zeichen lang sein.",
+  "Settings.OutOfRange": "Der Wert liegt ausserhalb des erlaubten Bereichs.",
+  "Settings.SlotGranularityInvalid": "Bitte wähle 15, 30 oder 60 Minuten.",
+  "Settings.TimeZoneInvalid": "Diese Zeitzone ist unbekannt."
 }
