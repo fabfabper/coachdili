@@ -70,6 +70,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     /// is committed or nothing is.
     /// </summary>
     /// <exception cref="ConstraintViolationException">An exclusion constraint (business rule backstop) was violated.</exception>
+    /// <exception cref="DbUpdateConcurrencyException">A deadlock with a concurrent transaction (retry or reload).</exception>
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         try
@@ -84,6 +85,31 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
         {
             throw new ConstraintViolationException(constraint, exception);
         }
+        catch (Exception exception) when (IsDeadlock(exception))
+        {
+            // Two transactions inserting overlapping appointments at the same moment can deadlock on the exclusion
+            // constraint instead of one of them seeing the violation; PostgreSQL then aborts one of them.
+            if (ChangeTracker.Entries<Appointment>().Any(e => e.State is EntityState.Added or EntityState.Modified
+                && e.Entity.Status is AppointmentStatus.Scheduled or AppointmentStatus.PendingPayment))
+            {
+                throw new ConstraintViolationException(AppointmentErrors.NoOverlapConstraint, exception);
+            }
+
+            throw new DbUpdateConcurrencyException("A concurrent transaction caused a deadlock.", exception);
+        }
+    }
+
+    private static bool IsDeadlock(Exception? exception)
+    {
+        for (; exception is not null; exception = exception.InnerException)
+        {
+            if (exception is PostgresException { SqlState: PostgresErrorCodes.DeadlockDetected })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private async Task<int> SaveChangesAndDispatchAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken)

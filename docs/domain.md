@@ -120,7 +120,7 @@ An online purchase by a client. Represents one Stripe Checkout Session.
 | `Amount` | `Money`, snapshot of the product price at order time |
 | product snapshot | `Kind`, `ProductName`, `SessionCount`, `SessionDurationMinutes`, `ValidityDays` at order time; the ClientPackage is created from it |
 | `Purpose` | `BuyProduct` (package or single session to use later) \| `BookAndPay` (single session for a specific slot) |
-| `AppointmentId` | set when `Purpose = BookAndPay`; points to the appointment in status `PendingPayment` |
+| `AppointmentId` | set when `Purpose = BookAndPay`; points to the appointment holding the slot (created as `PendingPayment`, `HoldExpiresAt = ExpiresAt`). One order per appointment |
 | `Status` | `Pending`, `Paid`, `Expired`, `Cancelled`, `Failed` |
 | `ExpiresAt` | `now + Payments.CheckoutTimeoutMinutes` (Stripe allows 30 min – 24 h) |
 | `StripeCheckoutSessionId`, `StripePaymentIntentId` | external references (Infrastructure only, opaque strings in the domain) |

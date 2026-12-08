@@ -16,6 +16,7 @@ internal static class ClientBookingRules
     /// docs/domain.md §5, rules 2–4 and 6 (rule 1 is the caller's, rule 5 the package's or product's). The start must be
     /// one of the offered slots. Ends stale payment holds of the slot (see <see cref="AppointmentSlotChecks"/>).
     /// </summary>
+    /// <param name="releasedHolds">Holds of the client ended in this unit of work (not saved yet), not counted as open.</param>
     public static async Task<Result> CheckClientBookingAsync(
         this IAppDbContext db,
         PracticeSettingsDto settings,
@@ -23,7 +24,8 @@ internal static class ClientBookingRules
         DateTimeOffset start,
         int durationMinutes,
         DateTimeOffset now,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        IReadOnlyCollection<AppointmentId>? releasedHolds = null)
     {
         var scheduling = settings.Scheduling;
         if (!scheduling.ClientSelfBookingEnabled)
@@ -70,8 +72,10 @@ internal static class ClientBookingRules
             return AppointmentErrors.NotASlot;
         }
 
+        var released = releasedHolds ?? [];
         var openBookings = await db.Appointments.CountAsync(
             a => a.ClientId == clientId
+                && !released.Contains(a.Id)
                 && a.Start > now
                 && (a.Status == AppointmentStatus.Scheduled
                     || (a.Status == AppointmentStatus.PendingPayment && a.HoldExpiresAt > now)),

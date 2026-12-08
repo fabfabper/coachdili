@@ -2,7 +2,10 @@ using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Abstractions.Payments;
 using CoachDili.Application.Abstractions.Settings;
+using CoachDili.Application.Appointments;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
+using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
 using CoachDili.Domain.Payments;
@@ -52,6 +55,39 @@ internal sealed class HandlePaymentEventCommandHandler(IAppDbContext db, ISettin
         var clientPackage = ClientPackage.CreateFromOrder(order, now, today);
         db.ClientPackages.Add(clientPackage);
         db.Payments.Add(Payment.RecordStripe(order, clientPackage, today));
+        return order.AppointmentId is { } appointmentId
+            ? await ConfirmBookingAsync(appointmentId, clientPackage, settings, now, cancellationToken)
+            : Result.Success();
+    }
+
+    /// <summary>
+    /// Book &amp; pay: assigns the new credit to the held appointment. If the hold has already ended, the appointment is
+    /// confirmed only if its slot is still free (and the client is active); otherwise the client keeps the paid credit and
+    /// can rebook (late payment edge case, docs/domain.md §4.4). A concurrent booking of the slot that wins the database
+    /// overlap constraint makes the save fail with <c>Appointments.Overlap</c>; the event is then retried and takes the
+    /// late payment path.
+    /// </summary>
+    private async Task<Result> ConfirmBookingAsync(
+        AppointmentId appointmentId,
+        ClientPackage clientPackage,
+        PracticeSettingsDto settings,
+        DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var appointment = await db.Appointments.SingleAsync(a => a.Id == appointmentId, cancellationToken);
+        if (appointment.Status == AppointmentStatus.HoldExpired)
+        {
+            var client = await db.Clients.AsNoTracking().SingleAsync(c => c.Id == appointment.ClientId, cancellationToken);
+            var slot = await db.CheckSlotAsync(
+                appointment.Start, appointment.End, TimeSpan.FromMinutes(settings.Scheduling.BufferMinutes), now, appointment.Id, cancellationToken);
+            if (client.Status == ClientStatus.Archived || slot.IsFailure)
+            {
+                return Result.Success();
+            }
+        }
+
+        // If it cannot be confirmed after all, the payment is still recorded and the client keeps the credit.
+        appointment.ConfirmPayment(clientPackage, settings.Today(appointment.Start));
         return Result.Success();
     }
 
@@ -64,7 +100,14 @@ internal sealed class HandlePaymentEventCommandHandler(IAppDbContext db, ISettin
         }
 
         // Already closed or paid (e.g. cancelled by the client, then expired by Stripe): nothing to do.
-        return order.IsPending ? close(order) : Result.Success();
+        if (!order.IsPending)
+        {
+            return Result.Success();
+        }
+
+        var closed = close(order);
+        await db.ReleaseHoldAsync(order, cancellationToken);
+        return closed;
     }
 
     private async Task<Result> RefundAsync(ChargeRefunded refunded, CancellationToken cancellationToken)

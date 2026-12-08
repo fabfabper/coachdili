@@ -1,3 +1,4 @@
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Common;
 using CoachDili.Domain.Orders;
@@ -45,6 +46,38 @@ public sealed class OrderTests
     public void BuyProduct_ProductNotAvailableOnline_Fails() =>
         Order.BuyProduct(new ClientBuilder().Build(), new PackageBuilder().OnlyForTrainerSale().Build(), _now, _timeout)
             .Error.ShouldBe(OrderErrors.ProductNotAvailable);
+
+    [Fact]
+    public void BookAndPay_LinksTheHoldAndExpiresWithIt()
+    {
+        var client = new ClientBuilder().Build();
+        var hold = Appointment.HoldForPayment(client, _now.AddDays(3), 60, _now, _timeout).Value;
+
+        var order = Order.BookAndPay(client, new PackageBuilder().SingleSession().Build(), hold, _now, _timeout).Value;
+
+        (order.Purpose, order.AppointmentId, order.Status).ShouldBe((OrderPurpose.BookAndPay, (AppointmentId?)hold.Id, OrderStatus.Pending));
+        order.ExpiresAt.ShouldBe(hold.HoldExpiresAt!.Value);
+        order.SessionCount.ShouldBe(1);
+    }
+
+    [Fact]
+    public void BookAndPay_PackageWithSeveralSessions_Fails()
+    {
+        var client = new ClientBuilder().Build();
+        var hold = Appointment.HoldForPayment(client, _now.AddDays(3), 60, _now, _timeout).Value;
+
+        Order.BookAndPay(client, new PackageBuilder().Build(), hold, _now, _timeout).Error.ShouldBe(OrderErrors.ProductNotAvailable);
+    }
+
+    [Fact]
+    public void BookAndPay_SingleSessionNotSoldOnline_Fails()
+    {
+        var client = new ClientBuilder().Build();
+        var hold = Appointment.HoldForPayment(client, _now.AddDays(3), 60, _now, _timeout).Value;
+
+        Order.BookAndPay(client, new PackageBuilder().SingleSession().OnlyForTrainerSale().Build(), hold, _now, _timeout)
+            .Error.ShouldBe(OrderErrors.ProductNotAvailable);
+    }
 
     [Fact]
     public void MarkPaid_MatchingAmount_IsPaidAndRaisesOrderPaid()

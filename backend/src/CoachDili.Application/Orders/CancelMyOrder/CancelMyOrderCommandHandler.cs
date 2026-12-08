@@ -2,6 +2,7 @@ using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Identity;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Abstractions.Payments;
+using CoachDili.Application.Appointments;
 using CoachDili.Domain.Abstractions;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
@@ -43,6 +44,8 @@ internal sealed class CancelMyOrderCommandHandler(IAppDbContext db, ICurrentUser
             }
         }
 
-        return order.Cancel();
+        var cancelled = order.Cancel();
+        await db.ReleaseHoldAsync(order, cancellationToken);
+        return cancelled;
     }
 }

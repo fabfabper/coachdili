@@ -112,6 +112,9 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                     b.HasIndex("ClientPackageId", "Status")
                         .HasDatabaseName("ix_appointments_client_package_id_status");
 
+                    b.HasIndex("Status", "HoldExpiresAt")
+                        .HasDatabaseName("ix_appointments_status_hold_expires_at");
+
                     b.HasIndex("Status", "Start")
                         .HasDatabaseName("ix_appointments_status_start");
 
@@ -226,6 +229,10 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AppointmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("appointment_id");
+
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uuid")
                         .HasColumnName("client_id");
@@ -329,6 +336,10 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_orders");
 
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orders_appointment_id");
+
                     b.HasIndex("PackageId")
                         .HasDatabaseName("ix_orders_package_id");
 
@@ -341,6 +352,9 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Status", "CreatedAt")
                         .HasDatabaseName("ix_orders_status_created_at");
+
+                    b.HasIndex("Status", "ExpiresAt")
+                        .HasDatabaseName("ix_orders_status_expires_at");
 
                     b.ToTable("orders", "app");
                 });
@@ -1320,6 +1334,12 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CoachDili.Domain.Orders.Order", b =>
                 {
+                    b.HasOne("CoachDili.Domain.Appointments.Appointment", null)
+                        .WithOne()
+                        .HasForeignKey("CoachDili.Domain.Orders.Order", "AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_appointments_appointment_id");
+
                     b.HasOne("CoachDili.Domain.Clients.Client", null)
                         .WithMany()
                         .HasForeignKey("ClientId")

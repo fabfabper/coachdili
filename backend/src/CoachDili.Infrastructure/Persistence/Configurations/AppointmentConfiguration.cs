@@ -39,5 +39,6 @@ internal sealed class AppointmentConfiguration : IEntityTypeConfiguration<Appoin
         builder.HasIndex(a => new { a.ClientId, a.Start });
         builder.HasIndex(a => new { a.ClientPackageId, a.Status });
         builder.HasIndex(a => new { a.Status, a.Start });
+        builder.HasIndex(a => new { a.Status, a.HoldExpiresAt });
     }
 }

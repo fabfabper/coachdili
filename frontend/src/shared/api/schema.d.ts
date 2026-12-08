@@ -612,6 +612,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/appointments/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartBookAndPay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/appointments/{id}/cancel": {
         parameters: {
             query?: never;
@@ -857,6 +873,22 @@ export interface components {
             startTime: string;
             endTime: string;
         };
+        BookAndPayRequest: {
+            /** Format: uuid */
+            packageId: string;
+            /** Format: date-time */
+            start: string;
+        };
+        BookAndPayResponse: {
+            /** Format: uuid */
+            orderId: string;
+            /** Format: uuid */
+            appointmentId: string;
+            /** Format: uri */
+            checkoutUrl: string;
+            /** Format: date-time */
+            holdExpiresAt: string;
+        };
         BookAppointmentRequest: {
             /** Format: date-time */
             start: string;
@@ -1073,6 +1105,9 @@ export interface components {
             paidAt: null | string;
             /** Format: uuid */
             clientPackageId: null | string;
+            /** Format: uuid */
+            appointmentId: null | string;
+            appointmentStatus: null | components["schemas"]["AppointmentStatus"];
         };
         MyPackageDto: {
             /** Format: uuid */
@@ -2393,6 +2428,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    StartBookAndPay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookAndPayRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookAndPayResponse"];
                 };
             };
         };

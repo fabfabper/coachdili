@@ -145,6 +145,24 @@ public sealed class MyAppointmentsEndpointsTests(ApiFactory factory) : Schedulin
     }
 
     [Fact]
+    public async Task Book_TwoClientsForTheSameSlotAtOnce_OnlyOneGetsIt()
+    {
+        await SetUpPracticeAsync();
+        var (anna, annasPackage) = await SeedClientWithPackageAsync();
+        var (bea, beasPackage) = await SeedClientWithPackageAsync();
+        var annaHttp = await SignInAsClientAsync(anna.Id.Value);
+        var beaHttp = await SignInAsClientAsync(bea.Id.Value);
+
+        var responses = await Task.WhenAll(
+            annaHttp.Http.PostAsJsonAsync(_myAppointments, new { start = Local(_day, "09:00"), clientPackageId = annasPackage.Id.Value }, CancellationToken),
+            beaHttp.Http.PostAsJsonAsync(_myAppointments, new { start = Local(_day, "09:00"), clientPackageId = beasPackage.Id.Value }, CancellationToken));
+
+        responses.Select(r => r.StatusCode).Order().ShouldBe([HttpStatusCode.Created, HttpStatusCode.Conflict]);
+        (await CodeAsync(responses.Single(r => r.StatusCode == HttpStatusCode.Conflict))).ShouldBe("Appointments.Overlap");
+        ((await UsedCreditsAsync(annasPackage)) + (await UsedCreditsAsync(beasPackage))).ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Book_MoreThanTheMaximumOpenBookings_Returns422()
     {
         await SetUpPracticeAsync(s => s with { MaxOpenBookingsPerClient = 2 });
