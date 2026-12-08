@@ -12,7 +12,8 @@
     "products": "Products",
     "orders": "Orders",
     "shop": "Shop",
-    "myPackages": "My packages"
+    "myPackages": "My packages",
+    "availability": "Availability"
   },
   "home": {
     "title": "Welcome to CoachDili",

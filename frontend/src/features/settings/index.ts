@@ -5,4 +5,5 @@ export type { PublicSettings } from './api';
 export const settingsPages = {
   settings: () => import('./SettingsPage'),
   profile: () => import('./ProfilePage'),
+  availability: () => import('./AvailabilityPage'),
 };

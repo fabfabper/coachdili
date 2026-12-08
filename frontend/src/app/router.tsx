@@ -41,6 +41,7 @@ export const routes: RouteObject[] = [
               { path: routePaths.trainerProductNew, lazy: page(packagesPages.create) },
               { path: routePaths.trainerProductEdit, lazy: page(packagesPages.edit) },
               { path: routePaths.trainerOrders, lazy: page(paymentsPages.orders) },
+              { path: routePaths.trainerAvailability, lazy: page(settingsPages.availability) },
               { path: routePaths.trainerSettings, lazy: page(settingsPages.settings) },
             ],
           },

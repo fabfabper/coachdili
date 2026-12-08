@@ -51,7 +51,7 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Ensures roles, the trainer account (docs/auth.md §5) and the practice settings row exist.
+    /// Ensures roles, the trainer account (docs/auth.md §5), the practice settings and the weekly availability rows exist.
     /// Runs on every startup; idempotent.
     /// </summary>
     public static async Task SeedDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)

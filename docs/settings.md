@@ -15,7 +15,7 @@ If a value changes business behaviour and the trainer could reasonably want to c
 - `PracticeSettings` is a **single-row aggregate** in Domain (`Settings/`) with grouped value objects. It has typed properties, not a key/value table, which gives type safety, validation and simple EF mapping.
 - `Version` (PostgreSQL `xmin`) handles optimistic concurrency.
 - Groups are value objects (`PracticeInfo`, `SchedulingSettings`, `PaymentSettings`, `NotificationSettings`) whose `Create` methods check the ranges below and return per-field error codes (`practice.name`, `scheduling.bufferMinutes`, …). They are mapped as EF complex properties into one table `app.practice_settings`.
-- The row (fixed ID `PracticeSettingsId.Singleton`) is created on startup by `SettingsSeeder` with the defaults below, so `Practice.ContactEmail` can come from `Seed:TrainerEmail`. Adding a new setting = add a property + its default (in the value object's `Default`, and a migration default for the existing row) + an admin UI field + i18n keys.
+- The row (fixed ID `PracticeSettingsId.Singleton`) is created on startup by `SettingsSeeder` (which also creates the empty weekly availability row, see [domain.md](domain.md) §4.7) with the defaults below, so `Practice.ContactEmail` can come from `Seed:TrainerEmail`. Adding a new setting = add a property + its default (in the value object's `Default`, and a migration default for the existing row) + an admin UI field + i18n keys.
 - Changes are audited (`ModifiedAt/By`). **(later)** History table.
 
 ## 3. Settings

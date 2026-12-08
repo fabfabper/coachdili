@@ -54,7 +54,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 ## M4 — Scheduling
 | ID | Task | Depends on |
 |---|---|---|
-| [ ] M4-1 | Availability rules & time off: domain + trainer endpoints + settings UI. | M1-6 |
+| [x] M4-1 | Availability rules & time off: domain + trainer endpoints + settings UI. | M1-6 |
 | [ ] M4-2 | `Appointment` aggregate: create (trainer), all status transitions incl. `PendingPayment`/`HoldExpired`, overlap + buffer rule, PostgreSQL exclusion constraint, credit reservation via ClientPackage selection. Replace the `hasFutureScheduledAppointments = false` placeholder in `CancelClientPackageCommandHandler` with a real query. Domain tests for every transition and rule. | M3-2 |
 | [ ] M4-3 | Slot calculation domain service + `GET /api/me/slots?from&to&clientPackageId|packageId` and trainer variant. Extensive tests incl. DST changes in `Europe/Zurich` and expired holds. | M4-1, M4-2 |
 | [ ] M4-4 | Trainer appointment endpoints: calendar range query, create, reschedule, cancel, complete, no-show, "to review" list. | M4-2 |

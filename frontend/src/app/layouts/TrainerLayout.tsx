@@ -19,6 +19,7 @@ export function TrainerLayout() {
         { to: routePaths.trainerClients, label: t('nav.clients') },
         { to: routePaths.trainerProducts, label: t('nav.products') },
         { to: routePaths.trainerOrders, label: t('nav.orders') },
+        { to: routePaths.trainerAvailability, label: t('nav.availability') },
         { to: routePaths.trainerSettings, label: t('nav.settings') },
       ]}
       actions={

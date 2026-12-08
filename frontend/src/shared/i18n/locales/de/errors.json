@@ -10,6 +10,12 @@
   "Auth.PasswordTooShort": "Das Passwort muss mindestens 10 Zeichen lang sein.",
   "Auth.PasswordsDoNotMatch": "Die Passwörter stimmen nicht überein.",
   "Auth.TokenRequired": "Der Link ist unvollständig. Bitte verwende den Link aus der E-Mail.",
+  "Availability.DayOfWeekInvalid": "Bitte wähle einen Wochentag.",
+  "Availability.EndNotAfterStart": "Das Ende muss nach dem Beginn liegen.",
+  "Availability.Overlap": "Dieses Zeitfenster überschneidet sich mit einem anderen am selben Tag.",
+  "Availability.RulesRequired": "Bitte gib die Zeitfenster an.",
+  "Availability.TimeInvalid": "Bitte gib eine Uhrzeit im Format HH:MM ein.",
+  "Availability.TooManyRules": "Es sind höchstens 50 Zeitfenster möglich.",
   "ClientPackages.AlreadyCancelled": "Dieses Abo ist bereits storniert.",
   "ClientPackages.Cancelled": "Dieses Abo ist storniert.",
   "ClientPackages.DurationMismatch": "Die Termindauer passt nicht zur Trainingsdauer dieses Abos.",
@@ -98,5 +104,8 @@
   "Settings.NameTooLong": "Der Name darf höchstens 100 Zeichen lang sein.",
   "Settings.OutOfRange": "Der Wert liegt ausserhalb des erlaubten Bereichs.",
   "Settings.SlotGranularityInvalid": "Bitte wähle 15, 30 oder 60 Minuten.",
-  "Settings.TimeZoneInvalid": "Diese Zeitzone ist unbekannt."
+  "Settings.TimeZoneInvalid": "Diese Zeitzone ist unbekannt.",
+  "TimeOff.EndNotAfterStart": "Das Ende muss nach dem Beginn liegen.",
+  "TimeOff.NotFound": "Diese Abwesenheit wurde nicht gefunden.",
+  "TimeOff.ReasonTooLong": "Die Notiz darf höchstens 200 Zeichen lang sein."
 }

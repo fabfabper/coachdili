@@ -57,6 +57,16 @@ Payments — manual payments (trainer only, details in [domain.md](domain.md) §
 
 `ClientPackageDto` contains `paidAmount` and `outstandingAmount`; `GET /api/trainer/clients/{id}` contains the client's `outstandingAmount`.
 
+Availability and time off (trainer only, details in [domain.md](domain.md) §4.7):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/availability` | `{ version, rules: [{ dayOfWeek, startTime, endTime }] }`, sorted Monday first, then by start. Times are `HH:mm` in `Practice.TimeZone` |
+| PUT | `/api/trainer/availability` | Full replacement `{ version, rules }` → 200 with the saved rules and their **new** `version`. Errors per rule as `rules[i].startTime` etc. (`Availability.Overlap`, `Availability.EndNotAfterStart`, …); more than 50 rules → `rules: Availability.TooManyRules`; version mismatch → 409 `Common.ConcurrencyConflict` |
+| GET | `/api/trainer/time-off` | Paged, ordered by `start`. Only entries that have not ended yet unless `includePast=true` |
+| POST | `/api/trainer/time-off` | `{ start, end, reason? }` → 201 `{ id }`. `end` (exclusive) must be after `start` → 400 `TimeOff.EndNotAfterStart`; `reason` max 200 |
+| PUT / DELETE | `/api/trainer/time-off/{id}` | Full update (same body) / delete → 204. Unknown → 404 `TimeOff.NotFound` |
+
 Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 
 | Method | Route | Purpose |

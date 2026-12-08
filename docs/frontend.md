@@ -30,11 +30,11 @@ frontend/
       shop/                  (client) shop (`/client/shop`), checkout success/cancelled pages (`/checkout/*`), my packages & payments (`/client/packages`, linked from the purchase email)
       appointments/          (trainer) calendar, (client) my appointments
       booking/               (client) slot selection & booking (with credit, or book & pay)
-      settings/              (trainer) practice settings admin, availability, time off; (client) profile (`/client/profile`)
+      settings/              (trainer) practice settings admin, availability & time off (`/trainer/availability`); (client) profile (`/client/profile`)
     shared/
       api/                   client.ts (openapi-fetch + XSRF + 401 handling), schema.d.ts (generated)
       ui/                    reusable presentational components (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, Alert, Badge, LanguageSwitcher, …)
-      lib/                   format.ts (dates via `Intl`, practice time zone), utils, forms.ts (`applyServerErrors`)
+      lib/                   format.ts (dates via `Intl`, practice time zone), timeZone.ts (practice wall-clock time → instant), utils, forms.ts (`applyServerErrors`)
       routing/               routePaths.ts (all URL paths; importable from features)
       i18n/                  i18n.ts, locales/de/*.json, locales/en/*.json
     test/                    test setup, MSW server + handlers, renderWithProviders/renderApp

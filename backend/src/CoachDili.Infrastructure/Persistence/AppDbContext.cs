@@ -5,6 +5,7 @@ using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
 using CoachDili.Domain.Payments;
+using CoachDili.Domain.Scheduling;
 using CoachDili.Domain.Settings;
 using CoachDili.Infrastructure.Identity;
 using CoachDili.Infrastructure.Outbox;
@@ -54,6 +55,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<Order> Orders => Set<Order>();
 
     public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
+
+    public DbSet<WeeklyAvailability> WeeklyAvailability => Set<WeeklyAvailability>();
+
+    public DbSet<TimeOff> TimeOffs => Set<TimeOff>();
 
     /// <summary>
     /// Saves and then dispatches domain events raised by tracked aggregates. Changes made by event handlers

@@ -75,3 +75,68 @@ export function useUpdateMyProfile() {
     },
   });
 }
+
+export type Availability = components['schemas']['AvailabilityDto'];
+export type AvailabilityRule = components['schemas']['AvailabilityRuleDto'];
+export type DayOfWeek = components['schemas']['DayOfWeek'];
+export type UpdateAvailabilityRequest = components['schemas']['UpdateAvailabilityRequest'];
+export type TimeOff = components['schemas']['TimeOffDto'];
+export type TimeOffRequest = components['schemas']['TimeOffRequest'];
+
+/** Upper bound for the upcoming time off shown at once (far above any realistic number). */
+export const TIME_OFF_PAGE_SIZE = 100;
+
+export const schedulingKeys = {
+  all: ['scheduling'] as const,
+  availability: () => [...schedulingKeys.all, 'availability'] as const,
+  timeOffs: () => [...schedulingKeys.all, 'time-off'] as const,
+};
+
+export function useAvailability() {
+  return useQuery({
+    queryKey: schedulingKeys.availability(),
+    queryFn: () => unwrap(api.GET('/api/trainer/availability')),
+    // Like the settings: conflicts are detected on save (409) instead of refetching while editing.
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function useUpdateAvailability() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: UpdateAvailabilityRequest) =>
+      unwrap(api.PUT('/api/trainer/availability', { body: request })),
+    onSuccess: (saved) => {
+      queryClient.setQueryData(schedulingKeys.availability(), saved);
+    },
+  });
+}
+
+/** Time off that has not ended yet, soonest first. */
+export function useUpcomingTimeOffs() {
+  return useQuery({
+    queryKey: schedulingKeys.timeOffs(),
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/trainer/time-off', { params: { query: { pageSize: TIME_OFF_PAGE_SIZE } } }),
+      ),
+  });
+}
+
+export function useCreateTimeOff() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (request: TimeOffRequest) =>
+      unwrap(api.POST('/api/trainer/time-off', { body: request })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: schedulingKeys.timeOffs() }),
+  });
+}
+
+export function useDeleteTimeOff() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(api.DELETE('/api/trainer/time-off/{id}', { params: { path: { id } } })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: schedulingKeys.timeOffs() }),
+  });
+}

@@ -191,8 +191,9 @@ Rules:
 - Unattended `Scheduled` appointments are **not** completed automatically. The trainer gets a "to review" list of past `Scheduled` appointments.
 
 ### 4.7 Availability & TimeOff
-- `AvailabilityRule`: `DayOfWeek`, `StartTime` (`TimeOnly`), `EndTime`, in `Practice.TimeZone`. A day can have several rules, but they must not overlap.
-- `TimeOff`: `Start`, `End`, optional `Reason` (trainer-only).
+- `AvailabilityRule`: `DayOfWeek`, `StartTime` (`TimeOnly`, whole minutes), `EndTime` (exclusive, after `StartTime` on the same day), in `Practice.TimeZone`. A day can have several rules, but they must not overlap (touching windows such as 08:00–12:00 and 12:00–13:00 are fine).
+- All rules form one `WeeklyAvailability` aggregate (a single row, like the practice settings, at most 50 rules). The trainer always replaces the whole week, with optimistic concurrency. It starts empty: nobody can book until the trainer adds rules.
+- `TimeOff`: `Start`, `End` (exclusive, after `Start`), optional `Reason` (trainer-only, max 200). Time off may overlap other time off. The UI enters it in the practice time zone; without times it covers whole days (start of the first to the end of the last day).
 - Bookable slots are computed, not stored: availability − time off − blocking appointments (+ buffer). Slots are aligned to `Scheduling.SlotGranularityMinutes` (default 30) and use the session duration of the selected ClientPackage or single-session product.
 
 ## 5. Client self-booking rules

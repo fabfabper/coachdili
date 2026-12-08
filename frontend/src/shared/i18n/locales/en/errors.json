@@ -10,6 +10,12 @@
   "Auth.PasswordTooShort": "The password must be at least 10 characters long.",
   "Auth.PasswordsDoNotMatch": "The passwords do not match.",
   "Auth.TokenRequired": "The link is incomplete. Please use the link from the email.",
+  "Availability.DayOfWeekInvalid": "Please choose a day of the week.",
+  "Availability.EndNotAfterStart": "The end must be after the start.",
+  "Availability.Overlap": "This time window overlaps another one on the same day.",
+  "Availability.RulesRequired": "Please provide the time windows.",
+  "Availability.TimeInvalid": "Please enter a time in the format HH:MM.",
+  "Availability.TooManyRules": "At most 50 time windows are possible.",
   "ClientPackages.AlreadyCancelled": "This package is already cancelled.",
   "ClientPackages.Cancelled": "This package is cancelled.",
   "ClientPackages.DurationMismatch": "The appointment duration does not match the session duration of this package.",
@@ -98,5 +104,8 @@
   "Settings.NameTooLong": "The name must not exceed 100 characters.",
   "Settings.OutOfRange": "The value is outside the allowed range.",
   "Settings.SlotGranularityInvalid": "Please choose 15, 30 or 60 minutes.",
-  "Settings.TimeZoneInvalid": "This time zone is unknown."
+  "Settings.TimeZoneInvalid": "This time zone is unknown.",
+  "TimeOff.EndNotAfterStart": "The end must be after the start.",
+  "TimeOff.NotFound": "This time off was not found.",
+  "TimeOff.ReasonTooLong": "The note must be at most 200 characters long."
 }
