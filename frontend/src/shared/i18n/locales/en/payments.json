@@ -1,0 +1,69 @@
+{
+  "method": {
+    "Stripe": "Online (Stripe)",
+    "Cash": "Cash",
+    "BankTransfer": "Bank transfer",
+    "Twint": "TWINT (on site)",
+    "Card": "Card (on site)",
+    "Other": "Other"
+  },
+  "fields": {
+    "amount": "Amount ({{currency}})",
+    "method": "Payment method",
+    "paidAt": "Paid on",
+    "clientPackage": "For",
+    "note": "Note"
+  },
+  "list": {
+    "title": "Payments",
+    "empty": "No payments yet.",
+    "paymentTitle": "{{amount}} · {{method}}",
+    "noClientPackage": "Not assigned to a package",
+    "voided": "Voided",
+    "voidReason": "Reason: {{reason}}",
+    "refunded": "{{amount}} refunded",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}"
+  },
+  "record": {
+    "open": "Record payment",
+    "title": "Record payment",
+    "clientPackageHelp": "The package the payment is for. Outstanding amounts are listed first.",
+    "noClientPackage": "Do not assign to a package",
+    "clientPackageOption": "{{name}} (outstanding: {{outstanding}})",
+    "noteHelp": "Optional, at most {{max}} characters. Only visible to you.",
+    "submit": "Record",
+    "saving": "Saving …",
+    "cancel": "Cancel",
+    "done": "The payment was recorded."
+  },
+  "void": {
+    "open": "Void",
+    "title": "Void payment",
+    "reason": "Reason",
+    "reasonHelp": "To correct a payment, void it and record it again.",
+    "submit": "Void payment",
+    "keep": "Keep payment"
+  },
+  "orders": {
+    "title": "Online orders",
+    "intro": "Purchases that clients paid themselves with Stripe or are paying right now.",
+    "statusFilter": "Status",
+    "allStatuses": "All",
+    "status": {
+      "Pending": "Pending",
+      "Paid": "Paid",
+      "Expired": "Expired",
+      "Cancelled": "Cancelled",
+      "Failed": "Failed"
+    },
+    "count_one": "{{count}} order",
+    "count_other": "{{count}} orders",
+    "empty": "No online orders yet.",
+    "noResults": "No orders with this status.",
+    "createdAt": "Ordered on {{date}}",
+    "paidAt": "Paid on {{date}}"
+  }
+}

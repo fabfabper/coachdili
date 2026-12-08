@@ -1,0 +1,121 @@
+{
+  "kind": {
+    "Package": "Abo",
+    "SingleSession": "Einzeltraining"
+  },
+  "status": {
+    "Inactive": "Inaktiv"
+  },
+  "availability": {
+    "online": "Online kaufbar",
+    "trainerOnly": "Nur Verkauf durch dich"
+  },
+  "summary": {
+    "sessions_one": "{{count}} × {{minutes}} min",
+    "sessions_other": "{{count}} × {{minutes}} min",
+    "validity_one": "{{count}} Tag gültig",
+    "validity_other": "{{count}} Tage gültig",
+    "noExpiry": "ohne Ablauf"
+  },
+  "fields": {
+    "kind": "Art",
+    "name": "Name",
+    "description": "Beschreibung",
+    "sessionCount": "Anzahl Einheiten",
+    "sessionDurationMinutes": "Dauer pro Einheit (Minuten)",
+    "validityDays": "Gültigkeit (Tage)",
+    "price": "Preis ({{currency}})",
+    "isAvailableOnline": "Online kaufbar",
+    "sortOrder": "Reihenfolge"
+  },
+  "list": {
+    "title": "Angebote",
+    "intro": "Abos und Einzeltrainings, die du verkaufst. Kundinnen und Kunden sehen online kaufbare Angebote in dieser Reihenfolge im Shop.",
+    "new": "Neues Angebot",
+    "statusFilter": "Anzeigen",
+    "statusFilters": {
+      "All": "Alle",
+      "Active": "Aktive",
+      "Inactive": "Inaktive"
+    },
+    "empty": "Noch keine Angebote erfasst.",
+    "noResults": "Keine Angebote mit diesem Status."
+  },
+  "form": {
+    "sections": {
+      "product": "Angebot",
+      "sessions": "Einheiten",
+      "sales": "Verkauf"
+    },
+    "kindHelp": "Ein Abo enthält mehrere Einheiten, ein Einzeltraining genau eine. Kann später nicht geändert werden.",
+    "kindLocked": "Die Art kann nach dem Erfassen nicht mehr geändert werden.",
+    "nameHelp": "Höchstens 100 Zeichen, eindeutig unter den aktiven Angeboten, z. B. «10er-Abo 60 min».",
+    "descriptionHelp": "Optional, höchstens {{max}} Zeichen. Wird im Shop angezeigt.",
+    "singleSessionCount": "Ein Einzeltraining enthält genau 1 Einheit.",
+    "sessionCountHelp": "{{min}} bis {{max}} Einheiten.",
+    "durationHelp": "{{min}} bis {{max}} Minuten, in Schritten von {{step}}.",
+    "validityHelp": "{{min}} bis {{max}} Tage ab Kauf. Leer lassen, wenn das Angebot nie abläuft.",
+    "priceHelp": "Grösser als 0, höchstens zwei Nachkommastellen. Bereits verkaufte Abos behalten ihren Preis.",
+    "onlineHelp": "Kundinnen und Kunden können es selbst mit Stripe kaufen. Sonst kannst nur du es verkaufen.",
+    "sortOrderHelp": "0 bis {{max}}. Kleinere Zahlen erscheinen zuerst.",
+    "saving": "Wird gespeichert …",
+    "cancel": "Abbrechen"
+  },
+  "create": {
+    "title": "Neues Angebot",
+    "submit": "Erfassen"
+  },
+  "edit": {
+    "title": "Angebot bearbeiten",
+    "submit": "Speichern",
+    "backToList": "Zurück zu den Angeboten",
+    "statusTitle": "Status",
+    "activeText": "Das Angebot ist aktiv und kann verkauft werden.",
+    "inactiveText": "Das Angebot ist inaktiv und kann nicht verkauft werden. Bereits verkaufte Abos bleiben gültig.",
+    "activate": "Aktivieren",
+    "deactivate": "Deaktivieren"
+  },
+  "sell": {
+    "open": "Angebot verkaufen",
+    "title": "Angebot verkaufen",
+    "product": "Angebot",
+    "choose": "Bitte wählen …",
+    "price": "Preis (optional)",
+    "priceHelp": "Leer lassen für den normalen Preis. Für einen Rabatt einen tieferen Betrag eingeben (auch 0).",
+    "priceHelpWithDefault": "Leer lassen für den normalen Preis von {{price}}. Für einen Rabatt einen tieferen Betrag eingeben (auch 0).",
+    "validFrom": "Gültig ab (optional)",
+    "validFromHelp": "Leer lassen für heute.",
+    "submit": "Verkaufen",
+    "done": "Das Angebot wurde verkauft. Erfasse die Zahlung, sobald sie eingegangen ist.",
+    "noProducts": "Es gibt keine aktiven Angebote. Erfasse zuerst ein Angebot."
+  },
+  "clientPackage": {
+    "title": "Abos und Guthaben",
+    "empty": "Noch keine Abos oder Einzeltrainings.",
+    "status": {
+      "Active": "Aktiv",
+      "Exhausted": "Aufgebraucht",
+      "Expired": "Abgelaufen",
+      "Cancelled": "Storniert"
+    },
+    "online": "Online gekauft",
+    "unpaid": "Offener Betrag",
+    "credits": "Einheiten",
+    "creditsValue": "{{remaining}} von {{total}} übrig ({{minutes}} min)",
+    "validity": "Gültigkeit",
+    "validFromUntil": "{{from}} bis {{until}}",
+    "validFromNoExpiry": "ab {{from}}, ohne Ablauf",
+    "price": "Preis",
+    "paid": "Bezahlt",
+    "outstanding": "Offen",
+    "overpaid": "Überzahlt um {{amount}}",
+    "extend": "Verlängern",
+    "extendTitle": "{{name}} verlängern",
+    "newValidUntil": "Neu gültig bis",
+    "extendSubmit": "Verlängern",
+    "cancel": "Stornieren",
+    "cancelConfirmText": "Das Abo wird storniert und kann nicht mehr verwendet werden. Bereits erfasste Zahlungen bleiben bestehen.",
+    "cancelConfirm": "Ja, stornieren",
+    "keep": "Nicht stornieren"
+  }
+}

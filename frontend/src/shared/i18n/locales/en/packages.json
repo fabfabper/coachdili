@@ -1,0 +1,121 @@
+{
+  "kind": {
+    "Package": "Package",
+    "SingleSession": "Single session"
+  },
+  "status": {
+    "Inactive": "Inactive"
+  },
+  "availability": {
+    "online": "Available online",
+    "trainerOnly": "Sold by you only"
+  },
+  "summary": {
+    "sessions_one": "{{count}} × {{minutes}} min",
+    "sessions_other": "{{count}} × {{minutes}} min",
+    "validity_one": "valid {{count}} day",
+    "validity_other": "valid {{count}} days",
+    "noExpiry": "no expiry"
+  },
+  "fields": {
+    "kind": "Type",
+    "name": "Name",
+    "description": "Description",
+    "sessionCount": "Number of sessions",
+    "sessionDurationMinutes": "Duration per session (minutes)",
+    "validityDays": "Validity (days)",
+    "price": "Price ({{currency}})",
+    "isAvailableOnline": "Available online",
+    "sortOrder": "Sort order"
+  },
+  "list": {
+    "title": "Products",
+    "intro": "Packages and single sessions you sell. Clients see the products that are available online in this order in the shop.",
+    "new": "New product",
+    "statusFilter": "Show",
+    "statusFilters": {
+      "All": "All",
+      "Active": "Active",
+      "Inactive": "Inactive"
+    },
+    "empty": "No products yet.",
+    "noResults": "No products with this status."
+  },
+  "form": {
+    "sections": {
+      "product": "Product",
+      "sessions": "Sessions",
+      "sales": "Sales"
+    },
+    "kindHelp": "A package contains several sessions, a single session exactly one. Cannot be changed later.",
+    "kindLocked": "The type cannot be changed after creation.",
+    "nameHelp": "At most 100 characters, unique among active products, e.g. \"10 sessions, 60 min\".",
+    "descriptionHelp": "Optional, at most {{max}} characters. Shown in the shop.",
+    "singleSessionCount": "A single session contains exactly 1 session.",
+    "sessionCountHelp": "{{min}} to {{max}} sessions.",
+    "durationHelp": "{{min}} to {{max}} minutes, in steps of {{step}}.",
+    "validityHelp": "{{min}} to {{max}} days from purchase. Leave empty if the product never expires.",
+    "priceHelp": "Greater than 0, at most two decimal places. Packages already sold keep their price.",
+    "onlineHelp": "Clients can buy it themselves with Stripe. Otherwise only you can sell it.",
+    "sortOrderHelp": "0 to {{max}}. Lower numbers come first.",
+    "saving": "Saving …",
+    "cancel": "Cancel"
+  },
+  "create": {
+    "title": "New product",
+    "submit": "Create"
+  },
+  "edit": {
+    "title": "Edit product",
+    "submit": "Save",
+    "backToList": "Back to products",
+    "statusTitle": "Status",
+    "activeText": "The product is active and can be sold.",
+    "inactiveText": "The product is inactive and cannot be sold. Packages already sold remain valid.",
+    "activate": "Activate",
+    "deactivate": "Deactivate"
+  },
+  "sell": {
+    "open": "Sell a product",
+    "title": "Sell a product",
+    "product": "Product",
+    "choose": "Please choose …",
+    "price": "Price (optional)",
+    "priceHelp": "Leave empty for the regular price. Enter a lower amount for a discount (0 is allowed).",
+    "priceHelpWithDefault": "Leave empty for the regular price of {{price}}. Enter a lower amount for a discount (0 is allowed).",
+    "validFrom": "Valid from (optional)",
+    "validFromHelp": "Leave empty for today.",
+    "submit": "Sell",
+    "done": "The product was sold. Record the payment once it has been received.",
+    "noProducts": "There are no active products. Create a product first."
+  },
+  "clientPackage": {
+    "title": "Packages and credits",
+    "empty": "No packages or single sessions yet.",
+    "status": {
+      "Active": "Active",
+      "Exhausted": "Used up",
+      "Expired": "Expired",
+      "Cancelled": "Cancelled"
+    },
+    "online": "Bought online",
+    "unpaid": "Amount outstanding",
+    "credits": "Sessions",
+    "creditsValue": "{{remaining}} of {{total}} left ({{minutes}} min)",
+    "validity": "Validity",
+    "validFromUntil": "{{from}} to {{until}}",
+    "validFromNoExpiry": "from {{from}}, no expiry",
+    "price": "Price",
+    "paid": "Paid",
+    "outstanding": "Outstanding",
+    "overpaid": "Overpaid by {{amount}}",
+    "extend": "Extend",
+    "extendTitle": "Extend {{name}}",
+    "newValidUntil": "New valid until",
+    "extendSubmit": "Extend",
+    "cancel": "Cancel package",
+    "cancelConfirmText": "The package will be cancelled and can no longer be used. Payments already recorded remain.",
+    "cancelConfirm": "Yes, cancel",
+    "keep": "Keep package"
+  }
+}

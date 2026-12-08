@@ -23,3 +23,23 @@ export function formatDateTime(
     timeZone,
   }).format(new Date(iso));
 }
+
+/** An amount with its ISO currency, e.g. `CHF 1’200.00` (de-CH) or `CHF 1,200.00` (en-GB). */
+export function formatMoney(
+  money: { amount: number; currency: string },
+  language: string | undefined,
+): string {
+  const formatted = new Intl.NumberFormat(intlLocale(language), {
+    style: 'currency',
+    currency: money.currency,
+    currencyDisplay: 'code',
+  }).format(money.amount);
+  // ICU versions differ in the Swiss thousands separator (' or ’); always use ’ so all browsers show the same.
+  return formatted.replaceAll("'", '’');
+}
+
+/** Today's date (`yyyy-MM-dd`) in the given (practice) time zone. */
+export function todayIn(timeZone: string, now: Date = new Date()): string {
+  // en-CA formats dates as yyyy-MM-dd.
+  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
+}

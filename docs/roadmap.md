@@ -48,7 +48,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [x] M3-4 | Client read endpoints: `/api/me/packages` (credits, validity), `/api/me/payments`. | M3-3 |
 | [x] M3-5 | **Stripe infrastructure**: `IPaymentGateway` + `StripePaymentGateway` (Stripe.net), `StripeOptions` with secrets, Stripe customer mapping, webhook endpoint with signature verification, `stripe_events` inbox + processor, `FakePaymentGateway` + dev fake-checkout page, Stripe CLI compose profile docs. Tests with signed payloads. | M0-5, M1-3 |
 | [x] M3-6 | **Online purchase**: `Order` aggregate, `GET /api/me/shop`, `POST /api/me/orders`, `GET /api/me/orders/{id}`, cancel; fulfilment (`Paid` → ClientPackage + Stripe Payment), expiry/failed handling, `charge.refunded` → `RefundedAmount`, purchase confirmation email, `GET /api/trainer/orders`. Tests for idempotency and amount mismatch. | M3-2, M3-5 |
-| [ ] M3-7 | Frontend (trainer): products page (packages + single sessions); on client detail: sell product, packages with credits/outstanding, record/void payment; online orders list. | M3-3, M3-6, M2-4 |
+| [x] M3-7 | Frontend (trainer): products page (packages + single sessions); on client detail: sell product, packages with credits/outstanding, record/void payment; online orders list. | M3-3, M3-6, M2-4 |
 | [ ] M3-8 | Frontend (client): shop, checkout redirect, success (polling) / cancelled pages, my packages & payments. | M3-4, M3-6, M2-5 |
 
 ## M4 — Scheduling

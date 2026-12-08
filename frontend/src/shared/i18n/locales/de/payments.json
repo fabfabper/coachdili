@@ -1,0 +1,69 @@
+{
+  "method": {
+    "Stripe": "Online (Stripe)",
+    "Cash": "Bar",
+    "BankTransfer": "Überweisung",
+    "Twint": "TWINT (vor Ort)",
+    "Card": "Karte (vor Ort)",
+    "Other": "Andere"
+  },
+  "fields": {
+    "amount": "Betrag ({{currency}})",
+    "method": "Zahlungsart",
+    "paidAt": "Bezahlt am",
+    "clientPackage": "Für",
+    "note": "Notiz"
+  },
+  "list": {
+    "title": "Zahlungen",
+    "empty": "Noch keine Zahlungen.",
+    "paymentTitle": "{{amount}} · {{method}}",
+    "noClientPackage": "Keinem Abo zugeordnet",
+    "voided": "Storniert",
+    "voidReason": "Grund: {{reason}}",
+    "refunded": "{{amount}} zurückerstattet",
+    "pagination": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {{page}} von {{total}}"
+  },
+  "record": {
+    "open": "Zahlung erfassen",
+    "title": "Zahlung erfassen",
+    "clientPackageHelp": "Das Abo, für das bezahlt wurde. Offene Beträge stehen zuerst.",
+    "noClientPackage": "Keinem Abo zuordnen",
+    "clientPackageOption": "{{name}} (offen: {{outstanding}})",
+    "noteHelp": "Optional, höchstens {{max}} Zeichen. Nur für dich sichtbar.",
+    "submit": "Erfassen",
+    "saving": "Wird gespeichert …",
+    "cancel": "Abbrechen",
+    "done": "Die Zahlung wurde erfasst."
+  },
+  "void": {
+    "open": "Stornieren",
+    "title": "Zahlung stornieren",
+    "reason": "Grund",
+    "reasonHelp": "Zum Korrigieren stornierst du die Zahlung und erfasst sie neu.",
+    "submit": "Zahlung stornieren",
+    "keep": "Nicht stornieren"
+  },
+  "orders": {
+    "title": "Online-Bestellungen",
+    "intro": "Käufe, die Kundinnen und Kunden selbst mit Stripe bezahlt haben oder gerade bezahlen.",
+    "statusFilter": "Status",
+    "allStatuses": "Alle",
+    "status": {
+      "Pending": "Offen",
+      "Paid": "Bezahlt",
+      "Expired": "Abgelaufen",
+      "Cancelled": "Abgebrochen",
+      "Failed": "Fehlgeschlagen"
+    },
+    "count_one": "{{count}} Bestellung",
+    "count_other": "{{count}} Bestellungen",
+    "empty": "Noch keine Online-Bestellungen.",
+    "noResults": "Keine Bestellungen mit diesem Status.",
+    "createdAt": "Bestellt am {{date}}",
+    "paidAt": "Bezahlt am {{date}}"
+  }
+}

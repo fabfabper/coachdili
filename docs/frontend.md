@@ -25,8 +25,8 @@ frontend/
     features/
       auth/                  api.ts, roles.ts, RequireRole.tsx, LogoutButton.tsx, Login/ForgotPassword/ResetPassword/Invitation pages
       clients/               (trainer) list (search/status/page in the URL), detail (invite, archive/reactivate), create/edit form
-      packages/              (trainer) package templates, sell package
-      payments/              (trainer) record/void payments, online orders list
+      packages/              (trainer) products (`/trainer/products`, create/edit, activate/deactivate); on the client detail page: `ClientPackagesSection` (sell, credits/validity/outstanding, extend, cancel)
+      payments/              (trainer) on the client detail page: `ClientPaymentsSection` (record/void); online orders list (`/trainer/orders`)
       shop/                  (client) buy packages & single sessions, checkout success/cancelled pages
       appointments/          (trainer) calendar, (client) my appointments
       booking/               (client) slot selection & booking (with credit, or book & pay)
@@ -41,7 +41,7 @@ frontend/
 ```
 
 Rules:
-- A feature may import from `shared/` and from its own folder. **Cross-feature imports** only via the feature's `index.ts` public API. (Enforced with ESLint `import/no-restricted-paths` / boundaries.)
+- A feature may import from `shared/` and from its own folder. **Cross-feature imports** only via the feature's `index.ts` public API, and without cycles (e.g. `clients` → `packages`/`payments`, `payments` → `packages`; sections report changes through an `onChanged` callback instead of importing the caller's query keys). (Enforced with ESLint `import/no-restricted-paths` / boundaries.)
 - `shared/` must not import from `features/` or `app/`.
 - One component per file, `PascalCase.tsx`; hooks `useSomething.ts`; no default exports except route modules (`lazy`, file name `*Page.tsx`).
 - Imports across top-level folders use the `@/` alias (`@/shared/ui/Page`).
@@ -94,7 +94,7 @@ Rules:
 - Namespaces per feature: `locales/de/clients.json`, `locales/en/clients.json`, plus `common.json` and `errors.json` (keys = backend error codes, e.g. `"Appointments.Overlap": "Dieser Termin überschneidet sich …"`).
 - **No hard-coded user-facing strings** in components (ESLint `i18next/no-literal-string` in JSX).
 - Language resolution: user preference from `/api/auth/me` → `?lang=` → `localStorage` (`coachdili.language`) → browser → `de`. `<html lang>` follows the active language. The `LanguageSwitcher` in the header changes the language (remembered in `localStorage`); the user's preference from `/me` is applied by `RequireRole`. Clients save their `PreferredLanguage` on the profile page (`PUT /api/me/profile`), which also switches the UI language; the header switcher itself does not save it.
-- Format money/dates with `Intl` using the active locale (`de-CH` / `en-GB` **(default)**).
+- Format money/dates with `Intl` using the active locale (`de-CH` / `en-GB` **(default)**): `formatMoney` (shared/lib/format) shows the currency code (`CHF 1’200.00`) and always uses `’` as Swiss thousands separator (ICU versions differ). Dates without time (`yyyy-MM-dd`) use `formatDate`; "today" in the practice time zone comes from `todayIn(timeZone)`.
 - German UI uses Swiss conventions where relevant (`ss` instead of `ß`, `CHF 120.00`) **(default)**.
 
 ## 6. Payments & settings in the UI

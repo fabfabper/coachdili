@@ -8,7 +8,9 @@
     "clientArea": "Kunden-Bereich",
     "settings": "Einstellungen",
     "clients": "Kunden",
-    "profile": "Profil"
+    "profile": "Profil",
+    "products": "Angebote",
+    "orders": "Bestellungen"
   },
   "home": {
     "title": "Willkommen bei CoachDili",
