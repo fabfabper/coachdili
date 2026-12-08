@@ -215,7 +215,7 @@ The client may book a slot only if all of the following hold:
 5. *Book with credit:* the client has a ClientPackage that is valid at `Start`, has `RemainingCredits ≥ 1` and a matching duration. *Book and pay:* the product is a `SingleSession` that is active and `IsAvailableOnline`.
 6. At most `Scheduling.MaxOpenBookingsPerClient` (default 4) future `Scheduled` + `PendingPayment` appointments.
 
-The trainer may override rules 2–6 (with a UI warning), but never rule 1 for client-facing features.
+The trainer may override rules 2–6 (with a UI warning), but never rule 1 for client-facing features. A real overlap with another blocking appointment can never be overridden (§4.6). The trainer may also reschedule a scheduled appointment (same duration; its package must be valid on the new date).
 Rules 2–6 are checked again when a `PendingPayment` appointment is confirmed. Only rule 2 can fail at that point (see the late payment edge case in §4.4).
 
 ## 6. Settings

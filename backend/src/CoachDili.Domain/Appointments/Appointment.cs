@@ -188,6 +188,35 @@ public sealed class Appointment : AggregateRoot<AppointmentId>, IAuditable
         return CancelWith(AppointmentStatus.LateCancelled, AppointmentParty.Trainer, reason, now);
     }
 
+    /// <summary>Moves a scheduled appointment (same duration). Its package must be valid on the new date.</summary>
+    /// <param name="startDate">The date of <paramref name="start"/> in the practice time zone.</param>
+    /// <param name="clientPackage">The package of <see cref="ClientPackageId"/> (required if set).</param>
+    public Result Reschedule(DateTimeOffset start, DateOnly startDate, ClientPackage? clientPackage)
+    {
+        if (Status != AppointmentStatus.Scheduled)
+        {
+            return AppointmentErrors.NotScheduled;
+        }
+
+        if (ClientPackageId is { } packageId)
+        {
+            if (clientPackage?.Id != packageId)
+            {
+                throw new ArgumentException("The package of the appointment is required to check its validity.", nameof(clientPackage));
+            }
+
+            if (!clientPackage.IsValidOn(startDate))
+            {
+                return ClientPackageErrors.NotValidOnDate;
+            }
+        }
+
+        var duration = End - Start;
+        Start = start.ToUniversalTime();
+        End = Start + duration;
+        return Result.Success();
+    }
+
     /// <summary>The client attended. Only after the start; also corrects a no-show.</summary>
     public Result Complete(DateTimeOffset now) => MarkAttendance(AppointmentStatus.Completed, AppointmentStatus.NoShow, now);
 

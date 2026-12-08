@@ -56,7 +56,7 @@ public static class SlotCalculator
 
             foreach (var rule in ruleList.Where(r => r.DayOfWeek == date.DayOfWeek))
             {
-                var windowEnd = ToInstant(date, rule.EndTime, timeZone);
+                var windowEnd = WallClock.ToInstant(date, rule.EndTime, timeZone);
                 var firstMinute = (int)rule.StartTime.ToTimeSpan().TotalMinutes;
                 var endMinute = (int)rule.EndTime.ToTimeSpan().TotalMinutes;
 
@@ -85,15 +85,5 @@ public static class SlotCalculator
         }
 
         return [.. slots.Values];
-    }
-
-    /// <summary>The instant of a wall-clock time; a time skipped by DST is moved forward by the gap.</summary>
-    private static DateTimeOffset ToInstant(DateOnly date, TimeOnly time, TimeZoneInfo timeZone)
-    {
-        var local = date.ToDateTime(time);
-        var offset = timeZone.IsInvalidTime(local)
-            ? timeZone.GetUtcOffset(local.AddHours(-3))
-            : timeZone.GetUtcOffset(local);
-        return new DateTimeOffset(local, offset).ToUniversalTime();
     }
 }

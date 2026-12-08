@@ -326,6 +326,38 @@ public sealed class AppointmentTests
     }
 
     [Fact]
+    public void Reschedule_Scheduled_MovesTheAppointmentKeepingItsDuration()
+    {
+        var package = PackageOf(_client);
+        var appointment = Schedule(package, AppointmentParty.Client).Value;
+        var newStart = _start.AddDays(2).AddHours(3);
+
+        appointment.Reschedule(newStart, _startDate.AddDays(2), package).IsSuccess.ShouldBeTrue();
+
+        (appointment.Start, appointment.End).ShouldBe((newStart, newStart.AddMinutes(60)));
+        package.UsedCredits.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Reschedule_PackageNotValidOnTheNewDate_Fails()
+    {
+        var package = PackageOf(_client);
+        var appointment = Schedule(package, AppointmentParty.Client).Value;
+
+        appointment.Reschedule(_start.AddYears(1), _startDate.AddYears(1), package).Error.ShouldBe(ClientPackageErrors.NotValidOnDate);
+        appointment.Start.ShouldBe(_start);
+    }
+
+    [Theory]
+    [InlineData(AppointmentStatus.PendingPayment)]
+    [InlineData(AppointmentStatus.Cancelled)]
+    [InlineData(AppointmentStatus.Completed)]
+    public void Reschedule_NotScheduled_Fails(AppointmentStatus status)
+    {
+        InStatus(status).Reschedule(_start.AddDays(1), _startDate.AddDays(1), null).Error.ShouldBe(AppointmentErrors.NotScheduled);
+    }
+
+    [Fact]
     public void CompleteAndNoShow_AfterTheStart_SetTheStatusAndCanBeCorrected()
     {
         var appointment = Schedule(null, AppointmentParty.Trainer).Value;

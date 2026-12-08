@@ -1,26 +1,17 @@
-using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using CoachDili.Api.IntegrationTests.TestUtilities;
-using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Application.Scheduling;
-using CoachDili.Application.Settings.GetPracticeSettings;
 using CoachDili.Domain.Appointments;
-using CoachDili.Domain.Clients;
-using CoachDili.Domain.Common;
 using CoachDili.Domain.Packages;
 using CoachDili.Domain.Scheduling;
-using CoachDili.Infrastructure.Persistence;
-using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
 namespace CoachDili.Api.IntegrationTests.Scheduling;
 
-public sealed class SlotsEndpointsTests(ApiFactory factory) : IntegrationTestBase(factory)
+public sealed class SlotsEndpointsTests(ApiFactory factory) : SchedulingTestBase(factory)
 {
-    private static readonly TimeZoneInfo _zurich = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
-
     private readonly DateOnly _day = Today().AddDays(7);
 
     [Fact]
@@ -202,58 +193,7 @@ public sealed class SlotsEndpointsTests(ApiFactory factory) : IntegrationTestBas
         forbidden.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
-    private static DateOnly Today() =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, _zurich).DateTime);
-
-    private static DateTimeOffset Local(DateOnly date, string time)
-    {
-        var local = date.ToDateTime(TimeOnly.Parse(time, CultureInfo.InvariantCulture));
-        return new DateTimeOffset(local, _zurich.GetUtcOffset(local));
-    }
-
-    private static string[] LocalTimes(IEnumerable<SlotDto> slots) =>
-        [.. slots.Select(s => TimeZoneInfo.ConvertTime(s.Start, _zurich).ToString("HH:mm", CultureInfo.InvariantCulture))];
-
-    /// <summary>
-    /// Settings with lead time 6 h, horizon 60 days, buffer 10 min, 30-minute grid; availability 08:00–12:00 every day.
-    /// </summary>
-    private async Task<TestUser> SetUpPracticeAsync(Func<SchedulingSettingsDto, SchedulingSettingsDto>? scheduling = null)
-    {
-        var trainer = await SignInAsTrainerAsync();
-        var settings = await trainer.Http.GetFromJsonAsync<PracticeSettingsDetailsDto>("/api/trainer/settings", CancellationToken);
-        var request = new PracticeSettingsRequestBuilder().WithScheduling(scheduling ?? (s => s)).Build(settings!.Version);
-        (await trainer.Http.PutAsJsonAsync("/api/trainer/settings", request, CancellationToken)).StatusCode.ShouldBe(HttpStatusCode.OK);
-
-        var availability = await trainer.Http.GetFromJsonAsync<JsonElement>("/api/trainer/availability", CancellationToken);
-        var rules = Enum.GetNames<DayOfWeek>().Select(day => new { dayOfWeek = day, startTime = "08:00", endTime = "12:00" });
-        var saved = await trainer.Http.PutAsJsonAsync(
-            "/api/trainer/availability", new { version = availability.GetProperty("version").GetUInt32(), rules }, CancellationToken);
-        saved.StatusCode.ShouldBe(HttpStatusCode.OK);
-        return trainer;
-    }
-
-    private async Task<(Client Client, ClientPackage Package)> SeedClientWithPackageAsync(int? validityDays = null)
-    {
-        var now = DateTimeOffset.UtcNow;
-        var client = Client.Create("Anna", "Muster", $"anna-{Guid.NewGuid():N}@example.com", null, null, Language.De, null, Today()).Value;
-        var product = Package.Create(PackageKind.Package, $"Abo {Guid.NewGuid():N}", null, 10, 60, 1000m, "CHF", validityDays, false, 0).Value;
-        var clientPackage = ClientPackage.SellByTrainer(client, product, null, Today(), now, Today()).Value;
-        await SaveAsync(db =>
-        {
-            db.Clients.Add(client);
-            db.Packages.Add(product);
-            db.ClientPackages.Add(clientPackage);
-        });
-        return (client, clientPackage);
-    }
-
-    private async Task SaveAsync(Action<AppDbContext> change)
-    {
-        await using var scope = Factory.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        change(db);
-        await db.SaveChangesAsync(CancellationToken);
-    }
+    private static string[] LocalTimes(IEnumerable<SlotDto> slots) => [.. slots.Select(s => LocalTime(s.Start))];
 
     private static async Task<List<SlotDto>> GetSlotsAsync(TestUser user, string url)
     {
@@ -261,7 +201,4 @@ public sealed class SlotsEndpointsTests(ApiFactory factory) : IntegrationTestBas
         response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(CancellationToken));
         return (await response.Content.ReadFromJsonAsync<List<SlotDto>>(CancellationToken)).ShouldNotBeNull();
     }
-
-    private static async Task<string?> CodeAsync(HttpResponseMessage response) =>
-        (await response.Content.ReadFromJsonAsync<JsonElement>(CancellationToken)).GetProperty("code").GetString();
 }

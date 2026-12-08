@@ -68,6 +68,18 @@ Availability and time off (trainer only, details in [domain.md](domain.md) §4.7
 | PUT / DELETE | `/api/trainer/time-off/{id}` | Full update (same body) / delete → 204. Unknown → 404 `TimeOff.NotFound` |
 | GET | `/api/trainer/slots?from&to&durationMinutes` | Free slots `[{ start, end }]` from now on (availability − time off − appointments + buffer). Client rules (lead time, horizon) do not apply |
 
+Appointments (trainer only, details in [domain.md](domain.md) §4.6). Every state change sends the `version` it read; a mismatch → 409 `Common.ConcurrencyConflict`:
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/appointments?from&to&clientId?` | Calendar: appointments that intersect the days (practice time zone, inclusive, max 62 days), ordered by start, with `clientName`, `packageName`, `status`, `version`. Expired payment holds are left out |
+| GET | `/api/trainer/appointments/to-review` | Paged: scheduled appointments that have started (to mark completed / no-show), oldest first |
+| GET | `/api/trainer/appointments/{id}` | Details |
+| POST | `/api/trainer/appointments` | `{ clientId, start, durationMinutes, clientPackageId?, withoutPackage, location?, allowRuleOverride }` → 201 `{ id }`. Credit: the given package, else the default selection (422 `Appointments.NoUsablePackage` if none fits), or none with `withoutPackage`. Outside availability / during time off → 422 `Appointments.OutsideAvailability` / `DuringTimeOff`; too close → 409 `Appointments.BufferConflict` — all three may be overridden with `allowRuleOverride` (UI warning). A real overlap → 409 `Appointments.Overlap` always. Past starts are allowed (bookkeeping) |
+| POST | `/api/trainer/appointments/{id}/reschedule` | `{ start, version, allowRuleOverride }` → 204. Only scheduled (409 `Appointments.NotScheduled`); same duration; the package must be valid on the new date (422); same rule checks as create |
+| POST | `/api/trainer/appointments/{id}/cancel`, `/late-cancel` | `{ reason?, version }` → 204. Cancel releases the credit; late-cancel keeps it used. Not scheduled → 409 `Appointments.InvalidStatusTransition` |
+| POST | `/api/trainer/appointments/{id}/complete`, `/no-show` | `{ version }` → 204. Only after the start (422 `Appointments.NotStartedYet`); completed ↔ no-show can be corrected |
+
 Bookable slots for the signed-in client ([domain.md](domain.md) §4.7, §5):
 
 | Method | Route | Purpose |

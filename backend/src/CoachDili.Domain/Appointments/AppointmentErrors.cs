@@ -22,6 +22,19 @@ public static class AppointmentErrors
         "Appointments.SelfBookingDisabled",
         "Clients cannot book appointments themselves at the moment.");
 
+    public static readonly Error OutsideAvailability =
+        Error.Problem("Appointments.OutsideAvailability", "The appointment is outside the availability.");
+
+    public static readonly Error DuringTimeOff =
+        Error.Problem("Appointments.DuringTimeOff", "The appointment overlaps time off.");
+
+    public static readonly Error NoUsablePackage = Error.Problem(
+        "Appointments.NoUsablePackage",
+        "The client has no package that can cover this appointment.");
+
+    public static readonly Error NotScheduled =
+        Error.Conflict("Appointments.NotScheduled", "Only scheduled appointments can be changed like this.");
+
     public static readonly Error InPast = Error.Problem("Appointments.InPast", "The appointment must start in the future.");
 
     public static readonly Error PackageRequired =
