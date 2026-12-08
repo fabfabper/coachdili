@@ -1,6 +1,7 @@
 using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Packages;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,8 +24,10 @@ internal sealed class CancelClientPackageCommandHandler(IAppDbContext db, TimePr
             return CommonErrors.ConcurrencyConflict;
         }
 
-        // Appointments arrive with M4-2, which must replace this with a query for future Scheduled appointments.
-        const bool hasFutureScheduledAppointments = false;
-        return clientPackage.Cancel(hasFutureScheduledAppointments, clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        var hasFutureScheduledAppointments = await db.Appointments.AnyAsync(
+            a => a.ClientPackageId == id && a.Status == AppointmentStatus.Scheduled && a.Start > now,
+            cancellationToken);
+        return clientPackage.Cancel(hasFutureScheduledAppointments, now);
     }
 }

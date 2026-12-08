@@ -5,6 +5,7 @@ using CoachDili.Application.Abstractions.Payments;
 using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Application.Payments.HandlePaymentEvent;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
 using CoachDili.Infrastructure.Jobs;
 using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Persistence;
@@ -86,9 +87,9 @@ internal sealed partial class StripeEventProcessor(
             await using var scope = scopeFactory.CreateAsyncScope();
             var handler = scope.ServiceProvider.GetRequiredService<ICommandHandler<HandlePaymentEventCommand>>();
             var result = await handler.Handle(new HandlePaymentEventCommand(paymentEvent), cancellationToken);
-            if (result.IsFailure && result.Error == CommonErrors.ConcurrencyConflict)
+            if (result.IsFailure && (result.Error == CommonErrors.ConcurrencyConflict || result.Error == AppointmentErrors.Overlap))
             {
-                // Another event changed the same order at the same time: retrying will see the new state.
+                // Another event or booking changed the same data at the same time: retrying will see the new state.
                 await ScheduleRetryAsync(stripeEvent, result.Error.Code, settings, cancellationToken);
                 return;
             }

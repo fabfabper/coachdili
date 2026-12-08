@@ -120,7 +120,7 @@ An online purchase by a client. Represents one Stripe Checkout Session.
 | `Amount` | `Money`, snapshot of the product price at order time |
 | product snapshot | `Kind`, `ProductName`, `SessionCount`, `SessionDurationMinutes`, `ValidityDays` at order time; the ClientPackage is created from it |
 | `Purpose` | `BuyProduct` (package or single session to use later) \| `BookAndPay` (single session for a specific slot) |
-| `AppointmentId` | set when `Purpose = BookAndPay`; points to the appointment in status `PendingPayment` |
+| `AppointmentId` | set when `Purpose = BookAndPay`; points to the appointment holding the slot (created as `PendingPayment`, `HoldExpiresAt = ExpiresAt`). One order per appointment |
 | `Status` | `Pending`, `Paid`, `Expired`, `Cancelled`, `Failed` |
 | `ExpiresAt` | `now + Payments.CheckoutTimeoutMinutes` (Stripe allows 30 min – 24 h) |
 | `StripeCheckoutSessionId`, `StripePaymentIntentId` | external references (Infrastructure only, opaque strings in the domain) |
@@ -165,10 +165,11 @@ Rules:
 |---|---|
 | `ClientId` | required |
 | `ClientPackageId` | nullable. Null means "not covered by a package" (trainer-created only) or "pending payment" |
-| `Start`, `End` | `DateTimeOffset`; `End > Start` |
+| `Start`, `End` | `DateTimeOffset`; `End > Start`. The duration follows the product rules: 15–240 minutes, multiple of 15 |
 | `Status` | `PendingPayment`, `Scheduled`, `Completed`, `Cancelled`, `LateCancelled`, `NoShow`, `HoldExpired` |
-| `HoldExpiresAt` | only for `PendingPayment` |
+| `HoldExpiresAt` | required for `PendingPayment`; kept after the hold expired, cleared when the payment is confirmed |
 | `BookedBy` | `Trainer` \| `Client` |
+| `CancelledAt`, `CancelledBy` | set when cancelled (`Trainer` \| `Client`) |
 | `CancellationReason` | optional, max 500 |
 | `Location` | optional free text, max 200 |
 | `RowVersion` | `xmin` concurrency token |
@@ -182,18 +183,24 @@ Scheduled ──► NoShow             (trainer; only after Start)
 Scheduled ──► Cancelled          (trainer any time; client before deadline) → credit released
 Scheduled ──► LateCancelled      (client after deadline, or trainer explicitly) → credit used
 ```
-All other transitions are invalid. The trainer may correct `Completed` ↔ `NoShow`.
+All other transitions are invalid. The trainer may correct `Completed` ↔ `NoShow`. `HoldExpired` ──► `Scheduled` is the late payment case (§4.4): allowed only if the slot is still free.
 
 Rules:
-- **No overlaps:** appointments in status `PendingPayment` (with an unexpired hold) or `Scheduled` must not overlap. This includes a buffer of `Scheduling.BufferMinutes` (default 15) between them.
+- **No overlaps:** appointments in status `PendingPayment` (with an unexpired hold) or `Scheduled` must not overlap. This includes a buffer of `Scheduling.BufferMinutes` (default 15) between them. A real overlap → `Appointments.Overlap`; only too close → `Appointments.BufferConflict`. The database backs the overlap part (not the buffer, which is a setting) with an exclusion constraint, so two concurrent bookings cannot both win; payment holds whose expiry has passed are ended (`HoldExpired`) when their slot is booked.
+- Clients always book with a credit (or through book & pay). The trainer may create appointments **not covered** by a package.
+- A client can cancel only before `Start`; the trainer can cancel at any time (credit released). Completed / no-show can only be recorded once the appointment has started.
 - Clients cannot create appointments in the past. The trainer may create past appointments for bookkeeping. They start as `Scheduled` and can then be marked `Completed`.
 - **Cancellation deadline:** `Scheduling.CancellationDeadlineHours` (default 24) before `Start`.
 - Unattended `Scheduled` appointments are **not** completed automatically. The trainer gets a "to review" list of past `Scheduled` appointments.
 
 ### 4.7 Availability & TimeOff
-- `AvailabilityRule`: `DayOfWeek`, `StartTime` (`TimeOnly`), `EndTime`, in `Practice.TimeZone`. A day can have several rules, but they must not overlap.
-- `TimeOff`: `Start`, `End`, optional `Reason` (trainer-only).
+- `AvailabilityRule`: `DayOfWeek`, `StartTime` (`TimeOnly`, whole minutes), `EndTime` (exclusive, after `StartTime` on the same day), in `Practice.TimeZone`. A day can have several rules, but they must not overlap (touching windows such as 08:00–12:00 and 12:00–13:00 are fine).
+- All rules form one `WeeklyAvailability` aggregate (a single row, like the practice settings, at most 50 rules). The trainer always replaces the whole week, with optimistic concurrency. It starts empty: nobody can book until the trainer adds rules.
+- `TimeOff`: `Start`, `End` (exclusive, after `Start`), optional `Reason` (trainer-only, max 200). Time off may overlap other time off. The UI enters it in the practice time zone; without times it covers whole days (start of the first to the end of the last day).
 - Bookable slots are computed, not stored: availability − time off − blocking appointments (+ buffer). Slots are aligned to `Scheduling.SlotGranularityMinutes` (default 30) and use the session duration of the selected ClientPackage or single-session product.
+  - **(default)** The grid starts at the beginning of each availability window (a window from 08:15 offers 08:15, 08:45, …), and a slot must end within its window.
+  - Daylight saving time: on the day clocks go forward, start times that do not exist (02:00–02:59 in Zurich) are skipped; on the day they go back, repeated start times are offered once (the later occurrence). Durations are real elapsed time.
+  - Time off blocks slots without buffer; appointments block their time plus the buffer on both sides. Expired payment holds do not block.
 
 ## 5. Client self-booking rules
 There are two ways to book:
@@ -208,7 +215,9 @@ The client may book a slot only if all of the following hold:
 5. *Book with credit:* the client has a ClientPackage that is valid at `Start`, has `RemainingCredits ≥ 1` and a matching duration. *Book and pay:* the product is a `SingleSession` that is active and `IsAvailableOnline`.
 6. At most `Scheduling.MaxOpenBookingsPerClient` (default 4) future `Scheduled` + `PendingPayment` appointments.
 
-The trainer may override rules 2–6 (with a UI warning), but never rule 1 for client-facing features.
+A client books one of the offered slots (`GET /api/me/slots`): the start must also lie on the slot grid (§4.7). **(default)** Without an explicit choice, the credit comes from the soonest-expiring usable package (§4.3), whatever its session duration.
+
+The trainer may override rules 2–6 (with a UI warning), but never rule 1 for client-facing features. A real overlap with another blocking appointment can never be overridden (§4.6). The trainer may also reschedule a scheduled appointment (same duration; its package must be valid on the new date).
 Rules 2–6 are checked again when a `PendingPayment` appointment is confirmed. Only rule 2 can fail at that point (see the late payment edge case in §4.4).
 
 ## 6. Settings
@@ -218,9 +227,10 @@ All thresholds above, plus the practice name, time zone, currency and default la
 Sent in the client's `PreferredLanguage` via the outbox:
 - Invitation (link valid 7 days)
 - Password reset
-- Appointment booked / cancelled. Sent to the client; when the client booked or cancelled, also sent to the trainer.
-- Purchase confirmation (online order paid). Stripe's own receipt email is optional and is configured in the Stripe Dashboard.
+- Appointment booked / cancelled (in time: credit back; late: credit used; by the trainer: with the reason). Sent to the client; when the client booked or cancelled, also sent to the trainer if `Notifications.NotifyTrainerOnClientBooking` is on. Book & pay sends the booking email once the payment is confirmed. **(default)** No emails for appointments that have already started (trainer bookkeeping) or for archived clients (archiving cancels their appointments silently).
+- Purchase confirmation (online order paid; not for book & pay, which gets the booking email). Stripe's own receipt email is optional and is configured in the Stripe Dashboard.
 - Late payment edge case (§4.4), sent to client and trainer
+- Trainer emails go to `Practice.ContactEmail` (none if it is empty) in `Practice.DefaultLanguage`.
 - **(later)** Reminder `Notifications.ReminderHoursBefore` hours before the appointment
 - **(later)** Package almost used up (1 credit left) / about to expire (14 days)
 

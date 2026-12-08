@@ -39,6 +39,8 @@ function order(status: MyOrder['status']): MyOrder {
     expiresAt: '2026-12-08T09:30:00Z',
     paidAt: status === 'Paid' ? '2026-12-08T09:05:00Z' : null,
     clientPackageId: status === 'Paid' ? 'cp-1' : null,
+    appointmentId: null,
+    appointmentStatus: null,
   };
 }
 

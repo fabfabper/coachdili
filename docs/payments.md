@@ -66,7 +66,7 @@ If creating the Stripe session fails, the handler returns `Payments.ProviderUnav
   - sets the order to `Paid`
   - creates a ClientPackage (`Source = OnlinePurchase`)
   - creates a Payment (`Method = Stripe`, `StripePaymentIntentId`)
-  - for book-and-pay: assigns the credit and sets the appointment to `Scheduled`, or applies the late-payment edge case
+  - for book-and-pay: assigns the credit and sets the appointment to `Scheduled`. If the hold has already ended, it is confirmed only if the slot is still free (overlap + buffer) and the client is active; otherwise the late-payment edge case applies (the order is `Paid`, the client keeps the 1-credit package). If a concurrent booking wins the database overlap constraint, the event is retried and then takes the late-payment path
   - raises domain events (emails)
 - Always re-read the order from our DB (by `client_reference_id`/`metadata.orderId`, else by session id). Amount and product come from the **order snapshot**, never from webhook metadata alone. Verify that `amount_total` and `currency` match the order. On a mismatch the order is unchanged, the event is marked failed (`Orders.AmountMismatch`) and the trainer is alerted.
 - **Trainer alert:** whenever an event is marked failed (amount mismatch, unknown order/payment, unparseable), an email (`PaymentEventFailedEmail`, de/en in `Practice.DefaultLanguage`) goes to `Practice.ContactEmail` (skipped if empty).
@@ -75,7 +75,7 @@ If creating the Stripe session fails, the handler returns `Payments.ProviderUnav
 - `charge.refunded` sets `Payment.RefundedAmount` to Stripe's running total (`amount_refunded`; smaller totals from out-of-order events are ignored). The ClientPackage's outstanding amount grows accordingly.
 
 ## 5. Hold expiry safety net
-A background job (`HoldExpiryJob`, M4-6) runs every minute. It expires `Pending` orders and `PendingPayment` appointments whose `ExpiresAt` has passed. Until it exists, pending `BuyProduct` orders are expired only by the `checkout.session.expired` webhook (which Stripe sends at `expires_at`). This covers lost or delayed `checkout.session.expired` webhooks. Slot queries also treat holds with `HoldExpiresAt < now` as free.
+A background job (`HoldExpiryJob` via `ExpireHoldsCommand`) runs every minute. It expires `Pending` orders whose `ExpiresAt` has passed (releasing the hold of a book-and-pay order) and `PendingPayment` appointments whose `HoldExpiresAt` has passed, in batches of 100. This covers lost or delayed `checkout.session.expired` webhooks; a payment that still arrives is fulfilled (late payment, [domain.md](domain.md) §4.4). Expired, failed and cancelled book-and-pay orders always release their hold. Slot queries also treat holds with `HoldExpiresAt < now` as free, and booking such a slot ends the stale hold first (`AppointmentSlotChecks`), because the overlap constraint in the database still sees it.
 
 ## 6. Refunds
 - Policy ([domain.md](domain.md) §4.3): cancellations give the client a **credit**, not money.

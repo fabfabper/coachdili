@@ -24,6 +24,108 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CoachDili.Domain.Appointments.Appointment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BookedBy")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("booked_by");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancellation_reason");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<string>("CancelledBy")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("cancelled_by");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<Guid?>("ClientPackageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_package_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("End")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("end");
+
+                    b.Property<DateTimeOffset?>("HoldExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hold_expires_at");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("location");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("modified_by");
+
+                    b.Property<DateTimeOffset>("Start")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("start");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_appointments");
+
+                    b.HasIndex("ClientId", "Start")
+                        .HasDatabaseName("ix_appointments_client_id_start");
+
+                    b.HasIndex("ClientPackageId", "Status")
+                        .HasDatabaseName("ix_appointments_client_package_id_status");
+
+                    b.HasIndex("Status", "HoldExpiresAt")
+                        .HasDatabaseName("ix_appointments_status_hold_expires_at");
+
+                    b.HasIndex("Status", "Start")
+                        .HasDatabaseName("ix_appointments_status_start");
+
+                    b.ToTable("appointments", "app", t =>
+                        {
+                            t.HasCheckConstraint("ck_appointments_end_after_start", "\"end\" > start");
+
+                            t.HasCheckConstraint("ck_appointments_hold", "status <> 'PendingPayment' OR hold_expires_at IS NOT NULL");
+                        });
+                });
+
             modelBuilder.Entity("CoachDili.Domain.Clients.Client", b =>
                 {
                     b.Property<Guid>("Id")
@@ -126,6 +228,10 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<Guid?>("AppointmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("appointment_id");
 
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uuid")
@@ -230,6 +336,10 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_orders");
 
+                    b.HasIndex("AppointmentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orders_appointment_id");
+
                     b.HasIndex("PackageId")
                         .HasDatabaseName("ix_orders_package_id");
 
@@ -242,6 +352,9 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Status", "CreatedAt")
                         .HasDatabaseName("ix_orders_status_created_at");
+
+                    b.HasIndex("Status", "ExpiresAt")
+                        .HasDatabaseName("ix_orders_status_expires_at");
 
                     b.ToTable("orders", "app");
                 });
@@ -577,6 +690,92 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_payments_client_id_paid_at");
 
                     b.ToTable("payments", "app");
+                });
+
+            modelBuilder.Entity("CoachDili.Domain.Scheduling.TimeOff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("End")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("end");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("modified_by");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("Start")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("start");
+
+                    b.HasKey("Id")
+                        .HasName("pk_time_offs");
+
+                    b.HasIndex("End", "Start")
+                        .HasDatabaseName("ix_time_offs_end_start");
+
+                    b.ToTable("time_offs", "app", t =>
+                        {
+                            t.HasCheckConstraint("ck_time_offs_end_after_start", "\"end\" > start");
+                        });
+                });
+
+            modelBuilder.Entity("CoachDili.Domain.Scheduling.WeeklyAvailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("modified_by");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("_rules")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("rules");
+
+                    b.HasKey("Id")
+                        .HasName("pk_weekly_availability");
+
+                    b.ToTable("weekly_availability", "app");
                 });
 
             modelBuilder.Entity("CoachDili.Domain.Settings.PracticeSettings", b =>
@@ -1108,6 +1307,22 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                     b.ToTable("user_tokens", "identity");
                 });
 
+            modelBuilder.Entity("CoachDili.Domain.Appointments.Appointment", b =>
+                {
+                    b.HasOne("CoachDili.Domain.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appointments_clients_client_id");
+
+                    b.HasOne("CoachDili.Domain.Packages.ClientPackage", null)
+                        .WithMany()
+                        .HasForeignKey("ClientPackageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_appointments_client_packages_client_package_id");
+                });
+
             modelBuilder.Entity("CoachDili.Domain.Clients.Client", b =>
                 {
                     b.HasOne("CoachDili.Infrastructure.Identity.ApplicationUser", null)
@@ -1119,6 +1334,12 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("CoachDili.Domain.Orders.Order", b =>
                 {
+                    b.HasOne("CoachDili.Domain.Appointments.Appointment", null)
+                        .WithOne()
+                        .HasForeignKey("CoachDili.Domain.Orders.Order", "AppointmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_orders_appointments_appointment_id");
+
                     b.HasOne("CoachDili.Domain.Clients.Client", null)
                         .WithMany()
                         .HasForeignKey("ClientId")

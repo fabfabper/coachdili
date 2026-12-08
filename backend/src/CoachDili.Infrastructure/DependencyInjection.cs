@@ -5,6 +5,7 @@ using CoachDili.Application.Abstractions.Payments;
 using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Infrastructure.Email;
 using CoachDili.Infrastructure.Identity;
+using CoachDili.Infrastructure.Jobs;
 using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Payments;
 using CoachDili.Infrastructure.Payments.Fake;
@@ -51,7 +52,7 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Ensures roles, the trainer account (docs/auth.md §5) and the practice settings row exist.
+    /// Ensures roles, the trainer account (docs/auth.md §5), the practice settings and the weekly availability rows exist.
     /// Runs on every startup; idempotent.
     /// </summary>
     public static async Task SeedDatabaseAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
@@ -86,6 +87,9 @@ public static class DependencyInjection
         services.AddScoped<IStripeWebhookInbox>(serviceProvider => serviceProvider.GetRequiredService<StripeWebhookInbox>());
         services.AddScoped<StripeEventProcessor>();
         services.AddHostedService<StripeInboxBackgroundService>();
+
+        services.AddScoped<HoldExpiryJob>();
+        services.AddHostedService<HoldExpiryBackgroundService>();
 
         return services;
     }

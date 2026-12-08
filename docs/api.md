@@ -57,6 +57,35 @@ Payments — manual payments (trainer only, details in [domain.md](domain.md) §
 
 `ClientPackageDto` contains `paidAmount` and `outstandingAmount`; `GET /api/trainer/clients/{id}` contains the client's `outstandingAmount`.
 
+Availability and time off (trainer only, details in [domain.md](domain.md) §4.7):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/availability` | `{ version, rules: [{ dayOfWeek, startTime, endTime }] }`, sorted Monday first, then by start. Times are `HH:mm` in `Practice.TimeZone` |
+| PUT | `/api/trainer/availability` | Full replacement `{ version, rules }` → 200 with the saved rules and their **new** `version`. Errors per rule as `rules[i].startTime` etc. (`Availability.Overlap`, `Availability.EndNotAfterStart`, …); more than 50 rules → `rules: Availability.TooManyRules`; version mismatch → 409 `Common.ConcurrencyConflict` |
+| GET | `/api/trainer/time-off` | Paged, ordered by `start`. Only entries that have not ended yet unless `includePast=true` |
+| POST | `/api/trainer/time-off` | `{ start, end, reason? }` → 201 `{ id }`. `end` (exclusive) must be after `start` → 400 `TimeOff.EndNotAfterStart`; `reason` max 200 |
+| PUT / DELETE | `/api/trainer/time-off/{id}` | Full update (same body) / delete → 204. Unknown → 404 `TimeOff.NotFound` |
+| GET | `/api/trainer/slots?from&to&durationMinutes` | Free slots `[{ start, end }]` from now on (availability − time off − appointments + buffer). Client rules (lead time, horizon) do not apply |
+
+Appointments (trainer only, details in [domain.md](domain.md) §4.6). Every state change sends the `version` it read; a mismatch → 409 `Common.ConcurrencyConflict`:
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/appointments?from&to&clientId?` | Calendar: appointments that intersect the days (practice time zone, inclusive, max 62 days), ordered by start, with `clientName`, `packageName`, `status`, `version`. Expired payment holds are left out |
+| GET | `/api/trainer/appointments/to-review` | Paged: scheduled appointments that have started (to mark completed / no-show), oldest first |
+| GET | `/api/trainer/appointments/{id}` | Details |
+| POST | `/api/trainer/appointments` | `{ clientId, start, durationMinutes, clientPackageId?, withoutPackage, location?, allowRuleOverride }` → 201 `{ id }`. Credit: the given package, else the default selection (422 `Appointments.NoUsablePackage` if none fits), or none with `withoutPackage`. Outside availability / during time off → 422 `Appointments.OutsideAvailability` / `DuringTimeOff`; too close → 409 `Appointments.BufferConflict` — all three may be overridden with `allowRuleOverride` (UI warning). A real overlap → 409 `Appointments.Overlap` always. Past starts are allowed (bookkeeping) |
+| POST | `/api/trainer/appointments/{id}/reschedule` | `{ start, version, allowRuleOverride }` → 204. Only scheduled (409 `Appointments.NotScheduled`); same duration; the package must be valid on the new date (422); same rule checks as create |
+| POST | `/api/trainer/appointments/{id}/cancel`, `/late-cancel` | `{ reason?, version }` → 204. Cancel releases the credit; late-cancel keeps it used. Not scheduled → 409 `Appointments.InvalidStatusTransition` |
+| POST | `/api/trainer/appointments/{id}/complete`, `/no-show` | `{ version }` → 204. Only after the start (422 `Appointments.NotStartedYet`); completed ↔ no-show can be corrected |
+
+Bookable slots for the signed-in client ([domain.md](domain.md) §4.7, §5):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/me/slots?from&to&clientPackageId` \| `&packageId` | `[{ start, end }]` sorted by start. Exactly one of `clientPackageId` (book with credit: its duration, only days on which it is valid) or `packageId` (book & pay: an active single session sold online). Applies lead time and horizon. `from`/`to` are dates in the practice time zone (inclusive, max 62 days; 400 `Common.Required`, `Slots.DateRangeInvalid`, `Slots.DateRangeTooLong`, `Slots.ProductRequired`). Another client's package → 404; cancelled / no credits left → 409 / 422; product not bookable → 422 `Orders.ProductNotAvailable`; self-booking off → 409 `Appointments.SelfBookingDisabled`; online payments off (with `packageId`) → 409 |
+
 Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 
 | Method | Route | Purpose |
@@ -64,6 +93,9 @@ Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 | GET | `/api/me/profile` | `{ firstName, lastName, email, phone, preferredLanguage }` (never trainer notes); 404 `Clients.NotFound` if the login has no client |
 | PUT | `/api/me/profile` | `{ phone, preferredLanguage }` → 204. Name and email are changed by the trainer only |
 | GET | `/api/me/packages` | Own ClientPackages (not paged, cancelled included), newest sale first: credits, validity, derived `status`, `price`, `paidAmount`, `outstandingAmount`. No `version` |
+| GET | `/api/me/appointments?upcoming=true\|false` | Own appointments, paged. `upcoming=true` (default): scheduled and payment holds that have not ended, soonest first; `false`: past and cancelled, newest first. Expired holds are left out. Each has `freeCancellationUntil` (start − `Scheduling.CancellationDeadlineHours`, current setting) |
+| POST | `/api/me/appointments` | Book with credit `{ start, clientPackageId? }` → 201 `{ id }` ([domain.md](domain.md) §5). Without `clientPackageId` the soonest-expiring usable package is used (422 `Appointments.NoUsablePackage`). `start` must be an offered slot: 422 `Appointments.InPast` / `TooShortNotice` / `TooFarAhead` / `OutsideAvailability` / `DuringTimeOff` / `NotASlot` / `TooManyOpenBookings`, package rules (`ClientPackages.*`), 409 `Appointments.Overlap` / `BufferConflict` / `SelfBookingDisabled`; another client's package → 404 |
+| POST | `/api/me/appointments/{id}/cancel` | `{ reason? }` → 204. Before the deadline → `Cancelled` (credit released), after it → `LateCancelled` (credit used); after the start → 422 `Appointments.AlreadyStarted`. Other clients' appointments → 404 |
 | GET | `/api/me/payments` | Own payments, paged, newest `paidAt` first. **Voided payments are not shown** (they are corrections) and the trainer's `note` is never returned |
 
 Payment and settings endpoints (details in [payments.md](payments.md), [settings.md](settings.md)):
@@ -72,8 +104,8 @@ Payment and settings endpoints (details in [payments.md](payments.md), [settings
 |---|---|---|
 | GET | `/api/me/shop` | Products the client can buy online (active + `IsAvailableOnline`), in `sortOrder`. 409 `Orders.OnlinePaymentsDisabled` while online payments are off |
 | POST | `/api/me/orders` | `{ packageId }` → 201 `{ orderId, checkoutUrl }` (buy package / single session). 409 online payments off, 422 `Orders.ProductNotAvailable`, 404 `Packages.NotFound`, 503 `Payments.ProviderUnavailable` |
-| POST | `/api/me/appointments/checkout` | `{ packageId, start }` → 201 `{ orderId, appointmentId, checkoutUrl }` (book & pay single session) |
-| GET | `/api/me/orders/{id}` | Order status (polled by the checkout success page): `{ id, purpose, productName, amount, status, createdAt, expiresAt, paidAt, clientPackageId }`. Other clients' orders → 404 |
+| POST | `/api/me/appointments/checkout` | Book & pay `{ packageId, start }` → 201 `{ orderId, appointmentId, checkoutUrl, holdExpiresAt }` (Location `/api/me/orders/{orderId}`). `packageId` is an active single session sold online (else 422 `Orders.ProductNotAvailable`); `start` must be an offered slot (same rules and errors as `POST /api/me/appointments`). A pending book & pay of the client is cancelled first. Holds the slot (`PendingPayment`) until the order expires; 503 `Payments.ProviderUnavailable` saves nothing |
+| GET | `/api/me/orders/{id}` | Order status (polled by the checkout success page): `{ id, purpose, productName, amount, status, createdAt, expiresAt, paidAt, clientPackageId, appointmentId, appointmentStatus }`. For book & pay, `appointmentStatus` is `Scheduled` once confirmed, or `HoldExpired` if the payment came too late for the slot (the credit stays on `clientPackageId`). Other clients' orders → 404 |
 | POST | `/api/me/orders/{id}/cancel` | Cancel pending order, release slot hold → 204 (also when already cancelled); 409 `Orders.NotPending` if paid/expired/failed or no longer open at Stripe |
 | GET | `/api/trainer/orders` | Online orders, paged, newest first, with client name. Filters `status`, `clientId`, `from`/`to` (order date in the practice time zone, inclusive; `from > to` → 400) |
 | GET / PUT | `/api/trainer/settings` | Read / update practice settings (with `version`) |

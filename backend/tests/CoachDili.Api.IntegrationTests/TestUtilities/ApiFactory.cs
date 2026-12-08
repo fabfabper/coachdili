@@ -4,6 +4,7 @@ using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Infrastructure;
 using CoachDili.Infrastructure.Email;
+using CoachDili.Infrastructure.Jobs;
 using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Payments;
 using CoachDili.Infrastructure.Persistence;
@@ -112,6 +113,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             // Tests drive the outbox deterministically through OutboxProcessor.ProcessOnceAsync.
             services.Remove(services.Single(descriptor => descriptor.ImplementationType == typeof(OutboxBackgroundService)));
             services.Remove(services.Single(descriptor => descriptor.ImplementationType == typeof(StripeInboxBackgroundService)));
+            services.Remove(services.Single(descriptor => descriptor.ImplementationType == typeof(HoldExpiryBackgroundService)));
         });
     }
 }

@@ -3,6 +3,7 @@ using CoachDili.Application.Abstractions.Identity;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Common;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +30,9 @@ internal sealed class GetMyOrderQueryHandler(IAppDbContext db, ICurrentUser curr
                 o.CreatedAt,
                 o.ExpiresAt,
                 o.PaidAt,
-                db.ClientPackages.Where(p => p.OrderId == o.Id).Select(p => (Guid?)p.Id.Value).FirstOrDefault()))
+                db.ClientPackages.Where(p => p.OrderId == o.Id).Select(p => (Guid?)p.Id.Value).FirstOrDefault(),
+                o.AppointmentId == null ? null : o.AppointmentId.Value.Value,
+                db.Appointments.Where(a => a.Id == o.AppointmentId).Select(a => (AppointmentStatus?)a.Status).FirstOrDefault()))
             .SingleOrDefaultAsync(cancellationToken);
 
         return order is null ? OrderErrors.NotFound(query.OrderId) : order;

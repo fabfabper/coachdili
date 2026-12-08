@@ -1,10 +1,12 @@
 using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
 using CoachDili.Domain.Payments;
+using CoachDili.Domain.Scheduling;
 using CoachDili.Domain.Settings;
 using CoachDili.Infrastructure.Identity;
 using CoachDili.Infrastructure.Outbox;
@@ -14,6 +16,7 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace CoachDili.Infrastructure.Persistence;
 
@@ -53,14 +56,63 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Order> Orders => Set<Order>();
 
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+
     public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
+
+    public DbSet<WeeklyAvailability> WeeklyAvailability => Set<WeeklyAvailability>();
+
+    public DbSet<TimeOff> TimeOffs => Set<TimeOff>();
 
     /// <summary>
     /// Saves and then dispatches domain events raised by tracked aggregates. Changes made by event handlers
     /// (e.g. outbox messages) are saved too — all within one database transaction, so either everything
     /// is committed or nothing is.
     /// </summary>
+    /// <exception cref="ConstraintViolationException">An exclusion constraint (business rule backstop) was violated.</exception>
+    /// <exception cref="DbUpdateConcurrencyException">A deadlock with a concurrent transaction (retry or reload).</exception>
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await SaveChangesAndDispatchAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.ExclusionViolation,
+            ConstraintName: { } constraint,
+        })
+        {
+            throw new ConstraintViolationException(constraint, exception);
+        }
+        catch (Exception exception) when (IsDeadlock(exception))
+        {
+            // Two transactions inserting overlapping appointments at the same moment can deadlock on the exclusion
+            // constraint instead of one of them seeing the violation; PostgreSQL then aborts one of them.
+            if (ChangeTracker.Entries<Appointment>().Any(e => e.State is EntityState.Added or EntityState.Modified
+                && e.Entity.Status is AppointmentStatus.Scheduled or AppointmentStatus.PendingPayment))
+            {
+                throw new ConstraintViolationException(AppointmentErrors.NoOverlapConstraint, exception);
+            }
+
+            throw new DbUpdateConcurrencyException("A concurrent transaction caused a deadlock.", exception);
+        }
+    }
+
+    private static bool IsDeadlock(Exception? exception)
+    {
+        for (; exception is not null; exception = exception.InnerException)
+        {
+            if (exception is PostgresException { SqlState: PostgresErrorCodes.DeadlockDetected })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private async Task<int> SaveChangesAndDispatchAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken)
     {
         var domainEvents = TakeDomainEvents();
         if (domainEvents.Count == 0)

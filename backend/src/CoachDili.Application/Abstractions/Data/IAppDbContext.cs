@@ -1,7 +1,9 @@
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
 using CoachDili.Domain.Payments;
+using CoachDili.Domain.Scheduling;
 using CoachDili.Domain.Settings;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,7 +25,13 @@ public interface IAppDbContext
 
     DbSet<Order> Orders { get; }
 
+    DbSet<Appointment> Appointments { get; }
+
     DbSet<PracticeSettings> PracticeSettings { get; }
+
+    DbSet<WeeklyAvailability> WeeklyAvailability { get; }
+
+    DbSet<TimeOff> TimeOffs { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

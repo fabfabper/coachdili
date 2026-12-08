@@ -14,10 +14,11 @@ builder.Services
     .AddCoachDiliAntiforgery()
     .AddCoachDiliRateLimiting()
     .AddEndpointGroups()
-    .AddOpenApi()
+    .AddOpenApi(options => options.AddSchemaTransformer(TimeOnlyJsonConverter.TransformSchemaAsync))
     .ConfigureHttpJsonOptions(options =>
     {
         options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.SerializerOptions.Converters.Add(new TimeOnlyJsonConverter());
         // Numbers are JSON numbers only (the web default also accepts strings, which types them as `number | string` in OpenAPI).
         options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
     });

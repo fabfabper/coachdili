@@ -97,5 +97,49 @@
     "preferredLanguageHelp": "Für die Anzeige, E-Mails und die Zahlungsseite.",
     "save": "Profil speichern",
     "saved": "Gespeichert."
+  },
+  "availability": {
+    "title": "Verfügbarkeit",
+    "weeklyTitle": "Wöchentliche Zeiten",
+    "intro": "In diesen Zeitfenstern können Kundinnen und Kunden Termine buchen. Alle Zeiten gelten in der Zeitzone {{timeZone}}.",
+    "empty": "Noch keine Zeitfenster. Ohne Zeitfenster können Kundinnen und Kunden keine Termine buchen.",
+    "rule": "Zeitfenster {{number}}",
+    "dayOfWeek": "Wochentag",
+    "startTime": "Von",
+    "endTime": "Bis",
+    "remove": "Zeitfenster {{number}} entfernen",
+    "add": "Zeitfenster hinzufügen",
+    "save": "Zeiten speichern",
+    "saved": "Gespeichert. Die Zeiten gelten für künftige Buchungen; bestehende Termine bleiben unverändert.",
+    "conflict": "Die Zeiten wurden inzwischen an anderer Stelle geändert. Lade sie neu und nimm deine Änderungen danach nochmals vor.",
+    "days": {
+      "Monday": "Montag",
+      "Tuesday": "Dienstag",
+      "Wednesday": "Mittwoch",
+      "Thursday": "Donnerstag",
+      "Friday": "Freitag",
+      "Saturday": "Samstag",
+      "Sunday": "Sonntag"
+    }
+  },
+  "timeOff": {
+    "title": "Abwesenheiten",
+    "intro": "Während einer Abwesenheit können keine Termine gebucht werden, auch nicht innerhalb der wöchentlichen Zeiten.",
+    "empty": "Keine bevorstehenden Abwesenheiten.",
+    "listLabel": "Bevorstehende Abwesenheiten",
+    "range": "{{start}} bis {{end}}",
+    "delete": "Löschen",
+    "deleteLabel": "Abwesenheit {{range}} löschen",
+    "deleted": "Abwesenheit gelöscht.",
+    "add": "Abwesenheit eintragen",
+    "wholeDaysHint": "Ohne Uhrzeiten gilt die Abwesenheit für ganze Tage (vom Beginn des ersten bis zum Ende des letzten Tages). Zeitzone: {{timeZone}}.",
+    "startDate": "Erster Tag",
+    "startTime": "Ab (optional)",
+    "endDate": "Letzter Tag",
+    "endTime": "Bis (optional)",
+    "reason": "Notiz",
+    "reasonHelp": "Optional, nur für dich sichtbar (max. 200 Zeichen).",
+    "save": "Abwesenheit speichern",
+    "added": "Abwesenheit eingetragen."
   }
 }

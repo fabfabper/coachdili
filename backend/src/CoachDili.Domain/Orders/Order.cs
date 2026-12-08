@@ -1,4 +1,5 @@
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Common;
 using CoachDili.Domain.Orders.Events;
@@ -28,6 +29,9 @@ public sealed class Order : AggregateRoot<OrderId>, IAuditable
     public PackageId PackageId { get; private set; }
 
     public OrderPurpose Purpose { get; private set; }
+
+    /// <summary>For <see cref="OrderPurpose.BookAndPay"/>: the appointment holding the slot while the client pays.</summary>
+    public AppointmentId? AppointmentId { get; private set; }
 
     public PackageKind Kind { get; private set; }
 
@@ -96,6 +100,34 @@ public sealed class Order : AggregateRoot<OrderId>, IAuditable
         };
     }
 
+    /// <summary>
+    /// A client pays a single session for a specific slot (book &amp; pay). The <paramref name="hold"/> must have been
+    /// created with the same <paramref name="now"/> and <paramref name="checkoutTimeout"/>, so both expire together.
+    /// </summary>
+    public static Result<Order> BookAndPay(Client client, Package package, Appointment hold, DateTimeOffset now, TimeSpan checkoutTimeout)
+    {
+        if (package.Kind != PackageKind.SingleSession)
+        {
+            return OrderErrors.ProductNotAvailable;
+        }
+
+        if (hold.Status != AppointmentStatus.PendingPayment || hold.ClientId != client.Id)
+        {
+            throw new ArgumentException("The hold must be a pending payment appointment of the client.", nameof(hold));
+        }
+
+        var created = BuyProduct(client, package, now, checkoutTimeout);
+        if (created.IsFailure)
+        {
+            return created;
+        }
+
+        var order = created.Value;
+        order.Purpose = OrderPurpose.BookAndPay;
+        order.AppointmentId = hold.Id;
+        return order;
+    }
+
     public void AttachCheckoutSession(string sessionId)
     {
         if (StripeCheckoutSessionId is not null && StripeCheckoutSessionId != sessionId)
@@ -128,6 +160,17 @@ public sealed class Order : AggregateRoot<OrderId>, IAuditable
         StripePaymentIntentId = paymentIntentId;
         Raise(new OrderPaid(Id, ClientId));
         return Result.Success();
+    }
+
+    /// <summary>Book &amp; pay paid too late: the held slot is taken, so the client keeps the credit and rebooks.</summary>
+    public void ReportSlotUnavailable()
+    {
+        if (Purpose != OrderPurpose.BookAndPay || Status != OrderStatus.Paid || AppointmentId is not { } appointmentId)
+        {
+            throw new InvalidOperationException("Only a paid book & pay order can lose its slot.");
+        }
+
+        Raise(new BookAndPaySlotUnavailable(Id, appointmentId));
     }
 
     /// <summary>The checkout session expired without payment.</summary>

@@ -1,5 +1,6 @@
 using CoachDili.Application.Abstractions.Data;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoachDili.Application.Abstractions.Messaging.Decorators;
@@ -53,6 +54,10 @@ internal static class TransactionDecorator
         catch (DbUpdateConcurrencyException)
         {
             return CommonErrors.ConcurrencyConflict;
+        }
+        catch (ConstraintViolationException exception) when (exception.ConstraintName == AppointmentErrors.NoOverlapConstraint)
+        {
+            return AppointmentErrors.Overlap;
         }
     }
 }

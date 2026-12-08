@@ -1,3 +1,4 @@
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
@@ -19,6 +20,10 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasOne<Package>().WithMany().HasForeignKey(o => o.PackageId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(o => new { o.ClientId, o.CreatedAt });
         builder.HasIndex(o => new { o.Status, o.CreatedAt });
+        builder.HasIndex(o => new { o.Status, o.ExpiresAt });
+        // Book & pay: exactly one order holds an appointment.
+        builder.HasOne<Appointment>().WithOne().HasForeignKey<Order>(o => o.AppointmentId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(o => o.AppointmentId).IsUnique();
 
         builder.Property(o => o.Purpose).HasConversion<string>().HasMaxLength(16);
         builder.Property(o => o.Kind).HasConversion<string>().HasMaxLength(16);

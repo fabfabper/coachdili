@@ -9,6 +9,7 @@ export const routePaths = {
   invitation: '/invitation',
   trainerHome: '/trainer',
   trainerSettings: '/trainer/settings',
+  trainerAvailability: '/trainer/availability',
   trainerClients: '/trainer/clients',
   trainerClientNew: '/trainer/clients/new',
   /** Route pattern; build URLs with `trainerClientPath(id)`. */

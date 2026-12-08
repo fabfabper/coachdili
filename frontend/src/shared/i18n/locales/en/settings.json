@@ -97,5 +97,49 @@
     "preferredLanguageHelp": "Used for the app, emails and the payment page.",
     "save": "Save profile",
     "saved": "Saved."
+  },
+  "availability": {
+    "title": "Availability",
+    "weeklyTitle": "Weekly hours",
+    "intro": "Clients can book appointments within these time windows. All times are in the {{timeZone}} time zone.",
+    "empty": "No time windows yet. Without time windows, clients cannot book appointments.",
+    "rule": "Time window {{number}}",
+    "dayOfWeek": "Day of the week",
+    "startTime": "From",
+    "endTime": "To",
+    "remove": "Remove time window {{number}}",
+    "add": "Add time window",
+    "save": "Save hours",
+    "saved": "Saved. The hours apply to future bookings; existing appointments stay unchanged.",
+    "conflict": "The hours were changed elsewhere in the meantime. Reload them and make your changes again.",
+    "days": {
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday",
+      "Saturday": "Saturday",
+      "Sunday": "Sunday"
+    }
+  },
+  "timeOff": {
+    "title": "Time off",
+    "intro": "No appointments can be booked during time off, even within the weekly hours.",
+    "empty": "No upcoming time off.",
+    "listLabel": "Upcoming time off",
+    "range": "{{start}} to {{end}}",
+    "delete": "Delete",
+    "deleteLabel": "Delete time off {{range}}",
+    "deleted": "Time off deleted.",
+    "add": "Add time off",
+    "wholeDaysHint": "Without times, the time off covers whole days (from the start of the first to the end of the last day). Time zone: {{timeZone}}.",
+    "startDate": "First day",
+    "startTime": "From (optional)",
+    "endDate": "Last day",
+    "endTime": "Until (optional)",
+    "reason": "Note",
+    "reasonHelp": "Optional, only visible to you (max. 200 characters).",
+    "save": "Save time off",
+    "added": "Time off added."
   }
 }

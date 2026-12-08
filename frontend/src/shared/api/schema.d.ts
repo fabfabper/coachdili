@@ -4,6 +4,134 @@
  */
 
 export interface paths {
+    "/api/trainer/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAppointments"];
+        put?: never;
+        post: operations["CreateAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/appointments/to-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAppointmentsToReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/appointments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAppointmentById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/appointments/{id}/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RescheduleAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/appointments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/appointments/{id}/late-cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelAppointmentLate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/appointments/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CompleteAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/appointments/{id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MarkAppointmentNoShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/antiforgery": {
         parameters: {
             query?: never;
@@ -292,6 +420,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetSlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMySlots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/settings": {
         parameters: {
             query?: never;
@@ -436,6 +596,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyAppointments"];
+        put?: never;
+        post: operations["BookAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/appointments/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StartBookAndPay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/appointments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelMyAppointment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainer/orders": {
         parameters: {
             query?: never;
@@ -548,6 +756,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAvailability"];
+        put: operations["UpdateAvailability"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/time-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetTimeOffs"];
+        put?: never;
+        post: operations["CreateTimeOff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/time-off/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["UpdateTimeOff"];
+        post?: never;
+        delete: operations["DeleteTimeOff"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainer/settings": {
         parameters: {
             query?: never;
@@ -574,9 +830,82 @@ export interface components {
             token: string;
             password: string;
         };
+        AppointmentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            clientName: string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+            packageName: null | string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            status: components["schemas"]["AppointmentStatus"];
+            /** Format: date-time */
+            holdExpiresAt: null | string;
+            bookedBy: components["schemas"]["AppointmentParty"];
+            location: null | string;
+            /** Format: date-time */
+            cancelledAt: null | string;
+            cancelledBy: null | components["schemas"]["AppointmentParty"];
+            cancellationReason: null | string;
+            /** Format: uint32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        AppointmentParty: "Trainer" | "Client";
+        /** @enum {unknown} */
+        AppointmentStatus: "PendingPayment" | "Scheduled" | "Completed" | "Cancelled" | "LateCancelled" | "NoShow" | "HoldExpired";
+        AppointmentVersionRequest: {
+            /** Format: uint32 */
+            version: number;
+        };
+        AvailabilityDto: {
+            /** Format: uint32 */
+            version: number;
+            rules: components["schemas"]["AvailabilityRuleDto"][];
+        };
+        AvailabilityRuleDto: {
+            dayOfWeek: components["schemas"]["DayOfWeek"];
+            startTime: string;
+            endTime: string;
+        };
+        BookAndPayRequest: {
+            /** Format: uuid */
+            packageId: string;
+            /** Format: date-time */
+            start: string;
+        };
+        BookAndPayResponse: {
+            /** Format: uuid */
+            orderId: string;
+            /** Format: uuid */
+            appointmentId: string;
+            /** Format: uri */
+            checkoutUrl: string;
+            /** Format: date-time */
+            holdExpiresAt: string;
+        };
+        BookAppointmentRequest: {
+            /** Format: date-time */
+            start: string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+        };
+        CancelAppointmentRequest: {
+            reason: null | string;
+            /** Format: uint32 */
+            version: number;
+        };
         CancelClientPackageRequest: {
             /** Format: uint32 */
             version: number;
+        };
+        CancelMyAppointmentRequest: {
+            reason: null | string;
         };
         ChangePasswordRequest: {
             currentPassword: string;
@@ -652,6 +981,19 @@ export interface components {
         ClientStatus: "Active" | "Archived";
         /** @enum {unknown} */
         ClientStatusFilter: "Active" | "Archived" | "All" | null;
+        CreateAppointmentRequest: {
+            /** Format: uuid */
+            clientId: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: uuid */
+            clientPackageId: null | string;
+            withoutPackage: boolean;
+            location: null | string;
+            allowRuleOverride: boolean;
+        };
         CreateClientRequest: {
             firstName: string;
             lastName: string;
@@ -698,6 +1040,8 @@ export interface components {
             displayName: string;
             language: null | string;
         };
+        /** @enum {unknown} */
+        DayOfWeek: "Sunday" | "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday";
         ExtendClientPackageRequest: {
             /** Format: date */
             validUntil: string;
@@ -727,6 +1071,25 @@ export interface components {
             amount: number;
             currency: string;
         };
+        MyAppointmentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            status: components["schemas"]["AppointmentStatus"];
+            packageName: null | string;
+            location: null | string;
+            /** Format: date-time */
+            holdExpiresAt: null | string;
+            /** Format: date-time */
+            freeCancellationUntil: string;
+            /** Format: date-time */
+            cancelledAt: null | string;
+            cancelledBy: null | components["schemas"]["AppointmentParty"];
+            cancellationReason: null | string;
+        };
         MyOrderDto: {
             /** Format: uuid */
             id: string;
@@ -742,6 +1105,9 @@ export interface components {
             paidAt: null | string;
             /** Format: uuid */
             clientPackageId: null | string;
+            /** Format: uuid */
+            appointmentId: null | string;
+            appointmentStatus: null | components["schemas"]["AppointmentStatus"];
         };
         MyPackageDto: {
             /** Format: uuid */
@@ -837,8 +1203,26 @@ export interface components {
         PackageKind: "Package" | "SingleSession";
         /** @enum {unknown} */
         PackageStatusFilter: "All" | "Active" | "Inactive" | null;
+        PagedListOfAppointmentDto: {
+            items: components["schemas"]["AppointmentDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
         PagedListOfClientListItemDto: {
             items: components["schemas"]["ClientListItemDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        PagedListOfMyAppointmentDto: {
+            items: components["schemas"]["MyAppointmentDto"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -866,6 +1250,15 @@ export interface components {
         };
         PagedListOfPaymentDto: {
             items: components["schemas"]["PaymentDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        PagedListOfTimeOffDto: {
+            items: components["schemas"]["TimeOffDto"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -935,6 +1328,13 @@ export interface components {
             clientPackageId: null | string;
             note: null | string;
         };
+        RescheduleAppointmentRequest: {
+            /** Format: date-time */
+            start: string;
+            /** Format: uint32 */
+            version: number;
+            allowRuleOverride: boolean;
+        };
         ResetPasswordRequest: {
             email: string;
             token: string;
@@ -976,6 +1376,33 @@ export interface components {
             price: components["schemas"]["MoneyDto"];
             /** Format: int32 */
             validityDays: null | number;
+        };
+        SlotDto: {
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+        };
+        TimeOffDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            reason: null | string;
+        };
+        TimeOffRequest: {
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            reason: null | string;
+        };
+        UpdateAvailabilityRequest: {
+            /** Format: uint32 */
+            version: number;
+            rules: components["schemas"]["AvailabilityRuleDto"][];
         };
         UpdateClientRequest: {
             firstName: string;
@@ -1026,6 +1453,219 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    GetAppointments: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                clientId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"][];
+                };
+            };
+        };
+    };
+    CreateAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    GetAppointmentsToReview: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfAppointmentDto"];
+                };
+            };
+        };
+    };
+    GetAppointmentById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppointmentDto"];
+                };
+            };
+        };
+    };
+    RescheduleAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CancelAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CancelAppointmentLate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CompleteAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MarkAppointmentNoShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     GetAntiforgeryToken: {
         parameters: {
             query?: never;
@@ -1486,6 +2126,55 @@ export interface operations {
             };
         };
     };
+    GetSlots: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                durationMinutes?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotDto"][];
+                };
+            };
+        };
+    };
+    GetMySlots: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                clientPackageId?: string;
+                packageId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotDto"][];
+                };
+            };
+        };
+    };
     GetPublicSettings: {
         parameters: {
             query?: never;
@@ -1685,6 +2374,102 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetMyAppointments: {
+        parameters: {
+            query?: {
+                upcoming?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfMyAppointmentDto"];
+                };
+            };
+        };
+    };
+    BookAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookAppointmentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    StartBookAndPay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookAndPayRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookAndPayResponse"];
+                };
+            };
+        };
+    };
+    CancelMyAppointment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelMyAppointmentRequest"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {
@@ -1919,6 +2704,142 @@ export interface operations {
                 "application/json": components["schemas"]["VoidPaymentRequest"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityDto"];
+                };
+            };
+        };
+    };
+    UpdateAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityDto"];
+                };
+            };
+        };
+    };
+    GetTimeOffs: {
+        parameters: {
+            query?: {
+                includePast?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfTimeOffDto"];
+                };
+            };
+        };
+    };
+    CreateTimeOff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeOffRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    UpdateTimeOff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TimeOffRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeleteTimeOff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {
