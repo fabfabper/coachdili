@@ -53,12 +53,12 @@ public abstract class SchedulingTestBase(ApiFactory factory) : IntegrationTestBa
         return trainer;
     }
 
-    /// <summary>An active client with a 10 × 60 min package sold today.</summary>
+    /// <summary>An active client with a 10-session package sold today, valid from a week ago (+ <paramref name="validityDays"/>).</summary>
     protected async Task<(Client Client, ClientPackage Package)> SeedClientWithPackageAsync(int? validityDays = null, int durationMinutes = 60)
     {
         var client = Client.Create("Anna", "Muster", $"anna-{Guid.NewGuid():N}@example.com", null, null, Language.De, null, Today()).Value;
         var product = Package.Create(PackageKind.Package, $"Abo {Guid.NewGuid():N}", null, 10, durationMinutes, 1000m, "CHF", validityDays, false, 0).Value;
-        var clientPackage = ClientPackage.SellByTrainer(client, product, null, Today(), DateTimeOffset.UtcNow, Today()).Value;
+        var clientPackage = ClientPackage.SellByTrainer(client, product, null, Today().AddDays(-7), DateTimeOffset.UtcNow, Today()).Value;
         await SaveAsync(db =>
         {
             db.Clients.Add(client);

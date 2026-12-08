@@ -93,6 +93,9 @@ Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 | GET | `/api/me/profile` | `{ firstName, lastName, email, phone, preferredLanguage }` (never trainer notes); 404 `Clients.NotFound` if the login has no client |
 | PUT | `/api/me/profile` | `{ phone, preferredLanguage }` → 204. Name and email are changed by the trainer only |
 | GET | `/api/me/packages` | Own ClientPackages (not paged, cancelled included), newest sale first: credits, validity, derived `status`, `price`, `paidAmount`, `outstandingAmount`. No `version` |
+| GET | `/api/me/appointments?upcoming=true\|false` | Own appointments, paged. `upcoming=true` (default): scheduled and payment holds that have not ended, soonest first; `false`: past and cancelled, newest first. Expired holds are left out. Each has `freeCancellationUntil` (start − `Scheduling.CancellationDeadlineHours`, current setting) |
+| POST | `/api/me/appointments` | Book with credit `{ start, clientPackageId? }` → 201 `{ id }` ([domain.md](domain.md) §5). Without `clientPackageId` the soonest-expiring usable package is used (422 `Appointments.NoUsablePackage`). `start` must be an offered slot: 422 `Appointments.InPast` / `TooShortNotice` / `TooFarAhead` / `OutsideAvailability` / `DuringTimeOff` / `NotASlot` / `TooManyOpenBookings`, package rules (`ClientPackages.*`), 409 `Appointments.Overlap` / `BufferConflict` / `SelfBookingDisabled`; another client's package → 404 |
+| POST | `/api/me/appointments/{id}/cancel` | `{ reason? }` → 204. Before the deadline → `Cancelled` (credit released), after it → `LateCancelled` (credit used); after the start → 422 `Appointments.AlreadyStarted`. Other clients' appointments → 404 |
 | GET | `/api/me/payments` | Own payments, paged, newest `paidAt` first. **Voided payments are not shown** (they are corrections) and the trainer's `note` is never returned |
 
 Payment and settings endpoints (details in [payments.md](payments.md), [settings.md](settings.md)):

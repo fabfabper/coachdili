@@ -35,6 +35,20 @@ public static class AppointmentErrors
     public static readonly Error NotScheduled =
         Error.Conflict("Appointments.NotScheduled", "Only scheduled appointments can be changed like this.");
 
+    public static readonly Error TooShortNotice = Error.Problem(
+        "Appointments.TooShortNotice",
+        "The appointment starts too soon to be booked online.");
+
+    public static readonly Error TooFarAhead =
+        Error.Problem("Appointments.TooFarAhead", "The appointment is too far in the future to be booked.");
+
+    public static readonly Error NotASlot =
+        Error.Problem("Appointments.NotASlot", "The start time is not one of the offered slots.");
+
+    public static readonly Error TooManyOpenBookings = Error.Problem(
+        "Appointments.TooManyOpenBookings",
+        "The maximum number of open bookings has been reached.");
+
     public static readonly Error InPast = Error.Problem("Appointments.InPast", "The appointment must start in the future.");
 
     public static readonly Error PackageRequired =
