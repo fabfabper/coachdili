@@ -1,0 +1,68 @@
+{
+  "kind": {
+    "Package": "Abo",
+    "SingleSession": "Einzeltraining"
+  },
+  "shop": {
+    "title": "Shop",
+    "intro": "Kaufe ein Abo oder ein Einzeltraining. Danach kannst du deine Termine buchen.",
+    "disabled": "Online-Käufe sind zurzeit nicht möglich. Bitte wende dich an deinen Trainer.",
+    "empty": "Zurzeit gibt es keine Angebote zum Online-Kauf.",
+    "buy": "Kaufen",
+    "redirecting": "Du wirst zur sicheren Zahlungsseite weitergeleitet …",
+    "redirectingShort": "Weiterleitung …",
+    "stripeNote": "Die Zahlung erfolgt auf der sicheren Zahlungsseite von Stripe (Karte, TWINT und weitere). Deine Kartendaten sehen wir nie.",
+    "myPackages": "Meine Abos und Zahlungen"
+  },
+  "checkout": {
+    "successTitle": "Zahlung",
+    "paidTitle": "Danke für deinen Kauf",
+    "confirming": "Wir warten auf die Bestätigung der Zahlung …",
+    "stillProcessing": "Die Zahlung wird noch verarbeitet. Das kann einen Moment dauern – du erhältst eine E-Mail, sobald sie bestätigt ist.",
+    "paid": "Deine Zahlung für «{{product}}» ist eingegangen. Du findest das Guthaben unter «Meine Abos».",
+    "notPaid": {
+      "Expired": "Die Zahlung ist abgelaufen. Es wurde nichts belastet.",
+      "Cancelled": "Die Zahlung wurde abgebrochen. Es wurde nichts belastet.",
+      "Failed": "Die Zahlung ist fehlgeschlagen. Es wurde nichts belastet."
+    },
+    "missingOrder": "Der Link ist unvollständig. Deine Käufe findest du unter «Meine Abos».",
+    "cancelledTitle": "Zahlung abgebrochen",
+    "cancelling": "Die Zahlung wird abgebrochen …",
+    "cancelled": "Du hast die Zahlung abgebrochen. Es wurde nichts belastet.",
+    "alreadyClosed": "Diese Bestellung ist bereits abgeschlossen oder abgelaufen. Falls du bezahlt hast, findest du das Guthaben unter «Meine Abos».",
+    "tryAgain": "Zurück zum Shop",
+    "toMyPackages": "Meine Abos",
+    "toShop": "Zum Shop"
+  },
+  "mine": {
+    "title": "Meine Abos und Zahlungen",
+    "packages": "Abos und Guthaben",
+    "noPackages": "Du hast noch keine Abos oder Einzeltrainings.",
+    "status": {
+      "Active": "Aktiv",
+      "Exhausted": "Aufgebraucht",
+      "Expired": "Abgelaufen",
+      "Cancelled": "Storniert"
+    },
+    "credits": "{{remaining}} von {{total}} Einheiten übrig",
+    "validUntil": "Gültig bis {{until}} · {{minutes}} min pro Einheit",
+    "noExpiry": "Ohne Ablaufdatum · {{minutes}} min pro Einheit",
+    "outstanding": "Noch offen: {{amount}}",
+    "toShop": "Zum Shop",
+    "payments": "Zahlungen",
+    "noPayments": "Noch keine Zahlungen.",
+    "method": {
+      "Stripe": "Online",
+      "Cash": "Bar",
+      "BankTransfer": "Überweisung",
+      "Twint": "TWINT",
+      "Card": "Karte",
+      "Other": "Andere"
+    },
+    "refunded": "{{amount}} zurückerstattet",
+    "pagination": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {{page}} von {{total}}"
+  }
+}

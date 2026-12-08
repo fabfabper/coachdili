@@ -8,6 +8,7 @@ import deErrors from './locales/de/errors.json';
 import dePackages from './locales/de/packages.json';
 import dePayments from './locales/de/payments.json';
 import deSettings from './locales/de/settings.json';
+import deShop from './locales/de/shop.json';
 import enAuth from './locales/en/auth.json';
 import enClients from './locales/en/clients.json';
 import enCommon from './locales/en/common.json';
@@ -15,6 +16,7 @@ import enErrors from './locales/en/errors.json';
 import enPackages from './locales/en/packages.json';
 import enPayments from './locales/en/payments.json';
 import enSettings from './locales/en/settings.json';
+import enShop from './locales/en/shop.json';
 
 export const SUPPORTED_LANGUAGES = ['de', 'en'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -29,6 +31,7 @@ export const resources = {
     settings: deSettings,
     packages: dePackages,
     payments: dePayments,
+    shop: deShop,
   },
   en: {
     common: enCommon,
@@ -38,6 +41,7 @@ export const resources = {
     settings: enSettings,
     packages: enPackages,
     payments: enPayments,
+    shop: enShop,
   },
 } as const;
 
@@ -54,7 +58,7 @@ void i18n
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
     fallbackLng: DEFAULT_LANGUAGE,
-    ns: ['common', 'errors', 'auth', 'clients', 'settings', 'packages', 'payments'],
+    ns: ['common', 'errors', 'auth', 'clients', 'settings', 'packages', 'payments', 'shop'],
     defaultNS: 'common',
     initAsync: false,
     interpolation: { escapeValue: false },

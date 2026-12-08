@@ -4,7 +4,8 @@ import { formatMoney } from '@/shared/lib/format';
 interface ProductSummaryProps {
   sessionCount: number;
   sessionDurationMinutes: number;
-  price: { amount: number; currency: string };
+  /** Omitted when the price is shown separately. */
+  price?: { amount: number; currency: string };
   validityDays?: number | null;
 }
 
@@ -16,10 +17,10 @@ export function ProductSummary({
   validityDays,
 }: ProductSummaryProps) {
   const { t, i18n } = useTranslation('packages');
-  const parts = [
-    t('summary.sessions', { count: sessionCount, minutes: sessionDurationMinutes }),
-    formatMoney(price, i18n.language),
-  ];
+  const parts = [t('summary.sessions', { count: sessionCount, minutes: sessionDurationMinutes })];
+  if (price) {
+    parts.push(formatMoney(price, i18n.language));
+  }
   if (validityDays !== undefined) {
     parts.push(
       validityDays === null

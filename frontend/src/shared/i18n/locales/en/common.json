@@ -10,7 +10,9 @@
     "clients": "Clients",
     "profile": "Profile",
     "products": "Products",
-    "orders": "Orders"
+    "orders": "Orders",
+    "shop": "Shop",
+    "myPackages": "My packages"
   },
   "home": {
     "title": "Welcome to CoachDili",
@@ -23,7 +25,7 @@
   },
   "clientHome": {
     "title": "My area",
-    "intro": "Soon you will see your appointments, credits and payments here."
+    "intro": "Buy packages and single sessions and see your credits and payments. Booking appointments is coming soon."
   },
   "notFound": {
     "title": "Page not found",

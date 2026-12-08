@@ -27,7 +27,7 @@ frontend/
       clients/               (trainer) list (search/status/page in the URL), detail (invite, archive/reactivate), create/edit form
       packages/              (trainer) products (`/trainer/products`, create/edit, activate/deactivate); on the client detail page: `ClientPackagesSection` (sell, credits/validity/outstanding, extend, cancel)
       payments/              (trainer) on the client detail page: `ClientPaymentsSection` (record/void); online orders list (`/trainer/orders`)
-      shop/                  (client) buy packages & single sessions, checkout success/cancelled pages
+      shop/                  (client) shop (`/client/shop`), checkout success/cancelled pages (`/checkout/*`), my packages & payments (`/client/packages`, linked from the purchase email)
       appointments/          (trainer) calendar, (client) my appointments
       booking/               (client) slot selection & booking (with credit, or book & pay)
       settings/              (trainer) practice settings admin, availability, time off; (client) profile (`/client/profile`)
@@ -98,11 +98,11 @@ Rules:
 - German UI uses Swiss conventions where relevant (`ss` instead of `ß`, `CHF 120.00`) **(default)**.
 
 ## 6. Payments & settings in the UI
-- **Stripe Checkout is a redirect.** Do not add Stripe.js, `@stripe/*` packages or card inputs. After `POST …/orders` or `…/appointments/checkout`, set `window.location.href = checkoutUrl`.
-- `/checkout/success?orderId=…` polls `GET /api/me/orders/{id}` with TanStack Query `refetchInterval` (every 2 s, max ~30 s) until `Paid`. Then it invalidates the packages and appointments queries. Never treat the redirect itself as proof of payment.
-- `/checkout/cancelled?orderId=…` calls `POST /api/me/orders/{id}/cancel` and offers to retry.
+- **Stripe Checkout is a redirect.** Do not add Stripe.js, `@stripe/*` packages or card inputs. After `POST …/orders` or `…/appointments/checkout`, call `redirectTo(checkoutUrl)` (shared/lib/redirect, mockable in tests). With `Stripe:UseFakeGateway` the URL is the dev page `/dev/fake-checkout` (proxied by Vite).
+- `/checkout/success?orderId=…` polls `GET /api/me/orders/{id}` with TanStack Query `refetchInterval` (every 2 s, max ~30 s) until `Paid`. Then it invalidates the packages and payments (later also appointments) queries. After 30 s it stops and says the payment is still being processed (the client gets an email once it is confirmed). Expired/cancelled/failed orders show that nothing was charged. Never treat the redirect itself as proof of payment.
+- `/checkout/cancelled?orderId=…` calls `POST /api/me/orders/{id}/cancel` once and offers to go back to the shop. `409 Orders.NotPending` (already paid or expired) is explained, pointing to "My packages".
 - Book & pay shows the hold duration ("Slot reserved for 30 minutes") using the value from the API response or public settings.
-- Feature flags come from `GET /api/public/settings` (`onlinePaymentsEnabled`, `clientSelfBookingEnabled`). Hide the shop or booking UI accordingly. The server enforces them anyway.
+- Feature flags come from `GET /api/public/settings` (`onlinePaymentsEnabled`, `clientSelfBookingEnabled`). Hide the shop or booking UI accordingly (the shop nav entry and links disappear; `/client/shop` shows a notice). The server enforces them anyway.
 - Do not hard-code business values (deadlines, lead times, currency) in the UI. Read them from settings and show them in help texts, e.g. "Free cancellation up to {{hours}} h before".
 - Trainer settings page (`/trainer/settings`, `features/settings`): one form with `FormSection`s (Practice, Appointments, Payments, Notifications), a help text per field (with the allowed range), zod schema mirroring [settings.md](settings.md) §3 ranges, `version` sent back on save. After saving, a notice says changes apply to future bookings only. 409 → "settings changed elsewhere" + reload button. The form is keyed by `version`, so it restarts from stored values after a save or reload; use `mutateAsync` there (mutate() callbacks are dropped when the component unmounts). The currency select is disabled when `currencyLocked`. `Notifications.ReminderHoursBefore` is not shown yet and is sent back unchanged.
 - Public settings (`GET /api/public/settings`, `usePublicSettings`) are prefetched when the app starts; the header shows the practice name.

@@ -5,6 +5,7 @@ import { clientsPages } from '@/features/clients';
 import { packagesPages } from '@/features/packages';
 import { paymentsPages } from '@/features/payments';
 import { settingsPages } from '@/features/settings';
+import { shopPages } from '@/features/shop';
 import { InitialLoadingFallback } from './InitialLoadingFallback';
 import { ClientLayout } from './layouts/ClientLayout';
 import { PublicLayout } from './layouts/PublicLayout';
@@ -53,6 +54,10 @@ export const routes: RouteObject[] = [
             children: [
               { path: routePaths.clientHome, lazy: page(() => import('./pages/ClientHomePage')) },
               { path: routePaths.clientProfile, lazy: page(settingsPages.profile) },
+              { path: routePaths.clientShop, lazy: page(shopPages.shop) },
+              { path: routePaths.clientPackages, lazy: page(shopPages.myPackages) },
+              { path: routePaths.checkoutSuccess, lazy: page(shopPages.checkoutSuccess) },
+              { path: routePaths.checkoutCancelled, lazy: page(shopPages.checkoutCancelled) },
             ],
           },
         ],

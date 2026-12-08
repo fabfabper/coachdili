@@ -1,4 +1,5 @@
 export { ClientPackagesSection } from './ClientPackagesSection';
+export { ProductSummary } from './ProductSummary';
 export { clientPackageKeys, useClientPackages } from './api';
 export type { ClientPackage } from './api';
 

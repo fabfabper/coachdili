@@ -21,6 +21,13 @@ export const routePaths = {
   trainerOrders: '/trainer/orders',
   clientHome: '/client',
   clientProfile: '/client/profile',
+  clientShop: '/client/shop',
+  /** Linked from the purchase confirmation email (backend `PurchaseConfirmationEmailTemplate`). */
+  clientPackages: '/client/packages',
+  /** Stripe success URL (backend `CheckoutUrls`): `?orderId=…`. */
+  checkoutSuccess: '/checkout/success',
+  /** Stripe cancel URL (backend `CheckoutUrls`): `?orderId=…`. */
+  checkoutCancelled: '/checkout/cancelled',
 } as const;
 
 export function trainerClientPath(clientId: string): string {
