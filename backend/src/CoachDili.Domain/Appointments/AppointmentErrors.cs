@@ -18,6 +18,10 @@ public static class AppointmentErrors
         "Appointments.BufferConflict",
         "The appointment does not leave the required buffer to another appointment.");
 
+    public static readonly Error SelfBookingDisabled = Error.Conflict(
+        "Appointments.SelfBookingDisabled",
+        "Clients cannot book appointments themselves at the moment.");
+
     public static readonly Error InPast = Error.Problem("Appointments.InPast", "The appointment must start in the future.");
 
     public static readonly Error PackageRequired =

@@ -5,6 +5,8 @@ using CoachDili.Application.Scheduling;
 using CoachDili.Application.Scheduling.CreateTimeOff;
 using CoachDili.Application.Scheduling.DeleteTimeOff;
 using CoachDili.Application.Scheduling.GetAvailability;
+using CoachDili.Application.Scheduling.GetMySlots;
+using CoachDili.Application.Scheduling.GetSlots;
 using CoachDili.Application.Scheduling.GetTimeOffs;
 using CoachDili.Application.Scheduling.UpdateAvailability;
 using CoachDili.Application.Scheduling.UpdateTimeOff;
@@ -13,7 +15,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CoachDili.Api.Endpoints;
 
-/// <summary>Weekly availability and time off of the trainer (docs/domain.md §4.7).</summary>
+/// <summary>Weekly availability, time off and bookable slots (docs/domain.md §4.7, §5).</summary>
 internal sealed class SchedulingEndpoints : IEndpointGroup
 {
     public void Map(IEndpointRouteBuilder app)
@@ -92,6 +94,35 @@ internal sealed class SchedulingEndpoints : IEndpointGroup
                 CancellationToken cancellationToken) =>
                 ToNoContent(await handler.Handle(new DeleteTimeOffCommand(id), cancellationToken)))
             .WithName("DeleteTimeOff");
+
+        app.MapGet("/api/trainer/slots", async Task<Results<Ok<IReadOnlyList<SlotDto>>, ProblemHttpResult>> (
+                DateOnly? from,
+                DateOnly? to,
+                int? durationMinutes,
+                IQueryHandler<GetSlotsQuery, IReadOnlyList<SlotDto>> handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.Handle(new GetSlotsQuery(from, to, durationMinutes ?? 0), cancellationToken);
+                return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
+            })
+            .WithName("GetSlots")
+            .WithTags("Scheduling")
+            .RequireAuthorization(Policies.Trainer);
+
+        app.MapGet("/api/me/slots", async Task<Results<Ok<IReadOnlyList<SlotDto>>, ProblemHttpResult>> (
+                DateOnly? from,
+                DateOnly? to,
+                Guid? clientPackageId,
+                Guid? packageId,
+                IQueryHandler<GetMySlotsQuery, IReadOnlyList<SlotDto>> handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.Handle(new GetMySlotsQuery(from, to, clientPackageId, packageId), cancellationToken);
+                return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
+            })
+            .WithName("GetMySlots")
+            .WithTags("Scheduling")
+            .RequireAuthorization(Policies.Client);
     }
 
     private static Results<NoContent, ProblemHttpResult> ToNoContent(Result result) =>

@@ -66,6 +66,13 @@ Availability and time off (trainer only, details in [domain.md](domain.md) §4.7
 | GET | `/api/trainer/time-off` | Paged, ordered by `start`. Only entries that have not ended yet unless `includePast=true` |
 | POST | `/api/trainer/time-off` | `{ start, end, reason? }` → 201 `{ id }`. `end` (exclusive) must be after `start` → 400 `TimeOff.EndNotAfterStart`; `reason` max 200 |
 | PUT / DELETE | `/api/trainer/time-off/{id}` | Full update (same body) / delete → 204. Unknown → 404 `TimeOff.NotFound` |
+| GET | `/api/trainer/slots?from&to&durationMinutes` | Free slots `[{ start, end }]` from now on (availability − time off − appointments + buffer). Client rules (lead time, horizon) do not apply |
+
+Bookable slots for the signed-in client ([domain.md](domain.md) §4.7, §5):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/me/slots?from&to&clientPackageId` \| `&packageId` | `[{ start, end }]` sorted by start. Exactly one of `clientPackageId` (book with credit: its duration, only days on which it is valid) or `packageId` (book & pay: an active single session sold online). Applies lead time and horizon. `from`/`to` are dates in the practice time zone (inclusive, max 62 days; 400 `Common.Required`, `Slots.DateRangeInvalid`, `Slots.DateRangeTooLong`, `Slots.ProductRequired`). Another client's package → 404; cancelled / no credits left → 409 / 422; product not bookable → 422 `Orders.ProductNotAvailable`; self-booking off → 409 `Appointments.SelfBookingDisabled`; online payments off (with `packageId`) → 409 |
 
 Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 

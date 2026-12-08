@@ -198,6 +198,9 @@ Rules:
 - All rules form one `WeeklyAvailability` aggregate (a single row, like the practice settings, at most 50 rules). The trainer always replaces the whole week, with optimistic concurrency. It starts empty: nobody can book until the trainer adds rules.
 - `TimeOff`: `Start`, `End` (exclusive, after `Start`), optional `Reason` (trainer-only, max 200). Time off may overlap other time off. The UI enters it in the practice time zone; without times it covers whole days (start of the first to the end of the last day).
 - Bookable slots are computed, not stored: availability − time off − blocking appointments (+ buffer). Slots are aligned to `Scheduling.SlotGranularityMinutes` (default 30) and use the session duration of the selected ClientPackage or single-session product.
+  - **(default)** The grid starts at the beginning of each availability window (a window from 08:15 offers 08:15, 08:45, …), and a slot must end within its window.
+  - Daylight saving time: on the day clocks go forward, start times that do not exist (02:00–02:59 in Zurich) are skipped; on the day they go back, repeated start times are offered once (the later occurrence). Durations are real elapsed time.
+  - Time off blocks slots without buffer; appointments block their time plus the buffer on both sides. Expired payment holds do not block.
 
 ## 5. Client self-booking rules
 There are two ways to book:
