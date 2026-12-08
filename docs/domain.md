@@ -152,7 +152,7 @@ Rules:
 Rules:
 - Payments are **immutable** once recorded. Corrections to manual payments are made by **voiding** them (`IsVoided`, `VoidReason`, `VoidedAt`) and recording a new payment. **(default)** A void reason is required (max 500). Voided payments do not count towards sums.
 - `Stripe` payments are created **only** by webhook fulfilment and cannot be voided in the app. Refunds happen in Stripe and are mirrored via `RefundedAmount`.
-- Clients see their own payments read-only.
+- Clients see their own payments read-only. **(default)** Voided payments and payment notes are not shown to clients.
 
 ### 4.6 Appointment
 | Field | Notes |

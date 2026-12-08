@@ -63,6 +63,8 @@ Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 |---|---|---|
 | GET | `/api/me/profile` | `{ firstName, lastName, email, phone, preferredLanguage }` (never trainer notes); 404 `Clients.NotFound` if the login has no client |
 | PUT | `/api/me/profile` | `{ phone, preferredLanguage }` → 204. Name and email are changed by the trainer only |
+| GET | `/api/me/packages` | Own ClientPackages (not paged, cancelled included), newest sale first: credits, validity, derived `status`, `price`, `paidAmount`, `outstandingAmount`. No `version` |
+| GET | `/api/me/payments` | Own payments, paged, newest `paidAt` first. **Voided payments are not shown** (they are corrections) and the trainer's `note` is never returned |
 
 Payment and settings endpoints (details in [payments.md](payments.md), [settings.md](settings.md)):
 

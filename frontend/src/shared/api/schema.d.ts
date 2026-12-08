@@ -324,6 +324,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyPackages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainer/packages": {
         parameters: {
             query?: never;
@@ -589,6 +621,42 @@ export interface components {
             amount: number;
             currency: string;
         };
+        MyPackageDto: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: int32 */
+            usedCredits: number;
+            /** Format: int32 */
+            remainingCredits: number;
+            status: components["schemas"]["ClientPackageStatus"];
+            price: components["schemas"]["MoneyDto"];
+            paidAmount: components["schemas"]["MoneyDto"];
+            outstandingAmount: components["schemas"]["MoneyDto"];
+            /** Format: date-time */
+            soldAt: string;
+        };
+        MyPaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+            clientPackageName: null | string;
+            amount: components["schemas"]["MoneyDto"];
+            refundedAmount: components["schemas"]["MoneyDto"];
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date */
+            paidAt: string;
+        };
         MyProfileDto: {
             firstName: string;
             lastName: string;
@@ -627,6 +695,15 @@ export interface components {
         PackageStatusFilter: "All" | "Active" | "Inactive" | null;
         PagedListOfClientListItemDto: {
             items: components["schemas"]["ClientListItemDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        PagedListOfMyPaymentDto: {
+            items: components["schemas"]["MyPaymentDto"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -1301,6 +1378,49 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    GetMyPackages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPackageDto"][];
+                };
+            };
+        };
+    };
+    GetMyPayments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfMyPaymentDto"];
+                };
             };
         };
     };
