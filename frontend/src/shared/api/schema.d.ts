@@ -132,6 +132,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer/clients/{clientId}/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClientPackages"];
+        put?: never;
+        post: operations["SellPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/client-packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClientPackageById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/client-packages/{id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExtendClientPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/client-packages/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelClientPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainer/clients": {
         parameters: {
             query?: never;
@@ -350,6 +414,10 @@ export interface components {
             token: string;
             password: string;
         };
+        CancelClientPackageRequest: {
+            /** Format: uint32 */
+            version: number;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -382,6 +450,41 @@ export interface components {
             status: components["schemas"]["ClientStatus"];
             invitationStatus: components["schemas"]["InvitationStatus"];
         };
+        ClientPackageDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            /** Format: uuid */
+            packageId: string;
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            price: components["schemas"]["MoneyDto"];
+            source: components["schemas"]["ClientPackageSource"];
+            /** Format: date-time */
+            soldAt: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: int32 */
+            usedCredits: number;
+            /** Format: int32 */
+            remainingCredits: number;
+            status: components["schemas"]["ClientPackageStatus"];
+            /** Format: date-time */
+            cancelledAt: null | string;
+            /** Format: uint32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        ClientPackageSource: "TrainerSale" | "OnlinePurchase";
+        /** @enum {unknown} */
+        ClientPackageStatus: "Active" | "Exhausted" | "Expired" | "Cancelled";
         /** @enum {unknown} */
         ClientStatus: "Active" | "Archived";
         /** @enum {unknown} */
@@ -421,6 +524,12 @@ export interface components {
             clientId: null | string;
             displayName: string;
             language: null | string;
+        };
+        ExtendClientPackageRequest: {
+            /** Format: date */
+            validUntil: string;
+            /** Format: uint32 */
+            version: number;
         };
         ForgotPasswordRequest: {
             email: string;
@@ -538,6 +647,14 @@ export interface components {
             /** Format: int32 */
             maxOpenBookingsPerClient: number;
             clientSelfBookingEnabled: boolean;
+        };
+        SellPackageRequest: {
+            /** Format: uuid */
+            packageId: string;
+            /** Format: double */
+            price: null | number;
+            /** Format: date */
+            validFrom: null | string;
         };
         UpdateClientRequest: {
             firstName: string;
@@ -739,6 +856,124 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetClientPackages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientPackageDto"][];
+                };
+            };
+        };
+    };
+    SellPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    GetClientPackageById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientPackageDto"];
+                };
+            };
+        };
+    };
+    ExtendClientPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtendClientPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CancelClientPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelClientPackageRequest"];
             };
         };
         responses: {

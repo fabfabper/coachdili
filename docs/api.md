@@ -37,6 +37,16 @@ Products — packages and single sessions (trainer only, details in [domain.md](
 | GET / PUT | `/api/trainer/packages/{id}` | Details / full update (204) of the same fields except `kind` (fixed at creation) |
 | POST | `/api/trainer/packages/{id}/activate`, `/deactivate` | 204; repeating the transition → 409 (`Packages.AlreadyActive` / `Packages.AlreadyInactive`). Activating → 409 `Packages.NameAlreadyInUse` if another active product has the name |
 
+ClientPackages — products sold to clients (trainer only, details in [domain.md](domain.md) §4.3):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/clients/{clientId}/packages` | All ClientPackages of the client (not paged), newest sale first, with `usedCredits`, `remainingCredits`, derived `status` and `version` |
+| POST | `/api/trainer/clients/{clientId}/packages` | Trainer sale `{ packageId, price?, validFrom? }` → 201 `{ id }` (Location `/api/trainer/client-packages/{id}`). `price` overrides the product price; `validFrom` defaults to today. Inactive product → 422 `Packages.Inactive`; archived client → 409 `Clients.Archived` |
+| GET | `/api/trainer/client-packages/{id}` | Details |
+| POST | `/api/trainer/client-packages/{id}/extend` | `{ validUntil, version }` → 204. Not later than the current date → 400 `ClientPackages.ValidUntilNotLater`; no expiry → 422 `ClientPackages.NoExpiry`; cancelled → 409 |
+| POST | `/api/trainer/client-packages/{id}/cancel` | `{ version }` → 204. Already cancelled → 409; future scheduled appointments → 422 `ClientPackages.HasFutureAppointments` |
+
 Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 
 | Method | Route | Purpose |

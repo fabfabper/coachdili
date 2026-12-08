@@ -15,6 +15,8 @@ public interface IAppDbContext
 
     DbSet<Package> Packages { get; }
 
+    DbSet<ClientPackage> ClientPackages { get; }
+
     DbSet<PracticeSettings> PracticeSettings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

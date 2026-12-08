@@ -40,6 +40,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Package> Packages => Set<Package>();
 
+    public DbSet<ClientPackage> ClientPackages => Set<ClientPackage>();
+
     public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
 
     /// <summary>

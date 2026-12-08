@@ -90,20 +90,24 @@ It copies (snapshots) `Kind`, `Name`, `SessionCount`, `SessionDurationMinutes` a
 | Field | Notes |
 |---|---|
 | `ClientId`, `PackageId` | |
-| snapshot fields | see above. For trainer sales, `Price` may be overridden (discount) |
+| snapshot fields | see above. For trainer sales, `Price` may be overridden (discount). **(default)** The override may be 0 (free of charge), max 999,999.99 |
 | `Source` | `TrainerSale` \| `OnlinePurchase` |
 | `OrderId` | set when `Source = OnlinePurchase` |
 | `SoldAt` | |
-| `ValidFrom`, `ValidUntil` | `ValidUntil = ValidFrom + ValidityDays` or null |
-| `Status` | derived: `Active`, `Exhausted` (no credits left), `Expired`, `Cancelled` |
+| `ValidFrom`, `ValidUntil` | Calendar dates (`DateOnly`) in `Practice.TimeZone`, both **inclusive**. `ValidFrom` defaults to today (the trainer may choose another date, also in the past or future). `ValidUntil = ValidFrom + ValidityDays` or null (never expires) |
+| `UsedCredits` | stored counter, see rules |
+| `CancelledAt` | set when cancelled |
+| `Version` | `xmin` concurrency token |
+| `Status` | derived, first match wins: `Cancelled`, `Exhausted` (no credits left), `Expired` (`ValidUntil` < today), else `Active` |
 
 Rules:
-- `UsedCredits` = number of linked appointments with status `Scheduled`, `Completed`, `LateCancelled` or `NoShow`. Scheduled appointments **reserve** a credit.
+- `UsedCredits` = number of linked appointments with status `Scheduled`, `Completed`, `LateCancelled` or `NoShow`. Scheduled appointments **reserve** a credit. It is **stored** on the ClientPackage and changed only by appointment transitions (reserve/release), so the `xmin` row version prevents two bookings from spending the same last credit.
 - `RemainingCredits = SessionCount − UsedCredits`, never negative.
 - `OutstandingAmount = Price − Sum(non-voided payments − refunds)`. Overpayment is allowed but shown as a warning.
 - A ClientPackage can only be used for appointments whose **start** is within `[ValidFrom, ValidUntil]` and whose duration equals `SessionDurationMinutes`.
-- The trainer may **extend** `ValidUntil` or **cancel** a ClientPackage. Cancelling is only allowed if it has no future scheduled appointments.
-- **(default)** A client may hold several active ClientPackages. Credits are used **soonest-expiring first**: packages with an expiry date first, ordered by `ValidUntil`; then packages without expiry, oldest `SoldAt` first. The client may also choose a specific one when booking.
+- The trainer may **extend** `ValidUntil` or **cancel** a ClientPackage. Cancelling is only allowed if it has no future scheduled appointments; a cancelled ClientPackage can no longer be used or extended. Extending requires a date later than the current `ValidUntil` (it may re-open an expired package); a ClientPackage without expiry cannot be extended.
+- Only **active** products can be sold, and not to **archived** clients.
+- **(default)** A client may hold several active ClientPackages. Credits are used **soonest-expiring first**: packages with an expiry date first, ordered by `ValidUntil`; then packages without expiry, oldest `SoldAt` first (ties: oldest `SoldAt`). Only packages that can cover the appointment (not cancelled, credit left, valid on the start date, matching duration) are considered. The client may also choose a specific one when booking.
 - **Refund policy:** when an appointment is cancelled in time (by the client before the deadline, or by the trainer at any time), the credit goes back to the ClientPackage. **No money is refunded automatically**, and this also applies to single sessions. The client rebooks within the validity, and the trainer can extend the validity if needed. Money refunds are an exception and are done by the trainer in the Stripe Dashboard (see [payments.md](payments.md) §6).
 
 ### 4.4 Order

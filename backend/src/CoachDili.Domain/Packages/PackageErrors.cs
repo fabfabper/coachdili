@@ -22,5 +22,7 @@ public static class PackageErrors
 
     public static readonly Error AlreadyInactive = Error.Conflict("Packages.AlreadyInactive", "The product is already inactive.");
 
+    public static readonly Error Inactive = Error.Problem("Packages.Inactive", "The product is inactive and cannot be sold.");
+
     public static Error NotFound(Guid id) => Error.NotFound("Packages.NotFound", $"Product '{id}' was not found.");
 }
