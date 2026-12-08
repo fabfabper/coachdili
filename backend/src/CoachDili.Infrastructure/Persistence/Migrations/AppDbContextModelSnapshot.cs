@@ -121,6 +121,131 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                     b.ToTable("clients", "app");
                 });
 
+            modelBuilder.Entity("CoachDili.Domain.Orders.Order", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("client_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset?>("ModifiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("modified_at");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("modified_by");
+
+                    b.Property<Guid>("PackageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("package_id");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("product_name");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("purpose");
+
+                    b.Property<int>("SessionCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("session_count");
+
+                    b.Property<int>("SessionDurationMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("session_duration_minutes");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("StripeCheckoutSessionId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("stripe_checkout_session_id");
+
+                    b.Property<string>("StripePaymentIntentId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("stripe_payment_intent_id");
+
+                    b.Property<int?>("ValidityDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("validity_days");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Amount", "CoachDili.Domain.Orders.Order.Amount#Money", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(10, 2)
+                                .HasColumnType("numeric(10,2)")
+                                .HasColumnName("amount_amount");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .HasColumnType("character varying(3)")
+                                .HasColumnName("amount_currency");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_orders");
+
+                    b.HasIndex("PackageId")
+                        .HasDatabaseName("ix_orders_package_id");
+
+                    b.HasIndex("StripeCheckoutSessionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_orders_stripe_checkout_session_id");
+
+                    b.HasIndex("ClientId", "CreatedAt")
+                        .HasDatabaseName("ix_orders_client_id_created_at");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .HasDatabaseName("ix_orders_status_created_at");
+
+                    b.ToTable("orders", "app");
+                });
+
             modelBuilder.Entity("CoachDili.Domain.Packages.ClientPackage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -162,6 +287,10 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
+
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
 
                     b.Property<Guid>("PackageId")
                         .HasColumnType("uuid")
@@ -221,6 +350,10 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_client_packages");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_client_packages_order_id");
 
                     b.HasIndex("PackageId")
                         .HasDatabaseName("ix_client_packages_package_id");
@@ -372,9 +505,18 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("note");
 
+                    b.Property<Guid?>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
                     b.Property<DateOnly>("PaidAt")
                         .HasColumnType("date")
                         .HasColumnName("paid_at");
+
+                    b.Property<string>("StripePaymentIntentId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("stripe_payment_intent_id");
 
                     b.Property<string>("VoidReason")
                         .HasMaxLength(500)
@@ -422,6 +564,14 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ClientPackageId")
                         .HasDatabaseName("ix_payments_client_package_id");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_order_id");
+
+                    b.HasIndex("StripePaymentIntentId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_stripe_payment_intent_id");
 
                     b.HasIndex("ClientId", "PaidAt")
                         .HasDatabaseName("ix_payments_client_id_paid_at");
@@ -967,6 +1117,23 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_clients_users_user_id");
                 });
 
+            modelBuilder.Entity("CoachDili.Domain.Orders.Order", b =>
+                {
+                    b.HasOne("CoachDili.Domain.Clients.Client", null)
+                        .WithMany()
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_orders_clients_client_id");
+
+                    b.HasOne("CoachDili.Domain.Packages.Package", null)
+                        .WithMany()
+                        .HasForeignKey("PackageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_orders_packages_package_id");
+                });
+
             modelBuilder.Entity("CoachDili.Domain.Packages.ClientPackage", b =>
                 {
                     b.HasOne("CoachDili.Domain.Clients.Client", null)
@@ -975,6 +1142,12 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_client_packages_clients_client_id");
+
+                    b.HasOne("CoachDili.Domain.Orders.Order", null)
+                        .WithOne()
+                        .HasForeignKey("CoachDili.Domain.Packages.ClientPackage", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_client_packages_orders_order_id");
 
                     b.HasOne("CoachDili.Domain.Packages.Package", null)
                         .WithMany()
@@ -998,6 +1171,12 @@ namespace CoachDili.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ClientPackageId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_payments_client_packages_client_package_id");
+
+                    b.HasOne("CoachDili.Domain.Orders.Order", null)
+                        .WithOne()
+                        .HasForeignKey("CoachDili.Domain.Payments.Payment", "OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payments_orders_order_id");
                 });
 
             modelBuilder.Entity("CoachDili.Infrastructure.Payments.StripeCustomer", b =>

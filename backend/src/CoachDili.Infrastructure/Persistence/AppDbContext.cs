@@ -2,6 +2,7 @@ using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Domain.Abstractions;
 using CoachDili.Domain.Clients;
+using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
 using CoachDili.Domain.Payments;
 using CoachDili.Domain.Settings;
@@ -49,6 +50,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<ClientPackage> ClientPackages => Set<ClientPackage>();
 
     public DbSet<Payment> Payments => Set<Payment>();
+
+    public DbSet<Order> Orders => Set<Order>();
 
     public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
 

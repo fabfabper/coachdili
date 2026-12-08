@@ -44,7 +44,7 @@ public sealed class FakePaymentGatewayTests(ApiFactory factory) : IntegrationTes
     }
 
     [Fact]
-    public async Task Pay_StoresAPaidCheckoutEventThatTheProcessorCanHandleAndRedirectsToSuccess()
+    public async Task Pay_StoresAPaidCheckoutEventForFulfilmentAndRedirectsToSuccess()
     {
         var orderId = Guid.NewGuid();
         var session = await CreateAsync(orderId);
@@ -61,9 +61,11 @@ public sealed class FakePaymentGatewayTests(ApiFactory factory) : IntegrationTes
         (mapped.SessionId, mapped.OrderId, mapped.AmountTotal).ShouldBe((session.SessionId, (Guid?)orderId, Money.Create(120.50m, "CHF").Value));
         mapped.PaymentIntentId.ShouldNotBeNullOrEmpty();
 
+        // The event is parsed and routed to fulfilment; this test has no order, so it is rejected as unknown
+        // (a full purchase is covered by OrderFulfilmentTests).
         await using var scope = Factory.Services.CreateAsyncScope();
         (await scope.ServiceProvider.GetRequiredService<StripeEventProcessor>().ProcessOnceAsync(CancellationToken)).ShouldBe(1);
-        (await StoredEventsAsync()).Single().ProcessedAt.ShouldNotBeNull();
+        (await StoredEventsAsync()).Single().LastError.ShouldBe("Orders.NotFound");
     }
 
     [Fact]

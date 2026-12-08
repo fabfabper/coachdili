@@ -59,7 +59,7 @@ internal sealed partial class StripePaymentGateway(
                     },
                 ],
                 Locale = request.Language.ToCode(),
-                ExpiresAt = request.ExpiresAt.UtcDateTime,
+                ExpiresAt = ExpiresAt(request.ExpiresAt).UtcDateTime,
                 SuccessUrl = CheckoutUrls.Success(appOptions.Value, request.OrderId).ToString(),
                 CancelUrl = CheckoutUrls.Cancelled(appOptions.Value, request.OrderId).ToString(),
             };
@@ -100,6 +100,15 @@ internal sealed partial class StripePaymentGateway(
             LogRequestFailed(logger, "ExpireCheckoutSession", exception.GetType().Name, (exception as StripeException)?.StripeError?.Code);
             return PaymentGatewayErrors.ProviderUnavailable;
         }
+    }
+
+    // Stripe requires expires_at at least 30 minutes after the request reaches it; the order's timeout is measured
+    // from slightly earlier, so the minimum timeout would be rejected without this margin. A session that outlives its
+    // order is harmless: late payments are still fulfilled (docs/domain.md §4.4).
+    private DateTimeOffset ExpiresAt(DateTimeOffset requested)
+    {
+        var earliest = clock.GetUtcNow() + TimeSpan.FromMinutes(31);
+        return requested > earliest ? requested : earliest;
     }
 
     private async Task<string> GetOrCreateCustomerAsync(CheckoutCustomer customer, CancellationToken cancellationToken)

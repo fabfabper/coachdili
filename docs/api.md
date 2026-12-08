@@ -70,12 +70,12 @@ Payment and settings endpoints (details in [payments.md](payments.md), [settings
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/api/me/shop` | Products the client can buy online (active + `IsAvailableOnline`) |
-| POST | `/api/me/orders` | `{ packageId }` → 201 `{ orderId, checkoutUrl }` (buy package / single session) |
+| GET | `/api/me/shop` | Products the client can buy online (active + `IsAvailableOnline`), in `sortOrder`. 409 `Orders.OnlinePaymentsDisabled` while online payments are off |
+| POST | `/api/me/orders` | `{ packageId }` → 201 `{ orderId, checkoutUrl }` (buy package / single session). 409 online payments off, 422 `Orders.ProductNotAvailable`, 404 `Packages.NotFound`, 503 `Payments.ProviderUnavailable` |
 | POST | `/api/me/appointments/checkout` | `{ packageId, start }` → 201 `{ orderId, appointmentId, checkoutUrl }` (book & pay single session) |
-| GET | `/api/me/orders/{id}` | Order status (polled by the checkout success page) |
-| POST | `/api/me/orders/{id}/cancel` | Cancel pending order, release slot hold |
-| GET | `/api/trainer/orders` | Online orders (filter by status/client/date) |
+| GET | `/api/me/orders/{id}` | Order status (polled by the checkout success page): `{ id, purpose, productName, amount, status, createdAt, expiresAt, paidAt, clientPackageId }`. Other clients' orders → 404 |
+| POST | `/api/me/orders/{id}/cancel` | Cancel pending order, release slot hold → 204 (also when already cancelled); 409 `Orders.NotPending` if paid/expired/failed or no longer open at Stripe |
+| GET | `/api/trainer/orders` | Online orders, paged, newest first, with client name. Filters `status`, `clientId`, `from`/`to` (order date in the practice time zone, inclusive; `from > to` → 400) |
 | GET / PUT | `/api/trainer/settings` | Read / update practice settings (with `version`) |
 
 - Plural nouns for collections, kebab-case for multi-word segments (`/client-packages`).

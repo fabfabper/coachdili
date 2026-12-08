@@ -118,6 +118,7 @@ An online purchase by a client. Represents one Stripe Checkout Session.
 |---|---|
 | `ClientId`, `PackageId` | the product must be active and `IsAvailableOnline` |
 | `Amount` | `Money`, snapshot of the product price at order time |
+| product snapshot | `Kind`, `ProductName`, `SessionCount`, `SessionDurationMinutes`, `ValidityDays` at order time; the ClientPackage is created from it |
 | `Purpose` | `BuyProduct` (package or single session to use later) \| `BookAndPay` (single session for a specific slot) |
 | `AppointmentId` | set when `Purpose = BookAndPay`; points to the appointment in status `PendingPayment` |
 | `Status` | `Pending`, `Paid`, `Expired`, `Cancelled`, `Failed` |
@@ -131,9 +132,14 @@ Pending ──► Paid       (Stripe webhook confirms payment) → creates Clien
 Pending ──► Expired    (Stripe session expired / ExpiresAt passed) → BookAndPay: releases slot hold
 Pending ──► Cancelled  (client returns via "cancel" URL or cancels in app) → expires the Stripe session; releases slot hold
 Pending ──► Failed     (async payment failed)
+Expired / Cancelled / Failed ──► Paid   (late payment confirmed by Stripe, see rules)
 ```
 Rules:
-- Fulfilment is **idempotent**: the same Stripe event processed twice must not create two ClientPackages.
+- Fulfilment is **idempotent**: the same Stripe event processed twice must not create two ClientPackages. An already `Paid` order is left unchanged; the database allows only one ClientPackage and one Payment per order.
+- Payment is accepted only if the confirmed amount **and currency** equal the order's `Amount`; otherwise the order stays as it is (`Orders.AmountMismatch`).
+- **(default)** A payment confirmed by Stripe after the order expired, was cancelled or failed is still fulfilled (the money has arrived). Later expiry/failure events for a `Paid` order change nothing.
+- The ClientPackage of an online purchase is valid from the **payment date** (practice time zone); `ValidUntil = payment date + ValidityDays`.
+- Cancelling an already cancelled order succeeds (idempotent); other non-pending orders cannot be cancelled.
 - A client may have at most one `Pending` `BookAndPay` order at a time. Starting a new one cancels the previous one.
 - **Late payment edge case:** payment succeeds although the hold has already been released, and the slot is now taken. The order still becomes `Paid` and the ClientPackage (1 credit) is created, but no appointment is confirmed. Client and trainer are notified so the client can rebook. If the slot is still free, the appointment is confirmed normally.
 

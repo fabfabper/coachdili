@@ -1,4 +1,5 @@
 using CoachDili.Domain.Clients;
+using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
 using CoachDili.Domain.Payments;
 using CoachDili.Domain.Settings;
@@ -19,6 +20,8 @@ public interface IAppDbContext
     DbSet<ClientPackage> ClientPackages { get; }
 
     DbSet<Payment> Payments { get; }
+
+    DbSet<Order> Orders { get; }
 
     DbSet<PracticeSettings> PracticeSettings { get; }
 

@@ -1,7 +1,10 @@
 using System.Text.Json;
+using CoachDili.Application.Abstractions.Email;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Abstractions.Payments;
+using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Application.Payments.HandlePaymentEvent;
+using CoachDili.Domain.Abstractions;
 using CoachDili.Infrastructure.Jobs;
 using CoachDili.Infrastructure.Outbox;
 using CoachDili.Infrastructure.Persistence;
@@ -83,6 +86,13 @@ internal sealed partial class StripeEventProcessor(
             await using var scope = scopeFactory.CreateAsyncScope();
             var handler = scope.ServiceProvider.GetRequiredService<ICommandHandler<HandlePaymentEventCommand>>();
             var result = await handler.Handle(new HandlePaymentEventCommand(paymentEvent), cancellationToken);
+            if (result.IsFailure && result.Error == CommonErrors.ConcurrencyConflict)
+            {
+                // Another event changed the same order at the same time: retrying will see the new state.
+                await ScheduleRetryAsync(stripeEvent, result.Error.Code, settings, cancellationToken);
+                return;
+            }
+
             if (result.IsFailure)
             {
                 await MarkFailedAsync(stripeEvent, result.Error.Code, cancellationToken);
@@ -91,7 +101,7 @@ internal sealed partial class StripeEventProcessor(
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            await ScheduleRetryAsync(stripeEvent, exception, settings, cancellationToken);
+            await ScheduleRetryAsync(stripeEvent, $"{exception.GetType().Name}: {exception.Message}", settings, cancellationToken, exception.GetType().Name);
             return;
         }
 
@@ -113,9 +123,32 @@ internal sealed partial class StripeEventProcessor(
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(e => e.FailedAt, clock.GetUtcNow()).SetProperty(e => e.LastError, Truncate(error)),
                 cancellationToken);
+        await AlertTrainerAsync(stripeEvent, error, cancellationToken);
     }
 
-    private async Task ScheduleRetryAsync(StripeEvent stripeEvent, Exception exception, OutboxOptions settings, CancellationToken cancellationToken)
+    // docs/payments.md §4: the trainer is alerted (at the practice contact email) when an event cannot be processed.
+    private async Task AlertTrainerAsync(StripeEvent stripeEvent, string error, CancellationToken cancellationToken)
+    {
+        await using var scope = scopeFactory.CreateAsyncScope();
+        var settings = await scope.ServiceProvider.GetRequiredService<ISettingsProvider>().GetAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(settings.Practice.ContactEmail))
+        {
+            return;
+        }
+
+        scope.ServiceProvider.GetRequiredService<IEmailSender>().Enqueue(
+            settings.Practice.ContactEmail,
+            settings.DefaultLanguage,
+            new PaymentEventFailedEmail(stripeEvent.EventId, stripeEvent.Type, error));
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task ScheduleRetryAsync(
+        StripeEvent stripeEvent,
+        string error,
+        OutboxOptions settings,
+        CancellationToken cancellationToken,
+        string? exceptionType = null)
     {
         var retryDelay = OutboxProcessor.RetryDelay(stripeEvent.Attempts, settings);
         await dbContext.StripeEvents
@@ -123,16 +156,16 @@ internal sealed partial class StripeEventProcessor(
             .ExecuteUpdateAsync(
                 setters => setters
                     .SetProperty(e => e.NextAttemptAt, clock.GetUtcNow() + retryDelay)
-                    .SetProperty(e => e.LastError, Truncate($"{exception.GetType().Name}: {exception.Message}")),
+                    .SetProperty(e => e.LastError, Truncate(error)),
                 cancellationToken);
 
         if (stripeEvent.Attempts >= settings.MaxAttempts)
         {
-            LogGivenUp(logger, stripeEvent.EventId, stripeEvent.Type, stripeEvent.Attempts, exception.GetType().Name);
+            LogGivenUp(logger, stripeEvent.EventId, stripeEvent.Type, stripeEvent.Attempts, exceptionType ?? error);
         }
         else
         {
-            LogRetryScheduled(logger, stripeEvent.EventId, stripeEvent.Type, stripeEvent.Attempts, exception.GetType().Name, retryDelay);
+            LogRetryScheduled(logger, stripeEvent.EventId, stripeEvent.Type, stripeEvent.Attempts, exceptionType ?? error, retryDelay);
         }
     }
 

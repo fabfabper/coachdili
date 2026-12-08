@@ -1,6 +1,7 @@
 using CoachDili.Domain.Abstractions;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Common;
+using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
 
 namespace CoachDili.Domain.Payments;
@@ -31,6 +32,12 @@ public sealed class Payment : AggregateRoot<PaymentId>, IAuditable
 
     /// <summary>Optional: a manual payment may be unrelated to a package.</summary>
     public ClientPackageId? ClientPackageId { get; private set; }
+
+    /// <summary>Set for Stripe payments.</summary>
+    public OrderId? OrderId { get; private set; }
+
+    /// <summary>Stripe reference (<c>pi_…</c>), used to match refunds. Opaque in the domain.</summary>
+    public string? StripePaymentIntentId { get; private set; }
 
     public Money Amount { get; private set; } = null!;
 
@@ -102,6 +109,53 @@ public sealed class Payment : AggregateRoot<PaymentId>, IAuditable
             RefundedAmount = Money.Zero(money.Value.Currency),
             Note = trimmedNote,
         };
+    }
+
+    /// <summary>Payment of a paid online order (created only by webhook fulfilment).</summary>
+    /// <param name="paidAt">The payment date in the practice time zone.</param>
+    /// <exception cref="InvalidOperationException">The order is not paid or the package is not the order's.</exception>
+    public static Payment RecordStripe(Order order, ClientPackage clientPackage, DateOnly paidAt)
+    {
+        if (order.Status != OrderStatus.Paid || clientPackage.OrderId != order.Id)
+        {
+            throw new InvalidOperationException("A Stripe payment needs a paid order and its client package.");
+        }
+
+        return new Payment(PaymentId.New())
+        {
+            ClientId = order.ClientId,
+            ClientPackageId = clientPackage.Id,
+            OrderId = order.Id,
+            StripePaymentIntentId = order.StripePaymentIntentId,
+            Amount = order.Amount,
+            Method = PaymentMethod.Stripe,
+            PaidAt = paidAt,
+            RefundedAmount = Money.Zero(order.Amount.Currency),
+        };
+    }
+
+    /// <summary>
+    /// Mirrors a refund made in Stripe. <paramref name="totalRefunded"/> is Stripe's running total, so an older,
+    /// smaller total (events out of order) leaves the payment unchanged.
+    /// </summary>
+    public Result ApplyRefund(Money totalRefunded)
+    {
+        if (Method != PaymentMethod.Stripe)
+        {
+            return PaymentErrors.NotAStripePayment;
+        }
+
+        if (totalRefunded.Currency != Amount.Currency || totalRefunded.Amount < 0 || totalRefunded.Amount > Amount.Amount)
+        {
+            return PaymentErrors.RefundInvalid;
+        }
+
+        if (totalRefunded.Amount > RefundedAmount.Amount)
+        {
+            RefundedAmount = totalRefunded;
+        }
+
+        return Result.Success();
     }
 
     /// <summary>The amount that counts towards sums: 0 when voided, otherwise amount minus refunds.</summary>

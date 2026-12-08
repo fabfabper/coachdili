@@ -47,7 +47,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [x] M3-3 | Manual `Payment`: record, void, list per client; outstanding amount per ClientPackage and per client. | M3-2 |
 | [x] M3-4 | Client read endpoints: `/api/me/packages` (credits, validity), `/api/me/payments`. | M3-3 |
 | [x] M3-5 | **Stripe infrastructure**: `IPaymentGateway` + `StripePaymentGateway` (Stripe.net), `StripeOptions` with secrets, Stripe customer mapping, webhook endpoint with signature verification, `stripe_events` inbox + processor, `FakePaymentGateway` + dev fake-checkout page, Stripe CLI compose profile docs. Tests with signed payloads. | M0-5, M1-3 |
-| [ ] M3-6 | **Online purchase**: `Order` aggregate, `GET /api/me/shop`, `POST /api/me/orders`, `GET /api/me/orders/{id}`, cancel; fulfilment (`Paid` → ClientPackage + Stripe Payment), expiry/failed handling, `charge.refunded` → `RefundedAmount`, purchase confirmation email, `GET /api/trainer/orders`. Tests for idempotency and amount mismatch. | M3-2, M3-5 |
+| [x] M3-6 | **Online purchase**: `Order` aggregate, `GET /api/me/shop`, `POST /api/me/orders`, `GET /api/me/orders/{id}`, cancel; fulfilment (`Paid` → ClientPackage + Stripe Payment), expiry/failed handling, `charge.refunded` → `RefundedAmount`, purchase confirmation email, `GET /api/trainer/orders`. Tests for idempotency and amount mismatch. | M3-2, M3-5 |
 | [ ] M3-7 | Frontend (trainer): products page (packages + single sessions); on client detail: sell product, packages with credits/outstanding, record/void payment; online orders list. | M3-3, M3-6, M2-4 |
 | [ ] M3-8 | Frontend (client): shop, checkout redirect, success (polling) / cancelled pages, my packages & payments. | M3-4, M3-6, M2-5 |
 
@@ -59,7 +59,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [ ] M4-3 | Slot calculation domain service + `GET /api/me/slots?from&to&clientPackageId|packageId` and trainer variant. Extensive tests incl. DST changes in `Europe/Zurich` and expired holds. | M4-1, M4-2 |
 | [ ] M4-4 | Trainer appointment endpoints: calendar range query, create, reschedule, cancel, complete, no-show, "to review" list. | M4-2 |
 | [ ] M4-5 | Client booking with credit: book (rules [domain.md](domain.md) §5), cancel (deadline → late cancel), list own appointments. | M4-3 |
-| [ ] M4-6 | **Book & pay**: `POST /api/me/appointments/checkout` (PendingPayment hold + BookAndPay order), confirmation on fulfilment, late-payment edge case, `HoldExpiryJob`, one pending book-and-pay per client. Concurrency tests (two clients, same slot). | M4-5, M3-6 |
+| [ ] M4-6 | **Book & pay**: `POST /api/me/appointments/checkout` (PendingPayment hold + BookAndPay order), confirmation on fulfilment, late-payment edge case, `HoldExpiryJob` (also expires pending `BuyProduct` orders past `ExpiresAt`), one pending book-and-pay per client. Concurrency tests (two clients, same slot). | M4-5, M3-6 |
 | [ ] M4-7 | Notifications: booked/cancelled/late-payment emails via outbox (domain event handlers). | M4-4, M4-6, M1-3 |
 | [ ] M4-8 | Frontend (trainer): calendar (day/week list view), appointment dialog, to-review list, pending-payment indicator. | M4-4 |
 | [ ] M4-9 | Frontend (client): booking flow (choose credit **or** single session → slot → confirm / pay), my appointments, cancel with deadline info from settings. | M4-6, M3-8 |

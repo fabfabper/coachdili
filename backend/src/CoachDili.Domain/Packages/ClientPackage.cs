@@ -1,6 +1,7 @@
 using CoachDili.Domain.Abstractions;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Common;
+using CoachDili.Domain.Orders;
 
 namespace CoachDili.Domain.Packages;
 
@@ -35,6 +36,9 @@ public sealed class ClientPackage : AggregateRoot<ClientPackageId>, IAuditable
     public Money Price { get; private set; } = null!;
 
     public ClientPackageSource Source { get; private set; }
+
+    /// <summary>Set when <see cref="Source"/> is <see cref="ClientPackageSource.OnlinePurchase"/>.</summary>
+    public OrderId? OrderId { get; private set; }
 
     public DateTimeOffset SoldAt { get; private set; }
 
@@ -118,6 +122,33 @@ public sealed class ClientPackage : AggregateRoot<ClientPackageId>, IAuditable
             SoldAt = now,
             ValidFrom = from,
             ValidUntil = package.ValidityDays is { } days ? from.AddDays(days) : null,
+        };
+    }
+
+    /// <summary>Online purchase: created from a paid order's snapshot; fully paid by its Stripe payment.</summary>
+    /// <param name="today">The payment date in the practice time zone (start of validity).</param>
+    /// <exception cref="InvalidOperationException">The order is not paid.</exception>
+    public static ClientPackage CreateFromOrder(Order order, DateTimeOffset now, DateOnly today)
+    {
+        if (order.Status != OrderStatus.Paid)
+        {
+            throw new InvalidOperationException("Only paid orders create a client package.");
+        }
+
+        return new ClientPackage(ClientPackageId.New())
+        {
+            ClientId = order.ClientId,
+            PackageId = order.PackageId,
+            Kind = order.Kind,
+            Name = order.ProductName,
+            SessionCount = order.SessionCount,
+            SessionDurationMinutes = order.SessionDurationMinutes,
+            Price = order.Amount,
+            Source = ClientPackageSource.OnlinePurchase,
+            OrderId = order.Id,
+            SoldAt = now,
+            ValidFrom = today,
+            ValidUntil = order.ValidityDays is { } days ? today.AddDays(days) : null,
         };
     }
 

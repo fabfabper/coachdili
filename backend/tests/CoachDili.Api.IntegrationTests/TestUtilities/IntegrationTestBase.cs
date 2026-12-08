@@ -46,7 +46,9 @@ public abstract class IntegrationTestBase(ApiFactory factory) : IAsyncLifetime
     protected Task<TestUser> SignInAsTrainerAsync(WebApplicationFactory<Program>? factory = null) =>
         SignInAsync(Roles.Trainer, clientId: null, factory ?? Factory);
 
-    protected Task<TestUser> SignInAsClientAsync(Guid clientId) => SignInAsync(Roles.Client, clientId, Factory);
+    /// <param name="factory">Another host (e.g. with replaced services); defaults to the shared one.</param>
+    protected Task<TestUser> SignInAsClientAsync(Guid clientId, WebApplicationFactory<Program>? factory = null) =>
+        SignInAsync(Roles.Client, clientId, factory ?? Factory);
 
     /// <summary>Calls <c>GET /api/auth/antiforgery</c> and returns the token from the <c>XSRF-TOKEN</c> cookie.</summary>
     protected static async Task<string> GetAntiforgeryTokenAsync(HttpClient client)

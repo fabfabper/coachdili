@@ -1,4 +1,5 @@
 using CoachDili.Domain.Clients;
+using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -20,6 +21,9 @@ internal sealed class ClientPackageConfiguration : IEntityTypeConfiguration<Clie
         builder.HasOne<Client>().WithMany().HasForeignKey(p => p.ClientId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Package>().WithMany().HasForeignKey(p => p.PackageId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(p => new { p.ClientId, p.SoldAt });
+        builder.HasOne<Order>().WithOne().HasForeignKey<ClientPackage>(p => p.OrderId).OnDelete(DeleteBehavior.Restrict);
+        // Exactly one ClientPackage per paid order, even if fulfilment runs twice concurrently.
+        builder.HasIndex(p => p.OrderId).IsUnique();
 
         builder.Property(p => p.Kind).HasConversion<string>().HasMaxLength(16);
         builder.Property(p => p.Name).HasMaxLength(Package.NameMaxLength);

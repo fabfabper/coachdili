@@ -2,6 +2,7 @@ using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Email;
 using CoachDili.Application.Abstractions.Identity;
 using CoachDili.Application.Abstractions.Messaging;
+using CoachDili.Application.Abstractions.Payments;
 using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Application.Tests.TestUtilities;
 using CoachDili.Domain.Abstractions;
@@ -82,6 +83,7 @@ public sealed class DependencyInjectionTests
         services.AddScoped(_ => Substitute.For<IEmailSender>());
         services.AddScoped(_ => Substitute.For<ISettingsProvider>());
         services.AddScoped(_ => Substitute.For<ICurrencyUsage>());
+        services.AddScoped(_ => Substitute.For<IPaymentGateway>());
         services.AddSingleton(TimeProvider.System);
         services.AddScoped(_ => _commandHandler);
         services.AddScoped(_ => _queryHandler);

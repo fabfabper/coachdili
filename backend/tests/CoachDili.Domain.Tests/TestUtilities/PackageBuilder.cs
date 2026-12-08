@@ -9,6 +9,7 @@ internal sealed class PackageBuilder
     private int _durationMinutes = 60;
     private int? _validityDays = 180;
     private bool _inactive;
+    private bool _online = true;
 
     public PackageBuilder SingleSession()
     {
@@ -35,6 +36,12 @@ internal sealed class PackageBuilder
         return this;
     }
 
+    public PackageBuilder OnlyForTrainerSale()
+    {
+        _online = false;
+        return this;
+    }
+
     public PackageBuilder Inactive()
     {
         _inactive = true;
@@ -43,7 +50,7 @@ internal sealed class PackageBuilder
 
     public Package Build()
     {
-        var package = Package.Create(_kind, "10er-Abo", null, _sessionCount, _durationMinutes, 1000m, "CHF", _validityDays, true, 0).Value;
+        var package = Package.Create(_kind, "10er-Abo", null, _sessionCount, _durationMinutes, 1000m, "CHF", _validityDays, _online, 0).Value;
         if (_inactive)
         {
             package.Deactivate();

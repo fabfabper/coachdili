@@ -28,21 +28,21 @@ Api: StripeWebhookEndpoints (POST /api/webhooks/stripe), DevFakeCheckoutEndpoint
 
 ## 3. Checkout flow (`BuyProduct` and `BookAndPay`)
 1. The client calls `POST /api/me/orders` (buy product) or `POST /api/me/appointments/checkout` (book and pay).
-2. The handler validates the rules, then creates the `Order` (`Pending`, `ExpiresAt`). For book-and-pay it also creates an `Appointment` (`PendingPayment`, `HoldExpiresAt = ExpiresAt`). Both are saved in **one transaction**.
+2. The handler validates the rules (`Payments.OnlinePaymentsEnabled` → else 409 `Orders.OnlinePaymentsDisabled`; product active and online → else 422 `Orders.ProductNotAvailable`) and builds the `Order` (`Pending`, `ExpiresAt`, product snapshot). For book-and-pay it also creates an `Appointment` (`PendingPayment`, `HoldExpiresAt = ExpiresAt`).
 3. `IPaymentGateway.CreateCheckoutSession` is called with these parameters:
    - `mode=payment`, one line item built from the order snapshot (`price_data`, product name, quantity 1)
    - `client_reference_id = orderId`, `metadata.orderId`, `metadata.clientId`
    - `customer = cus_…`, `locale` = client language
-   - `expires_at = order.ExpiresAt` (Stripe: 30 min – 24 h)
-   - `success_url = {PublicBaseUrl}/checkout/success?orderId={orderId}`
-   - `cancel_url = {PublicBaseUrl}/checkout/cancelled?orderId={orderId}`
+   - `expires_at = order.ExpiresAt`, but at least now + 31 min (Stripe requires ≥ 30 min when the request arrives; a session outliving its order is harmless because late payments are fulfilled)
+   - `success_url = {App:BaseUrl}/checkout/success?orderId={orderId}`
+   - `cancel_url = {App:BaseUrl}/checkout/cancelled?orderId={orderId}`
    - **Idempotency key** = `checkout-{orderId}`
-4. The API stores `StripeCheckoutSessionId` and returns `201 { orderId, checkoutUrl }`. The frontend sets `window.location.href = checkoutUrl`.
+4. The order (with `StripeCheckoutSessionId`, and the hold for book-and-pay) is saved in **one transaction** and the API returns `201 { orderId, checkoutUrl }`. The frontend sets `window.location.href = checkoutUrl`.
 5. The client pays on Stripe and is redirected to `success_url`. The success page **does not trust the redirect**: it polls `GET /api/me/orders/{id}` until the status is `Paid` (or shows "processing" after ~30 s).
 6. Stripe sends the webhook → fulfilment (§4).
-7. `cancel_url` → the frontend calls `POST /api/me/orders/{id}/cancel` → `ExpireCheckoutSession` → order `Cancelled`, and the slot hold is released.
+7. `cancel_url` → the frontend calls `POST /api/me/orders/{id}/cancel` → `ExpireCheckoutSession` → order `Cancelled`, and the slot hold is released. If the session is no longer open at Stripe (just paid or expired), the order stays as it is and the call returns 409 `Orders.NotPending`; the webhook then updates the order.
 
-If creating the Stripe session fails, the handler returns `Payments.ProviderUnavailable` (503). The order is marked `Failed` and the hold is released.
+If creating the Stripe session fails, the handler returns `Payments.ProviderUnavailable` (503) and **nothing is saved** (no order, no hold), which has the same effect as a failed order with a released hold.
 
 ## 4. Webhooks
 - Endpoint: `POST /api/webhooks/stripe`. It is anonymous, **excluded from antiforgery**, and not rate-limited per IP.
@@ -68,10 +68,14 @@ If creating the Stripe session fails, the handler returns `Payments.ProviderUnav
   - creates a Payment (`Method = Stripe`, `StripePaymentIntentId`)
   - for book-and-pay: assigns the credit and sets the appointment to `Scheduled`, or applies the late-payment edge case
   - raises domain events (emails)
-- Always re-read the order from our DB. Amount and product come from the **order snapshot**, never from webhook metadata alone. Verify that `amount_total` and `currency` match the order. On a mismatch, log a warning, mark the event failed and alert the trainer.
+- Always re-read the order from our DB (by `client_reference_id`/`metadata.orderId`, else by session id). Amount and product come from the **order snapshot**, never from webhook metadata alone. Verify that `amount_total` and `currency` match the order. On a mismatch the order is unchanged, the event is marked failed (`Orders.AmountMismatch`) and the trainer is alerted.
+- **Trainer alert:** whenever an event is marked failed (amount mismatch, unknown order/payment, unparseable), an email (`PaymentEventFailedEmail`, de/en in `Practice.DefaultLanguage`) goes to `Practice.ContactEmail` (skipped if empty).
+- Idempotency: an already `Paid` order is a no-op; unique indexes on `client_packages.order_id` and `payments.order_id` stop a second fulfilment. If two events for the same order are processed concurrently, the loser gets a concurrency conflict (or unique violation) and is **retried**, never marked failed.
+- The client receives a purchase confirmation email (`OrderPaid` domain event → outbox) with a link to `/client/packages`.
+- `charge.refunded` sets `Payment.RefundedAmount` to Stripe's running total (`amount_refunded`; smaller totals from out-of-order events are ignored). The ClientPackage's outstanding amount grows accordingly.
 
 ## 5. Hold expiry safety net
-A background job runs every minute. It expires `Pending` orders and `PendingPayment` appointments whose `ExpiresAt` has passed. This covers lost or delayed `checkout.session.expired` webhooks. Slot queries also treat holds with `HoldExpiresAt < now` as free.
+A background job (`HoldExpiryJob`, M4-6) runs every minute. It expires `Pending` orders and `PendingPayment` appointments whose `ExpiresAt` has passed. Until it exists, pending `BuyProduct` orders are expired only by the `checkout.session.expired` webhook (which Stripe sends at `expires_at`). This covers lost or delayed `checkout.session.expired` webhooks. Slot queries also treat holds with `HoldExpiresAt < now` as free.
 
 ## 6. Refunds
 - Policy ([domain.md](domain.md) §4.3): cancellations give the client a **credit**, not money.

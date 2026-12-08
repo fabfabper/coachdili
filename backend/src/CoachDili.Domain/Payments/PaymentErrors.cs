@@ -17,5 +17,14 @@ public static class PaymentErrors
         "Payments.StripePaymentNotVoidable",
         "Stripe payments cannot be voided in the app. Refund them in the Stripe Dashboard.");
 
+    public static readonly Error NotAStripePayment =
+        Error.Problem("Payments.NotAStripePayment", "Refunds can only be applied to Stripe payments.");
+
+    public static readonly Error RefundInvalid =
+        Error.Problem("Payments.RefundInvalid", "The refunded amount does not fit the payment (currency or amount).");
+
+    public static Error NotFoundForPaymentIntent(string paymentIntentId) =>
+        Error.NotFound("Payments.NotFound", $"No payment for payment intent '{paymentIntentId}' was found.");
+
     public static Error NotFound(Guid id) => Error.NotFound("Payments.NotFound", $"Payment '{id}' was not found.");
 }
