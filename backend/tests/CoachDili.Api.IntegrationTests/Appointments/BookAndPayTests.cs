@@ -45,7 +45,8 @@ public sealed class BookAndPayTests(ApiFactory factory) : SchedulingTestBase(fac
         var order = await GetOrderAsync(me, checkout.OrderId);
         (order.Purpose, order.Status, order.AppointmentId, order.AppointmentStatus)
             .ShouldBe((OrderPurpose.BookAndPay, OrderStatus.Pending, (Guid?)checkout.AppointmentId, (AppointmentStatus?)AppointmentStatus.PendingPayment));
-        checkout.HoldExpiresAt.ShouldBe(order.ExpiresAt);
+        // PostgreSQL stores microseconds; the response carries the in-memory value (100 ns ticks on Linux).
+        checkout.HoldExpiresAt.ShouldBe(order.ExpiresAt, TimeSpan.FromMilliseconds(1));
         (await OfferedStartsAsync(other, othersPackage)).ShouldNotContain(Local(_day, "09:00"));
     }
 
