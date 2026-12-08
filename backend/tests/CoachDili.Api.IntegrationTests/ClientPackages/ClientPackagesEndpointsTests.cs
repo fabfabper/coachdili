@@ -35,7 +35,7 @@ public sealed class ClientPackagesEndpointsTests(ApiFactory factory) : Integrati
 
         var sold = await GetAsync(trainer, id);
         sold.ShouldBe(new ClientPackageDto(
-            id, clientId, packageId, PackageKind.Package, "10er-Abo", 10, 60, new MoneyDto(850.50m, "CHF"),
+            id, clientId, packageId, PackageKind.Package, "10er-Abo", 10, 60, new MoneyDto(850.50m, "CHF"), new MoneyDto(0m, "CHF"), new MoneyDto(850.50m, "CHF"),
             ClientPackageSource.TrainerSale, sold.SoldAt, validFrom, new DateOnly(2027, 6, 30), UsedCredits: 0, RemainingCredits: 10,
             ClientPackageStatus.Active, CancelledAt: null, sold.Version));
     }

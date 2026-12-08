@@ -1,5 +1,6 @@
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Packages;
+using CoachDili.Domain.Payments;
 using CoachDili.Domain.Settings;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,8 @@ public interface IAppDbContext
     DbSet<Package> Packages { get; }
 
     DbSet<ClientPackage> ClientPackages { get; }
+
+    DbSet<Payment> Payments { get; }
 
     DbSet<PracticeSettings> PracticeSettings { get; }
 

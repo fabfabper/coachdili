@@ -17,7 +17,7 @@ internal sealed class GetClientPackageByIdQueryHandler(IAppDbContext db, ISettin
         var clientPackage = await db.ClientPackages
             .AsNoTracking()
             .Where(p => p.Id == id)
-            .Select(ClientPackageDto.Projection(settings.Today(clock.GetUtcNow())))
+            .Select(ClientPackageDto.Projection(settings.Today(clock.GetUtcNow()), db.Payments))
             .SingleOrDefaultAsync(cancellationToken);
 
         return clientPackage is null ? ClientPackageErrors.NotFound(query.ClientPackageId) : clientPackage;

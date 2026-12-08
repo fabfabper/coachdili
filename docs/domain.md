@@ -103,7 +103,8 @@ It copies (snapshots) `Kind`, `Name`, `SessionCount`, `SessionDurationMinutes` a
 Rules:
 - `UsedCredits` = number of linked appointments with status `Scheduled`, `Completed`, `LateCancelled` or `NoShow`. Scheduled appointments **reserve** a credit. It is **stored** on the ClientPackage and changed only by appointment transitions (reserve/release), so the `xmin` row version prevents two bookings from spending the same last credit.
 - `RemainingCredits = SessionCount − UsedCredits`, never negative.
-- `OutstandingAmount = Price − Sum(non-voided payments − refunds)`. Overpayment is allowed but shown as a warning.
+- `OutstandingAmount = Price − Sum(non-voided payments − refunds)` over the payments linked to the ClientPackage. Overpayment is allowed (negative amount) but shown as a warning.
+- **(default)** The outstanding amount of a **client** is the sum of the outstanding amounts of their ClientPackages that are **not cancelled**. Payments not linked to a ClientPackage do not reduce it.
 - A ClientPackage can only be used for appointments whose **start** is within `[ValidFrom, ValidUntil]` and whose duration equals `SessionDurationMinutes`.
 - The trainer may **extend** `ValidUntil` or **cancel** a ClientPackage. Cancelling is only allowed if it has no future scheduled appointments; a cancelled ClientPackage can no longer be used or extended. Extending requires a date later than the current `ValidUntil` (it may re-open an expired package); a ClientPackage without expiry cannot be extended.
 - Only **active** products can be sold, and not to **archived** clients.
@@ -140,16 +141,16 @@ Rules:
 | Field | Notes |
 |---|---|
 | `ClientId` | required |
-| `ClientPackageId` | optional. A manual payment can also be unrelated to a package |
+| `ClientPackageId` | optional. A manual payment can also be unrelated to a package. Must belong to the same client |
 | `OrderId` | set for Stripe payments |
-| `Amount` | `Money`, > 0, in `Practice.Currency` |
+| `Amount` | `Money`, > 0, max 999,999.99, in `Practice.Currency` |
 | `Method` | `Stripe`, `Cash`, `BankTransfer`, `Twint`, `Card`, `Other` (`Twint`/`Card` = paid on site, outside Stripe) |
-| `PaidAt` | date of payment (`DateOnly`), not in the future |
+| `PaidAt` | date of payment (`DateOnly`, practice time zone), not in the future and not before 2000-01-01 (typo guard) |
 | `RefundedAmount` | `Money`, default 0. Only for Stripe payments, updated from Stripe refund webhooks |
 | `Note` | optional, max 500 |
 
 Rules:
-- Payments are **immutable** once recorded. Corrections to manual payments are made by **voiding** them (`IsVoided`, `VoidReason`, `VoidedAt`) and recording a new payment. Voided payments do not count towards sums.
+- Payments are **immutable** once recorded. Corrections to manual payments are made by **voiding** them (`IsVoided`, `VoidReason`, `VoidedAt`) and recording a new payment. **(default)** A void reason is required (max 500). Voided payments do not count towards sums.
 - `Stripe` payments are created **only** by webhook fulfilment and cannot be voided in the app. Refunds happen in Stripe and are mirrored via `RefundedAmount`.
 - Clients see their own payments read-only.
 

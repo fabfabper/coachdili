@@ -25,7 +25,7 @@ If a value changes business behaviour and the trainer could reasonably want to c
 | `Practice.Name` | string | "CoachDili" | 1–100 chars |
 | `Practice.ContactEmail` | email | from seed config (`Seed:TrainerEmail`), else empty | valid email, or empty |
 | `Practice.TimeZone` | IANA tz id | `Europe/Zurich` | must exist in `TimeZoneInfo` |
-| `Practice.Currency` | ISO 4217 | `CHF` | one of `CHF`, `EUR`, `USD`, `GBP` (all supported by Stripe); **read-only once any product, order or payment exists** (`ICurrencyUsage`; checks products — orders and payments are added with M3-3/M3-6) |
+| `Practice.Currency` | ISO 4217 | `CHF` | one of `CHF`, `EUR`, `USD`, `GBP` (all supported by Stripe); **read-only once any product, order or payment exists** (`ICurrencyUsage`; checks products and payments — orders are added with M3-6) |
 | `Practice.DefaultLanguage` | `de`\|`en` | `de` | used for emails when the recipient's language is unknown |
 | `Scheduling.CancellationDeadlineHours` | int | 24 | 0–168 |
 | `Scheduling.MinBookingLeadTimeHours` | int | 24 | 0–168 |

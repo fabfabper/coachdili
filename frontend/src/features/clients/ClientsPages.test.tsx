@@ -26,6 +26,7 @@ function client(overrides: Partial<ClientDetails> = {}): ClientDetails {
     invitationStatus: 'NotInvited',
     invitedAt: null,
     createdAt: '2026-12-01T10:00:00Z',
+    outstandingAmount: { amount: 0, currency: 'CHF' },
     ...overrides,
   };
 }

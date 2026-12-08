@@ -47,6 +47,16 @@ ClientPackages — products sold to clients (trainer only, details in [domain.md
 | POST | `/api/trainer/client-packages/{id}/extend` | `{ validUntil, version }` → 204. Not later than the current date → 400 `ClientPackages.ValidUntilNotLater`; no expiry → 422 `ClientPackages.NoExpiry`; cancelled → 409 |
 | POST | `/api/trainer/client-packages/{id}/cancel` | `{ version }` → 204. Already cancelled → 409; future scheduled appointments → 422 `ClientPackages.HasFutureAppointments` |
 
+Payments — manual payments (trainer only, details in [domain.md](domain.md) §4.5):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/clients/{clientId}/payments` | Paged list (voided included), newest `paidAt` first |
+| POST | `/api/trainer/clients/{clientId}/payments` | `{ amount, method, paidAt, clientPackageId?, note? }` → 201 `{ id }`. `method` must not be `Stripe`. A `clientPackageId` of another client → 404 `ClientPackages.NotFound` |
+| POST | `/api/trainer/payments/{id}/void` | `{ reason }` → 204. Already voided → 409; Stripe payment → 422 `Payments.StripePaymentNotVoidable` |
+
+`ClientPackageDto` contains `paidAmount` and `outstandingAmount`; `GET /api/trainer/clients/{id}` contains the client's `outstandingAmount`.
+
 Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 
 | Method | Route | Purpose |

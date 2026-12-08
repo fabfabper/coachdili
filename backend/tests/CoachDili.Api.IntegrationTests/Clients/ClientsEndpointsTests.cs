@@ -8,6 +8,7 @@ using CoachDili.Api.IntegrationTests.TestUtilities;
 using CoachDili.Application.Abstractions.Paging;
 using CoachDili.Application.Clients.GetClientById;
 using CoachDili.Application.Clients.GetClients;
+using CoachDili.Application.Common;
 using CoachDili.Domain.Clients;
 using Shouldly;
 
@@ -40,7 +41,7 @@ public sealed class ClientsEndpointsTests(ApiFactory factory) : IntegrationTestB
         client.ShouldNotBeNull();
         client.ShouldBe(new ClientDetailsDto(
             id, "Anna", "Muster", "anna.muster@example.com", "+41 79 123 45 67", new DateOnly(1990, 5, 17), "de", "Knee",
-            ClientStatus.Active, InvitationStatus.NotInvited, InvitedAt: null, client.CreatedAt));
+            ClientStatus.Active, InvitationStatus.NotInvited, InvitedAt: null, client.CreatedAt, new MoneyDto(0m, "CHF")));
     }
 
     [Fact]

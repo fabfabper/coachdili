@@ -28,7 +28,7 @@ internal sealed class GetClientPackagesQueryHandler(IAppDbContext db, ISettingsP
             .OrderByDescending(p => p.SoldAt)
             .ThenByDescending(p => p.Id)
             .Take(MaxItems)
-            .Select(ClientPackageDto.Projection(settings.Today(clock.GetUtcNow())))
+            .Select(ClientPackageDto.Projection(settings.Today(clock.GetUtcNow()), db.Payments))
             .ToListAsync(cancellationToken);
 
         return items;

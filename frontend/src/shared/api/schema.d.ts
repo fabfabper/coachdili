@@ -388,6 +388,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer/clients/{clientId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClientPayments"];
+        put?: never;
+        post: operations["RecordPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/payments/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VoidPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainer/settings": {
         parameters: {
             query?: never;
@@ -439,6 +471,7 @@ export interface components {
             invitedAt: null | string;
             /** Format: date-time */
             createdAt: string;
+            outstandingAmount: components["schemas"]["MoneyDto"];
         };
         ClientListItemDto: {
             /** Format: uuid */
@@ -464,6 +497,8 @@ export interface components {
             /** Format: int32 */
             sessionDurationMinutes: number;
             price: components["schemas"]["MoneyDto"];
+            paidAmount: components["schemas"]["MoneyDto"];
+            outstandingAmount: components["schemas"]["MoneyDto"];
             source: components["schemas"]["ClientPackageSource"];
             /** Format: date-time */
             soldAt: string;
@@ -599,6 +634,38 @@ export interface components {
             /** Format: int32 */
             totalCount: number;
         };
+        PagedListOfPaymentDto: {
+            items: components["schemas"]["PaymentDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        PaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+            clientPackageName: null | string;
+            amount: components["schemas"]["MoneyDto"];
+            refundedAmount: components["schemas"]["MoneyDto"];
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date */
+            paidAt: string;
+            note: null | string;
+            isVoided: boolean;
+            voidReason: null | string;
+            /** Format: date-time */
+            voidedAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        PaymentMethod: "Stripe" | "Cash" | "BankTransfer" | "Twint" | "Card" | "Other";
         PaymentSettingsDto: {
             onlinePaymentsEnabled: boolean;
             /** Format: int32 */
@@ -627,6 +694,16 @@ export interface components {
             currency: string;
             onlinePaymentsEnabled: boolean;
             clientSelfBookingEnabled: boolean;
+        };
+        RecordPaymentRequest: {
+            /** Format: double */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date */
+            paidAt: string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+            note: null | string;
         };
         ResetPasswordRequest: {
             email: string;
@@ -692,6 +769,9 @@ export interface components {
             scheduling: components["schemas"]["SchedulingSettingsDto"];
             payments: components["schemas"]["PaymentSettingsDto"];
             notifications: components["schemas"]["NotificationSettingsDto"];
+        };
+        VoidPaymentRequest: {
+            reason: null | string;
         };
     };
     responses: never;
@@ -1346,6 +1426,81 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetClientPayments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfPaymentDto"];
+                };
+            };
+        };
+    };
+    RecordPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    VoidPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidPaymentRequest"];
+            };
+        };
         responses: {
             /** @description No Content */
             204: {

@@ -66,6 +66,10 @@ public sealed class ClientPackage : AggregateRoot<ClientPackageId>, IAuditable
 
     public bool IsCancelled => CancelledAt is not null;
 
+    /// <summary><c>Price − paid</c>; negative = overpaid (allowed, shown as a warning).</summary>
+    /// <param name="paid">Sum of the net amounts of the non-voided payments linked to this package.</param>
+    public Money OutstandingAmount(Money paid) => Price - paid;
+
     /// <summary>Trainer sale (payment is recorded separately, so the package may have an outstanding amount).</summary>
     /// <param name="price">Override of the product price (discount, 0 allowed); null = the product price.</param>
     /// <param name="validFrom">Start of validity; null = <paramref name="today"/>.</param>
