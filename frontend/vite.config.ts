@@ -20,6 +20,11 @@ export default defineConfig({
         // The ASP.NET Core development certificate is self-signed.
         secure: false,
       },
+      // Dev-only fake Stripe checkout page (Stripe:UseFakeGateway, docs/payments.md §8).
+      '/dev': {
+        target: 'https://localhost:7100',
+        secure: false,
+      },
     },
   },
   test: {

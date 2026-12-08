@@ -1,0 +1,68 @@
+{
+  "kind": {
+    "Package": "Package",
+    "SingleSession": "Single session"
+  },
+  "shop": {
+    "title": "Shop",
+    "intro": "Buy a package or a single session. Then you can book your appointments.",
+    "disabled": "Online purchases are currently not available. Please contact your trainer.",
+    "empty": "There are currently no products to buy online.",
+    "buy": "Buy",
+    "redirecting": "You are being redirected to the secure payment page …",
+    "redirectingShort": "Redirecting …",
+    "stripeNote": "You pay on Stripe's secure payment page (card, TWINT and more). We never see your card details.",
+    "myPackages": "My packages and payments"
+  },
+  "checkout": {
+    "successTitle": "Payment",
+    "paidTitle": "Thank you for your purchase",
+    "confirming": "Waiting for the payment to be confirmed …",
+    "stillProcessing": "Your payment is still being processed. This can take a moment – you will receive an email once it is confirmed.",
+    "paid": "Your payment for \"{{product}}\" has been received. You can find your credits under \"My packages\".",
+    "notPaid": {
+      "Expired": "The payment has expired. Nothing was charged.",
+      "Cancelled": "The payment was cancelled. Nothing was charged.",
+      "Failed": "The payment failed. Nothing was charged."
+    },
+    "missingOrder": "The link is incomplete. You can find your purchases under \"My packages\".",
+    "cancelledTitle": "Payment cancelled",
+    "cancelling": "Cancelling the payment …",
+    "cancelled": "You cancelled the payment. Nothing was charged.",
+    "alreadyClosed": "This order has already been completed or has expired. If you paid, you can find your credits under \"My packages\".",
+    "tryAgain": "Back to the shop",
+    "toMyPackages": "My packages",
+    "toShop": "Go to the shop"
+  },
+  "mine": {
+    "title": "My packages and payments",
+    "packages": "Packages and credits",
+    "noPackages": "You don't have any packages or single sessions yet.",
+    "status": {
+      "Active": "Active",
+      "Exhausted": "Used up",
+      "Expired": "Expired",
+      "Cancelled": "Cancelled"
+    },
+    "credits": "{{remaining}} of {{total}} sessions left",
+    "validUntil": "Valid until {{until}} · {{minutes}} min per session",
+    "noExpiry": "No expiry date · {{minutes}} min per session",
+    "outstanding": "Still to pay: {{amount}}",
+    "toShop": "Go to the shop",
+    "payments": "Payments",
+    "noPayments": "No payments yet.",
+    "method": {
+      "Stripe": "Online",
+      "Cash": "Cash",
+      "BankTransfer": "Bank transfer",
+      "Twint": "TWINT",
+      "Card": "Card",
+      "Other": "Other"
+    },
+    "refunded": "{{amount}} refunded",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}"
+  }
+}

@@ -26,6 +26,7 @@ function client(overrides: Partial<ClientDetails> = {}): ClientDetails {
     invitationStatus: 'NotInvited',
     invitedAt: null,
     createdAt: '2026-12-01T10:00:00Z',
+    outstandingAmount: { amount: 0, currency: 'CHF' },
     ...overrides,
   };
 }
@@ -50,6 +51,11 @@ function mockClientsApi(initial: ClientDetails[] = [client()], totalCount?: numb
     return found;
   };
   server.use(
+    // The detail page also shows packages and payments (covered by ClientDetailMoney.test.tsx).
+    http.get('/api/trainer/clients/:id/packages', () => HttpResponse.json([])),
+    http.get('/api/trainer/clients/:id/payments', () =>
+      HttpResponse.json({ items: [], page: 1, pageSize: 10, totalCount: 0 }),
+    ),
     http.get('/api/trainer/clients', ({ request }) => {
       const query = new URL(request.url).searchParams;
       listQueries.push(query);

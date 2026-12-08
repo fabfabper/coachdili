@@ -36,6 +36,13 @@ public sealed record PracticeSettingsDto(
     /// <summary>The calendar date of <paramref name="now"/> in the practice time zone.</summary>
     public DateOnly Today(DateTimeOffset now) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById(Practice.TimeZone)).DateTime);
+
+    /// <summary>The instant (in UTC) at which <paramref name="date"/> starts (local midnight) in the practice time zone.</summary>
+    public DateTimeOffset StartOfDay(DateOnly date)
+    {
+        var local = date.ToDateTime(TimeOnly.MinValue);
+        return new DateTimeOffset(local, TimeZoneInfo.FindSystemTimeZoneById(Practice.TimeZone).GetUtcOffset(local)).ToUniversalTime();
+    }
 }
 
 public sealed record PracticeInfoDto(string Name, string? ContactEmail, string TimeZone, string Currency, string DefaultLanguage);

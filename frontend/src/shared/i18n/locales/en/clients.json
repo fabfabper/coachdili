@@ -93,6 +93,8 @@
       "invited": "Invitation sent to {{email}}.",
       "archived": "Archived. Logging in is blocked.",
       "reactivated": "Reactivated."
-    }
+    },
+    "outstanding": "Amount outstanding: {{amount}}",
+    "overpaid": "Credit from overpayment: {{amount}}"
   }
 }

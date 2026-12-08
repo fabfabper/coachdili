@@ -1,12 +1,16 @@
 using CoachDili.Application.Abstractions.Settings;
+using CoachDili.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace CoachDili.Infrastructure.Settings;
 
 /// <summary>
-/// No products, orders or payments exist yet. M3 must extend this with queries over those tables
-/// (docs/settings.md: the currency is read-only once any of them exists).
+/// The currency is read-only once any product, order or payment exists (docs/settings.md).
 /// </summary>
-internal sealed class CurrencyUsage : ICurrencyUsage
+internal sealed class CurrencyUsage(AppDbContext db) : ICurrencyUsage
 {
-    public Task<bool> IsInUseAsync(CancellationToken cancellationToken) => Task.FromResult(false);
+    public async Task<bool> IsInUseAsync(CancellationToken cancellationToken) =>
+        await db.Packages.AnyAsync(cancellationToken)
+        || await db.Orders.AnyAsync(cancellationToken)
+        || await db.Payments.AnyAsync(cancellationToken);
 }

@@ -1,9 +1,12 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router';
+import { ClientPackagesSection } from '@/features/packages';
+import { ClientPaymentsSection } from '@/features/payments';
 import { usePublicSettings } from '@/features/settings';
 import { useErrorMessage } from '@/shared/i18n/useErrorMessage';
-import { formatDate, formatDateTime } from '@/shared/lib/format';
+import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format';
 import { telHref } from '@/shared/lib/phone';
 import { routePaths, trainerClientEditPath } from '@/shared/routing/routePaths';
 import { Alert } from '@/shared/ui/Alert';
@@ -15,6 +18,7 @@ import {
   useClient,
   useInviteClient,
   useReactivateClient,
+  clientKeys,
   type ClientDetails,
 } from './api';
 import { ClientBadges } from './ClientBadges';
@@ -63,6 +67,12 @@ function ClientDetail({ client }: { client: ClientDetails }) {
   const reactivate = useReactivateClient(client.id);
   const busy = invite.isPending || archive.isPending || reactivate.isPending;
   const archived = client.status === 'Archived';
+  const queryClient = useQueryClient();
+  const outstanding = client.outstandingAmount.amount;
+  // Sales and payments change the client's outstanding amount.
+  const refreshClient = () => {
+    void queryClient.invalidateQueries({ queryKey: clientKeys.detail(client.id) });
+  };
 
   const run = async (action: () => Promise<unknown>, done: Notice) => {
     setNotice(undefined);
@@ -79,6 +89,20 @@ function ClientDetail({ client }: { client: ClientDetails }) {
     <Page title={`${client.firstName} ${client.lastName}`}>
       <div className={styles.summary}>
         <ClientBadges status={client.status} invitationStatus={client.invitationStatus} />
+        {outstanding !== 0 && (
+          <p>
+            {outstanding > 0
+              ? t('detail.outstanding', {
+                  amount: formatMoney(client.outstandingAmount, i18n.language),
+                })
+              : t('detail.overpaid', {
+                  amount: formatMoney(
+                    { ...client.outstandingAmount, amount: -outstanding },
+                    i18n.language,
+                  ),
+                })}
+          </p>
+        )}
         {notice && (
           <Alert tone="info">{t(`detail.notices.${notice}`, { email: client.email })}</Alert>
         )}
@@ -109,6 +133,10 @@ function ClientDetail({ client }: { client: ClientDetails }) {
           </ButtonLink>
         </div>
       </section>
+
+      <ClientPackagesSection clientId={client.id} canSell={!archived} onChanged={refreshClient} />
+
+      <ClientPaymentsSection clientId={client.id} onChanged={refreshClient} />
 
       <section className={styles.section} aria-labelledby="client-notes">
         <h2 id="client-notes">{t('fields.trainerNotes')}</h2>

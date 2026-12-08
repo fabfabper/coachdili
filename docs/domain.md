@@ -69,16 +69,16 @@ One aggregate for packages and single sessions, distinguished by `Kind`.
 
 | Field | Notes |
 |---|---|
-| `Kind` | `Package` \| `SingleSession` |
-| `Name` | required, max 100, unique among active products |
+| `Kind` | `Package` \| `SingleSession`. Fixed at creation |
+| `Name` | required, max 100, unique (case-insensitive) among active products. Activating a product whose name is now used by another active product is rejected |
 | `Description` | optional, max 1000, shown in the client shop. **(later)** translated per language |
 | `SessionCount` | `SingleSession`: always 1. `Package`: 2–100 |
 | `SessionDurationMinutes` | 15–240, multiple of 15 |
-| `Price` | `Money` in `Practice.Currency`, > 0 |
-| `ValidityDays` | optional; null = no expiry. **(default)** UI suggests 180 for packages and 90 for single sessions |
-| `IsActive` | inactive products cannot be sold; existing ClientPackages are unaffected |
+| `Price` | `Money` in `Practice.Currency`, > 0, max 999,999.99 (Stripe Checkout limit), at most two decimal places |
+| `ValidityDays` | optional, 1–3650; null = no expiry. **(default)** UI suggests 180 for packages and 90 for single sessions |
+| `IsActive` | new products are active. Inactive products cannot be sold; existing ClientPackages are unaffected. Products are deactivated, never deleted |
 | `IsAvailableOnline` | if true, clients can buy it themselves through Stripe. If false, only the trainer can sell it |
-| `SortOrder` | display order in the shop |
+| `SortOrder` | 0–9999, display order in the shop and product list (ascending, then by name) |
 
 ### 4.3 ClientPackage
 Created when a product is **sold** to a client. There are two ways:
@@ -90,20 +90,25 @@ It copies (snapshots) `Kind`, `Name`, `SessionCount`, `SessionDurationMinutes` a
 | Field | Notes |
 |---|---|
 | `ClientId`, `PackageId` | |
-| snapshot fields | see above. For trainer sales, `Price` may be overridden (discount) |
+| snapshot fields | see above. For trainer sales, `Price` may be overridden (discount). **(default)** The override may be 0 (free of charge), max 999,999.99 |
 | `Source` | `TrainerSale` \| `OnlinePurchase` |
 | `OrderId` | set when `Source = OnlinePurchase` |
 | `SoldAt` | |
-| `ValidFrom`, `ValidUntil` | `ValidUntil = ValidFrom + ValidityDays` or null |
-| `Status` | derived: `Active`, `Exhausted` (no credits left), `Expired`, `Cancelled` |
+| `ValidFrom`, `ValidUntil` | Calendar dates (`DateOnly`) in `Practice.TimeZone`, both **inclusive**. `ValidFrom` defaults to today (the trainer may choose another date, also in the past or future). `ValidUntil = ValidFrom + ValidityDays` or null (never expires) |
+| `UsedCredits` | stored counter, see rules |
+| `CancelledAt` | set when cancelled |
+| `Version` | `xmin` concurrency token |
+| `Status` | derived, first match wins: `Cancelled`, `Exhausted` (no credits left), `Expired` (`ValidUntil` < today), else `Active` |
 
 Rules:
-- `UsedCredits` = number of linked appointments with status `Scheduled`, `Completed`, `LateCancelled` or `NoShow`. Scheduled appointments **reserve** a credit.
+- `UsedCredits` = number of linked appointments with status `Scheduled`, `Completed`, `LateCancelled` or `NoShow`. Scheduled appointments **reserve** a credit. It is **stored** on the ClientPackage and changed only by appointment transitions (reserve/release), so the `xmin` row version prevents two bookings from spending the same last credit.
 - `RemainingCredits = SessionCount − UsedCredits`, never negative.
-- `OutstandingAmount = Price − Sum(non-voided payments − refunds)`. Overpayment is allowed but shown as a warning.
+- `OutstandingAmount = Price − Sum(non-voided payments − refunds)` over the payments linked to the ClientPackage. Overpayment is allowed (negative amount) but shown as a warning.
+- **(default)** The outstanding amount of a **client** is the sum of the outstanding amounts of their ClientPackages that are **not cancelled**. Payments not linked to a ClientPackage do not reduce it.
 - A ClientPackage can only be used for appointments whose **start** is within `[ValidFrom, ValidUntil]` and whose duration equals `SessionDurationMinutes`.
-- The trainer may **extend** `ValidUntil` or **cancel** a ClientPackage. Cancelling is only allowed if it has no future scheduled appointments.
-- **(default)** A client may hold several active ClientPackages. Credits are used **soonest-expiring first**: packages with an expiry date first, ordered by `ValidUntil`; then packages without expiry, oldest `SoldAt` first. The client may also choose a specific one when booking.
+- The trainer may **extend** `ValidUntil` or **cancel** a ClientPackage. Cancelling is only allowed if it has no future scheduled appointments; a cancelled ClientPackage can no longer be used or extended. Extending requires a date later than the current `ValidUntil` (it may re-open an expired package); a ClientPackage without expiry cannot be extended.
+- Only **active** products can be sold, and not to **archived** clients.
+- **(default)** A client may hold several active ClientPackages. Credits are used **soonest-expiring first**: packages with an expiry date first, ordered by `ValidUntil`; then packages without expiry, oldest `SoldAt` first (ties: oldest `SoldAt`). Only packages that can cover the appointment (not cancelled, credit left, valid on the start date, matching duration) are considered. The client may also choose a specific one when booking.
 - **Refund policy:** when an appointment is cancelled in time (by the client before the deadline, or by the trainer at any time), the credit goes back to the ClientPackage. **No money is refunded automatically**, and this also applies to single sessions. The client rebooks within the validity, and the trainer can extend the validity if needed. Money refunds are an exception and are done by the trainer in the Stripe Dashboard (see [payments.md](payments.md) §6).
 
 ### 4.4 Order
@@ -113,6 +118,7 @@ An online purchase by a client. Represents one Stripe Checkout Session.
 |---|---|
 | `ClientId`, `PackageId` | the product must be active and `IsAvailableOnline` |
 | `Amount` | `Money`, snapshot of the product price at order time |
+| product snapshot | `Kind`, `ProductName`, `SessionCount`, `SessionDurationMinutes`, `ValidityDays` at order time; the ClientPackage is created from it |
 | `Purpose` | `BuyProduct` (package or single session to use later) \| `BookAndPay` (single session for a specific slot) |
 | `AppointmentId` | set when `Purpose = BookAndPay`; points to the appointment in status `PendingPayment` |
 | `Status` | `Pending`, `Paid`, `Expired`, `Cancelled`, `Failed` |
@@ -126,9 +132,14 @@ Pending ──► Paid       (Stripe webhook confirms payment) → creates Clien
 Pending ──► Expired    (Stripe session expired / ExpiresAt passed) → BookAndPay: releases slot hold
 Pending ──► Cancelled  (client returns via "cancel" URL or cancels in app) → expires the Stripe session; releases slot hold
 Pending ──► Failed     (async payment failed)
+Expired / Cancelled / Failed ──► Paid   (late payment confirmed by Stripe, see rules)
 ```
 Rules:
-- Fulfilment is **idempotent**: the same Stripe event processed twice must not create two ClientPackages.
+- Fulfilment is **idempotent**: the same Stripe event processed twice must not create two ClientPackages. An already `Paid` order is left unchanged; the database allows only one ClientPackage and one Payment per order.
+- Payment is accepted only if the confirmed amount **and currency** equal the order's `Amount`; otherwise the order stays as it is (`Orders.AmountMismatch`).
+- **(default)** A payment confirmed by Stripe after the order expired, was cancelled or failed is still fulfilled (the money has arrived). Later expiry/failure events for a `Paid` order change nothing.
+- The ClientPackage of an online purchase is valid from the **payment date** (practice time zone); `ValidUntil = payment date + ValidityDays`.
+- Cancelling an already cancelled order succeeds (idempotent); other non-pending orders cannot be cancelled.
 - A client may have at most one `Pending` `BookAndPay` order at a time. Starting a new one cancels the previous one.
 - **Late payment edge case:** payment succeeds although the hold has already been released, and the slot is now taken. The order still becomes `Paid` and the ClientPackage (1 credit) is created, but no appointment is confirmed. Client and trainer are notified so the client can rebook. If the slot is still free, the appointment is confirmed normally.
 
@@ -136,18 +147,18 @@ Rules:
 | Field | Notes |
 |---|---|
 | `ClientId` | required |
-| `ClientPackageId` | optional. A manual payment can also be unrelated to a package |
+| `ClientPackageId` | optional. A manual payment can also be unrelated to a package. Must belong to the same client |
 | `OrderId` | set for Stripe payments |
-| `Amount` | `Money`, > 0, in `Practice.Currency` |
+| `Amount` | `Money`, > 0, max 999,999.99, in `Practice.Currency` |
 | `Method` | `Stripe`, `Cash`, `BankTransfer`, `Twint`, `Card`, `Other` (`Twint`/`Card` = paid on site, outside Stripe) |
-| `PaidAt` | date of payment (`DateOnly`), not in the future |
+| `PaidAt` | date of payment (`DateOnly`, practice time zone), not in the future and not before 2000-01-01 (typo guard) |
 | `RefundedAmount` | `Money`, default 0. Only for Stripe payments, updated from Stripe refund webhooks |
 | `Note` | optional, max 500 |
 
 Rules:
-- Payments are **immutable** once recorded. Corrections to manual payments are made by **voiding** them (`IsVoided`, `VoidReason`, `VoidedAt`) and recording a new payment. Voided payments do not count towards sums.
+- Payments are **immutable** once recorded. Corrections to manual payments are made by **voiding** them (`IsVoided`, `VoidReason`, `VoidedAt`) and recording a new payment. **(default)** A void reason is required (max 500). Voided payments do not count towards sums.
 - `Stripe` payments are created **only** by webhook fulfilment and cannot be voided in the app. Refunds happen in Stripe and are mirrored via `RefundedAmount`.
-- Clients see their own payments read-only.
+- Clients see their own payments read-only. **(default)** Voided payments and payment notes are not shown to clients.
 
 ### 4.6 Appointment
 | Field | Notes |

@@ -14,8 +14,20 @@ export const routePaths = {
   /** Route pattern; build URLs with `trainerClientPath(id)`. */
   trainerClient: '/trainer/clients/:clientId',
   trainerClientEdit: '/trainer/clients/:clientId/edit',
+  trainerProducts: '/trainer/products',
+  trainerProductNew: '/trainer/products/new',
+  /** Route pattern; build URLs with `trainerProductEditPath(id)`. */
+  trainerProductEdit: '/trainer/products/:productId/edit',
+  trainerOrders: '/trainer/orders',
   clientHome: '/client',
   clientProfile: '/client/profile',
+  clientShop: '/client/shop',
+  /** Linked from the purchase confirmation email (backend `PurchaseConfirmationEmailTemplate`). */
+  clientPackages: '/client/packages',
+  /** Stripe success URL (backend `CheckoutUrls`): `?orderId=…`. */
+  checkoutSuccess: '/checkout/success',
+  /** Stripe cancel URL (backend `CheckoutUrls`): `?orderId=…`. */
+  checkoutCancelled: '/checkout/cancelled',
 } as const;
 
 export function trainerClientPath(clientId: string): string {
@@ -24,4 +36,8 @@ export function trainerClientPath(clientId: string): string {
 
 export function trainerClientEditPath(clientId: string): string {
   return routePaths.trainerClientEdit.replace(':clientId', encodeURIComponent(clientId));
+}
+
+export function trainerProductEditPath(productId: string): string {
+  return routePaths.trainerProductEdit.replace(':productId', encodeURIComponent(productId));
 }

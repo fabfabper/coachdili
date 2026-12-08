@@ -1,5 +1,8 @@
 using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Messaging;
+using CoachDili.Application.Abstractions.Settings;
+using CoachDili.Application.Common;
+using CoachDili.Application.Payments;
 using CoachDili.Domain.Abstractions;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Common;
@@ -7,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CoachDili.Application.Clients.GetClientById;
 
-internal sealed class GetClientByIdQueryHandler(IAppDbContext db) : IQueryHandler<GetClientByIdQuery, ClientDetailsDto>
+internal sealed class GetClientByIdQueryHandler(IAppDbContext db, ISettingsProvider settingsProvider) : IQueryHandler<GetClientByIdQuery, ClientDetailsDto>
 {
     public async Task<Result<ClientDetailsDto>> Handle(GetClientByIdQuery query, CancellationToken cancellationToken)
     {
@@ -27,9 +30,17 @@ internal sealed class GetClientByIdQueryHandler(IAppDbContext db) : IQueryHandle
                 c.Status,
                 c.InvitationStatus,
                 c.InvitedAt,
-                c.CreatedAt))
+                c.CreatedAt,
+                new MoneyDto(0m, string.Empty)))
             .SingleOrDefaultAsync(cancellationToken);
 
-        return client is null ? ClientErrors.NotFound(query.ClientId) : client;
+        if (client is null)
+        {
+            return ClientErrors.NotFound(query.ClientId);
+        }
+
+        var settings = await settingsProvider.GetAsync(cancellationToken);
+        var outstanding = await Outstanding.ForClientAsync(db, id, cancellationToken);
+        return client with { OutstandingAmount = new MoneyDto(outstanding, settings.Practice.Currency) };
     }
 }

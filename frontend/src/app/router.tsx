@@ -2,7 +2,10 @@ import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { authPages, RequireRole } from '@/features/auth';
 import { clientsPages } from '@/features/clients';
+import { packagesPages } from '@/features/packages';
+import { paymentsPages } from '@/features/payments';
 import { settingsPages } from '@/features/settings';
+import { shopPages } from '@/features/shop';
 import { InitialLoadingFallback } from './InitialLoadingFallback';
 import { ClientLayout } from './layouts/ClientLayout';
 import { PublicLayout } from './layouts/PublicLayout';
@@ -34,6 +37,10 @@ export const routes: RouteObject[] = [
               { path: routePaths.trainerClientNew, lazy: page(clientsPages.create) },
               { path: routePaths.trainerClient, lazy: page(clientsPages.detail) },
               { path: routePaths.trainerClientEdit, lazy: page(clientsPages.edit) },
+              { path: routePaths.trainerProducts, lazy: page(packagesPages.list) },
+              { path: routePaths.trainerProductNew, lazy: page(packagesPages.create) },
+              { path: routePaths.trainerProductEdit, lazy: page(packagesPages.edit) },
+              { path: routePaths.trainerOrders, lazy: page(paymentsPages.orders) },
               { path: routePaths.trainerSettings, lazy: page(settingsPages.settings) },
             ],
           },
@@ -47,6 +54,10 @@ export const routes: RouteObject[] = [
             children: [
               { path: routePaths.clientHome, lazy: page(() => import('./pages/ClientHomePage')) },
               { path: routePaths.clientProfile, lazy: page(settingsPages.profile) },
+              { path: routePaths.clientShop, lazy: page(shopPages.shop) },
+              { path: routePaths.clientPackages, lazy: page(shopPages.myPackages) },
+              { path: routePaths.checkoutSuccess, lazy: page(shopPages.checkoutSuccess) },
+              { path: routePaths.checkoutCancelled, lazy: page(shopPages.checkoutCancelled) },
             ],
           },
         ],

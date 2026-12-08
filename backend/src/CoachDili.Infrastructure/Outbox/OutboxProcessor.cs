@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CoachDili.Infrastructure.Email;
+using CoachDili.Infrastructure.Jobs;
 using CoachDili.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -16,8 +17,10 @@ internal sealed partial class OutboxProcessor(
     IEmailTransport emailTransport,
     TimeProvider clock,
     IOptions<OutboxOptions> options,
-    ILogger<OutboxProcessor> logger)
+    ILogger<OutboxProcessor> logger) : IBatchProcessor
 {
+    public int BatchSize => options.Value.BatchSize;
+
     /// <summary>Processes one batch of due messages and returns how many were claimed.</summary>
     public async Task<int> ProcessOnceAsync(CancellationToken cancellationToken)
     {

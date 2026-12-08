@@ -16,7 +16,7 @@
 | `/api/trainer` | role Trainer | `GET /api/trainer/clients`, `POST /api/trainer/clients/{id}/archive` |
 | `/api/me` | role Client (own data) | `GET /api/me/appointments`, `POST /api/me/appointments` |
 | `/api/public` | anonymous (rare) | `GET /api/public/settings` (practice name, languages) |
-| `/api/webhooks` | anonymous, **signature-verified** | `POST /api/webhooks/stripe` — no antiforgery, raw body |
+| `/api/webhooks` | anonymous, **signature-verified** | `POST /api/webhooks/stripe` — no antiforgery, raw body; 200 (also for duplicates), 400 `Payments.WebhookSignatureInvalid` / `Payments.WebhookPayloadInvalid`, 503 if not configured ([payments.md](payments.md) §4) |
 
 Client management (trainer only, details in [domain.md](domain.md) §4.1):
 
@@ -28,23 +28,54 @@ Client management (trainer only, details in [domain.md](domain.md) §4.1):
 | POST | `/api/trainer/clients/{id}/archive`, `/reactivate` | 204; repeating the transition → 409. Archiving blocks the login, reactivating lifts the block |
 | POST | `/api/trainer/clients/{id}/invite` | 204; sends (or re-sends) the invitation email. 409 `Clients.Archived`, `Clients.InvitationAlreadyAccepted` or `Clients.EmailUsedByAnotherAccount` (e.g. the trainer's email) |
 
+Products — packages and single sessions (trainer only, details in [domain.md](domain.md) §4.2):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/packages` | All products (not paged; small catalog), ordered by `sortOrder`, then name. `status=All` (default) \| `Active` \| `Inactive`. `price` is `{ amount, currency }` |
+| POST | `/api/trainer/packages` | `{ kind, name, description, sessionCount, sessionDurationMinutes, price, validityDays, isAvailableOnline, sortOrder }` → 201 `{ id }`. `price` is the amount in `Practice.Currency`. New products are active. Name used by another active product (case-insensitive) → 409 `Packages.NameAlreadyInUse` |
+| GET / PUT | `/api/trainer/packages/{id}` | Details / full update (204) of the same fields except `kind` (fixed at creation) |
+| POST | `/api/trainer/packages/{id}/activate`, `/deactivate` | 204; repeating the transition → 409 (`Packages.AlreadyActive` / `Packages.AlreadyInactive`). Activating → 409 `Packages.NameAlreadyInUse` if another active product has the name |
+
+ClientPackages — products sold to clients (trainer only, details in [domain.md](domain.md) §4.3):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/clients/{clientId}/packages` | All ClientPackages of the client (not paged), newest sale first, with `usedCredits`, `remainingCredits`, derived `status` and `version` |
+| POST | `/api/trainer/clients/{clientId}/packages` | Trainer sale `{ packageId, price?, validFrom? }` → 201 `{ id }` (Location `/api/trainer/client-packages/{id}`). `price` overrides the product price; `validFrom` defaults to today. Inactive product → 422 `Packages.Inactive`; archived client → 409 `Clients.Archived` |
+| GET | `/api/trainer/client-packages/{id}` | Details |
+| POST | `/api/trainer/client-packages/{id}/extend` | `{ validUntil, version }` → 204. Not later than the current date → 400 `ClientPackages.ValidUntilNotLater`; no expiry → 422 `ClientPackages.NoExpiry`; cancelled → 409 |
+| POST | `/api/trainer/client-packages/{id}/cancel` | `{ version }` → 204. Already cancelled → 409; future scheduled appointments → 422 `ClientPackages.HasFutureAppointments` |
+
+Payments — manual payments (trainer only, details in [domain.md](domain.md) §4.5):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/clients/{clientId}/payments` | Paged list (voided included), newest `paidAt` first |
+| POST | `/api/trainer/clients/{clientId}/payments` | `{ amount, method, paidAt, clientPackageId?, note? }` → 201 `{ id }`. `method` must not be `Stripe`. A `clientPackageId` of another client → 404 `ClientPackages.NotFound` |
+| POST | `/api/trainer/payments/{id}/void` | `{ reason }` → 204. Already voided → 409; Stripe payment → 422 `Payments.StripePaymentNotVoidable` |
+
+`ClientPackageDto` contains `paidAmount` and `outstandingAmount`; `GET /api/trainer/clients/{id}` contains the client's `outstandingAmount`.
+
 Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/api/me/profile` | `{ firstName, lastName, email, phone, preferredLanguage }` (never trainer notes); 404 `Clients.NotFound` if the login has no client |
 | PUT | `/api/me/profile` | `{ phone, preferredLanguage }` → 204. Name and email are changed by the trainer only |
+| GET | `/api/me/packages` | Own ClientPackages (not paged, cancelled included), newest sale first: credits, validity, derived `status`, `price`, `paidAmount`, `outstandingAmount`. No `version` |
+| GET | `/api/me/payments` | Own payments, paged, newest `paidAt` first. **Voided payments are not shown** (they are corrections) and the trainer's `note` is never returned |
 
 Payment and settings endpoints (details in [payments.md](payments.md), [settings.md](settings.md)):
 
 | Method | Route | Purpose |
 |---|---|---|
-| GET | `/api/me/shop` | Products the client can buy online (active + `IsAvailableOnline`) |
-| POST | `/api/me/orders` | `{ packageId }` → 201 `{ orderId, checkoutUrl }` (buy package / single session) |
+| GET | `/api/me/shop` | Products the client can buy online (active + `IsAvailableOnline`), in `sortOrder`. 409 `Orders.OnlinePaymentsDisabled` while online payments are off |
+| POST | `/api/me/orders` | `{ packageId }` → 201 `{ orderId, checkoutUrl }` (buy package / single session). 409 online payments off, 422 `Orders.ProductNotAvailable`, 404 `Packages.NotFound`, 503 `Payments.ProviderUnavailable` |
 | POST | `/api/me/appointments/checkout` | `{ packageId, start }` → 201 `{ orderId, appointmentId, checkoutUrl }` (book & pay single session) |
-| GET | `/api/me/orders/{id}` | Order status (polled by the checkout success page) |
-| POST | `/api/me/orders/{id}/cancel` | Cancel pending order, release slot hold |
-| GET | `/api/trainer/orders` | Online orders (filter by status/client/date) |
+| GET | `/api/me/orders/{id}` | Order status (polled by the checkout success page): `{ id, purpose, productName, amount, status, createdAt, expiresAt, paidAt, clientPackageId }`. Other clients' orders → 404 |
+| POST | `/api/me/orders/{id}/cancel` | Cancel pending order, release slot hold → 204 (also when already cancelled); 409 `Orders.NotPending` if paid/expired/failed or no longer open at Stripe |
+| GET | `/api/trainer/orders` | Online orders, paged, newest first, with client name. Filters `status`, `clientId`, `from`/`to` (order date in the practice time zone, inclusive; `from > to` → 400) |
 | GET / PUT | `/api/trainer/settings` | Read / update practice settings (with `version`) |
 
 - Plural nouns for collections, kebab-case for multi-word segments (`/client-packages`).

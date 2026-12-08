@@ -25,9 +25,9 @@ frontend/
     features/
       auth/                  api.ts, roles.ts, RequireRole.tsx, LogoutButton.tsx, Login/ForgotPassword/ResetPassword/Invitation pages
       clients/               (trainer) list (search/status/page in the URL), detail (invite, archive/reactivate), create/edit form
-      packages/              (trainer) package templates, sell package
-      payments/              (trainer) record/void payments, online orders list
-      shop/                  (client) buy packages & single sessions, checkout success/cancelled pages
+      packages/              (trainer) products (`/trainer/products`, create/edit, activate/deactivate); on the client detail page: `ClientPackagesSection` (sell, credits/validity/outstanding, extend, cancel)
+      payments/              (trainer) on the client detail page: `ClientPaymentsSection` (record/void); online orders list (`/trainer/orders`)
+      shop/                  (client) shop (`/client/shop`), checkout success/cancelled pages (`/checkout/*`), my packages & payments (`/client/packages`, linked from the purchase email)
       appointments/          (trainer) calendar, (client) my appointments
       booking/               (client) slot selection & booking (with credit, or book & pay)
       settings/              (trainer) practice settings admin, availability, time off; (client) profile (`/client/profile`)
@@ -41,7 +41,7 @@ frontend/
 ```
 
 Rules:
-- A feature may import from `shared/` and from its own folder. **Cross-feature imports** only via the feature's `index.ts` public API. (Enforced with ESLint `import/no-restricted-paths` / boundaries.)
+- A feature may import from `shared/` and from its own folder. **Cross-feature imports** only via the feature's `index.ts` public API, and without cycles (e.g. `clients` → `packages`/`payments`, `payments` → `packages`; sections report changes through an `onChanged` callback instead of importing the caller's query keys). (Enforced with ESLint `import/no-restricted-paths` / boundaries.)
 - `shared/` must not import from `features/` or `app/`.
 - One component per file, `PascalCase.tsx`; hooks `useSomething.ts`; no default exports except route modules (`lazy`, file name `*Page.tsx`).
 - Imports across top-level folders use the `@/` alias (`@/shared/ui/Page`).
@@ -94,15 +94,15 @@ Rules:
 - Namespaces per feature: `locales/de/clients.json`, `locales/en/clients.json`, plus `common.json` and `errors.json` (keys = backend error codes, e.g. `"Appointments.Overlap": "Dieser Termin überschneidet sich …"`).
 - **No hard-coded user-facing strings** in components (ESLint `i18next/no-literal-string` in JSX).
 - Language resolution: user preference from `/api/auth/me` → `?lang=` → `localStorage` (`coachdili.language`) → browser → `de`. `<html lang>` follows the active language. The `LanguageSwitcher` in the header changes the language (remembered in `localStorage`); the user's preference from `/me` is applied by `RequireRole`. Clients save their `PreferredLanguage` on the profile page (`PUT /api/me/profile`), which also switches the UI language; the header switcher itself does not save it.
-- Format money/dates with `Intl` using the active locale (`de-CH` / `en-GB` **(default)**).
+- Format money/dates with `Intl` using the active locale (`de-CH` / `en-GB` **(default)**): `formatMoney` (shared/lib/format) shows the currency code (`CHF 1’200.00`) and always uses `’` as Swiss thousands separator (ICU versions differ). Dates without time (`yyyy-MM-dd`) use `formatDate`; "today" in the practice time zone comes from `todayIn(timeZone)`.
 - German UI uses Swiss conventions where relevant (`ss` instead of `ß`, `CHF 120.00`) **(default)**.
 
 ## 6. Payments & settings in the UI
-- **Stripe Checkout is a redirect.** Do not add Stripe.js, `@stripe/*` packages or card inputs. After `POST …/orders` or `…/appointments/checkout`, set `window.location.href = checkoutUrl`.
-- `/checkout/success?orderId=…` polls `GET /api/me/orders/{id}` with TanStack Query `refetchInterval` (every 2 s, max ~30 s) until `Paid`. Then it invalidates the packages and appointments queries. Never treat the redirect itself as proof of payment.
-- `/checkout/cancelled?orderId=…` calls `POST /api/me/orders/{id}/cancel` and offers to retry.
+- **Stripe Checkout is a redirect.** Do not add Stripe.js, `@stripe/*` packages or card inputs. After `POST …/orders` or `…/appointments/checkout`, call `redirectTo(checkoutUrl)` (shared/lib/redirect, mockable in tests). With `Stripe:UseFakeGateway` the URL is the dev page `/dev/fake-checkout` (proxied by Vite).
+- `/checkout/success?orderId=…` polls `GET /api/me/orders/{id}` with TanStack Query `refetchInterval` (every 2 s, max ~30 s) until `Paid`. Then it invalidates the packages and payments (later also appointments) queries. After 30 s it stops and says the payment is still being processed (the client gets an email once it is confirmed). Expired/cancelled/failed orders show that nothing was charged. Never treat the redirect itself as proof of payment.
+- `/checkout/cancelled?orderId=…` calls `POST /api/me/orders/{id}/cancel` once and offers to go back to the shop. `409 Orders.NotPending` (already paid or expired) is explained, pointing to "My packages".
 - Book & pay shows the hold duration ("Slot reserved for 30 minutes") using the value from the API response or public settings.
-- Feature flags come from `GET /api/public/settings` (`onlinePaymentsEnabled`, `clientSelfBookingEnabled`). Hide the shop or booking UI accordingly. The server enforces them anyway.
+- Feature flags come from `GET /api/public/settings` (`onlinePaymentsEnabled`, `clientSelfBookingEnabled`). Hide the shop or booking UI accordingly (the shop nav entry and links disappear; `/client/shop` shows a notice). The server enforces them anyway.
 - Do not hard-code business values (deadlines, lead times, currency) in the UI. Read them from settings and show them in help texts, e.g. "Free cancellation up to {{hours}} h before".
 - Trainer settings page (`/trainer/settings`, `features/settings`): one form with `FormSection`s (Practice, Appointments, Payments, Notifications), a help text per field (with the allowed range), zod schema mirroring [settings.md](settings.md) §3 ranges, `version` sent back on save. After saving, a notice says changes apply to future bookings only. 409 → "settings changed elsewhere" + reload button. The form is keyed by `version`, so it restarts from stored values after a save or reload; use `mutateAsync` there (mutate() callbacks are dropped when the component unmounts). The currency select is disabled when `currencyLocked`. `Notifications.ReminderHoursBefore` is not shown yet and is sent back unchanged.
 - Public settings (`GET /api/public/settings`, `usePublicSettings`) are prefetched when the app starts; the header shows the practice name.

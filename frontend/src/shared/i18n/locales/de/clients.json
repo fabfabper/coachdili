@@ -93,6 +93,8 @@
       "invited": "Einladung an {{email}} gesendet.",
       "archived": "Archiviert. Die Anmeldung ist gesperrt.",
       "reactivated": "Reaktiviert."
-    }
+    },
+    "outstanding": "Offener Betrag: {{amount}}",
+    "overpaid": "Guthaben aus Überzahlung: {{amount}}"
   }
 }

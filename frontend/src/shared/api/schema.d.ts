@@ -132,6 +132,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer/clients/{clientId}/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClientPackages"];
+        put?: never;
+        post: operations["SellPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/client-packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClientPackageById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/client-packages/{id}/extend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExtendClientPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/client-packages/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelClientPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainer/clients": {
         parameters: {
             query?: never;
@@ -244,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/webhooks/stripe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StripeWebhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/profile": {
         parameters: {
             query?: never;
@@ -254,6 +334,214 @@ export interface paths {
         get: operations["GetMyProfile"];
         put: operations["UpdateMyProfile"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyPackages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/shop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetShop"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CreateOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMyOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CancelMyOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPackages"];
+        put?: never;
+        post: operations["CreatePackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPackageById"];
+        put: operations["UpdatePackage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/packages/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivatePackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/packages/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivatePackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/clients/{clientId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetClientPayments"];
+        put?: never;
+        post: operations["RecordPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/payments/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["VoidPayment"];
         delete?: never;
         options?: never;
         head?: never;
@@ -286,6 +574,10 @@ export interface components {
             token: string;
             password: string;
         };
+        CancelClientPackageRequest: {
+            /** Format: uint32 */
+            version: number;
+        };
         ChangePasswordRequest: {
             currentPassword: string;
             newPassword: string;
@@ -307,6 +599,7 @@ export interface components {
             invitedAt: null | string;
             /** Format: date-time */
             createdAt: string;
+            outstandingAmount: components["schemas"]["MoneyDto"];
         };
         ClientListItemDto: {
             /** Format: uuid */
@@ -318,6 +611,43 @@ export interface components {
             status: components["schemas"]["ClientStatus"];
             invitationStatus: components["schemas"]["InvitationStatus"];
         };
+        ClientPackageDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            /** Format: uuid */
+            packageId: string;
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            price: components["schemas"]["MoneyDto"];
+            paidAmount: components["schemas"]["MoneyDto"];
+            outstandingAmount: components["schemas"]["MoneyDto"];
+            source: components["schemas"]["ClientPackageSource"];
+            /** Format: date-time */
+            soldAt: string;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: int32 */
+            usedCredits: number;
+            /** Format: int32 */
+            remainingCredits: number;
+            status: components["schemas"]["ClientPackageStatus"];
+            /** Format: date-time */
+            cancelledAt: null | string;
+            /** Format: uint32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        ClientPackageSource: "TrainerSale" | "OnlinePurchase";
+        /** @enum {unknown} */
+        ClientPackageStatus: "Active" | "Exhausted" | "Expired" | "Cancelled";
         /** @enum {unknown} */
         ClientStatus: "Active" | "Archived";
         /** @enum {unknown} */
@@ -332,6 +662,32 @@ export interface components {
             preferredLanguage: null | string;
             trainerNotes: null | string;
         };
+        CreateOrderRequest: {
+            /** Format: uuid */
+            packageId: string;
+        };
+        CreateOrderResponse: {
+            /** Format: uuid */
+            orderId: string;
+            /** Format: uri */
+            checkoutUrl: string;
+        };
+        CreatePackageRequest: {
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            description: null | string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            /** Format: double */
+            price: number;
+            /** Format: int32 */
+            validityDays: null | number;
+            isAvailableOnline: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+        };
         CurrentUserDto: {
             /** Format: uuid */
             userId: string;
@@ -341,6 +697,12 @@ export interface components {
             clientId: null | string;
             displayName: string;
             language: null | string;
+        };
+        ExtendClientPackageRequest: {
+            /** Format: date */
+            validUntil: string;
+            /** Format: uint32 */
+            version: number;
         };
         ForgotPasswordRequest: {
             email: string;
@@ -360,6 +722,63 @@ export interface components {
             password: string;
             rememberMe: boolean;
         };
+        MoneyDto: {
+            /** Format: double */
+            amount: number;
+            currency: string;
+        };
+        MyOrderDto: {
+            /** Format: uuid */
+            id: string;
+            purpose: components["schemas"]["OrderPurpose"];
+            productName: string;
+            amount: components["schemas"]["MoneyDto"];
+            status: components["schemas"]["OrderStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            paidAt: null | string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+        };
+        MyPackageDto: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            /** Format: date */
+            validFrom: string;
+            /** Format: date */
+            validUntil: null | string;
+            /** Format: int32 */
+            usedCredits: number;
+            /** Format: int32 */
+            remainingCredits: number;
+            status: components["schemas"]["ClientPackageStatus"];
+            price: components["schemas"]["MoneyDto"];
+            paidAmount: components["schemas"]["MoneyDto"];
+            outstandingAmount: components["schemas"]["MoneyDto"];
+            /** Format: date-time */
+            soldAt: string;
+        };
+        MyPaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+            clientPackageName: null | string;
+            amount: components["schemas"]["MoneyDto"];
+            refundedAmount: components["schemas"]["MoneyDto"];
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date */
+            paidAt: string;
+        };
         MyProfileDto: {
             firstName: string;
             lastName: string;
@@ -372,6 +791,52 @@ export interface components {
             /** Format: int32 */
             reminderHoursBefore: null | number;
         };
+        OrderListItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            clientFirstName: string;
+            clientLastName: string;
+            purpose: components["schemas"]["OrderPurpose"];
+            productName: string;
+            amount: components["schemas"]["MoneyDto"];
+            status: components["schemas"]["OrderStatus"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            paidAt: null | string;
+        };
+        /** @enum {unknown} */
+        OrderPurpose: "BuyProduct" | "BookAndPay";
+        /** @enum {unknown} */
+        OrderStatus: "Pending" | "Paid" | "Expired" | "Cancelled" | "Failed";
+        PackageDto: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            description: null | string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            price: components["schemas"]["MoneyDto"];
+            /** Format: int32 */
+            validityDays: null | number;
+            isActive: boolean;
+            isAvailableOnline: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        PackageKind: "Package" | "SingleSession";
+        /** @enum {unknown} */
+        PackageStatusFilter: "All" | "Active" | "Inactive" | null;
         PagedListOfClientListItemDto: {
             items: components["schemas"]["ClientListItemDto"][];
             /** Format: int32 */
@@ -381,6 +846,56 @@ export interface components {
             /** Format: int32 */
             totalCount: number;
         };
+        PagedListOfMyPaymentDto: {
+            items: components["schemas"]["MyPaymentDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        PagedListOfOrderListItemDto: {
+            items: components["schemas"]["OrderListItemDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        PagedListOfPaymentDto: {
+            items: components["schemas"]["PaymentDto"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        PaymentDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+            clientPackageName: null | string;
+            amount: components["schemas"]["MoneyDto"];
+            refundedAmount: components["schemas"]["MoneyDto"];
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date */
+            paidAt: string;
+            note: null | string;
+            isVoided: boolean;
+            voidReason: null | string;
+            /** Format: date-time */
+            voidedAt: null | string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        PaymentMethod: "Stripe" | "Cash" | "BankTransfer" | "Twint" | "Card" | "Other";
         PaymentSettingsDto: {
             onlinePaymentsEnabled: boolean;
             /** Format: int32 */
@@ -410,6 +925,16 @@ export interface components {
             onlinePaymentsEnabled: boolean;
             clientSelfBookingEnabled: boolean;
         };
+        RecordPaymentRequest: {
+            /** Format: double */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date */
+            paidAt: string;
+            /** Format: uuid */
+            clientPackageId: null | string;
+            note: null | string;
+        };
         ResetPasswordRequest: {
             email: string;
             token: string;
@@ -430,6 +955,28 @@ export interface components {
             maxOpenBookingsPerClient: number;
             clientSelfBookingEnabled: boolean;
         };
+        SellPackageRequest: {
+            /** Format: uuid */
+            packageId: string;
+            /** Format: double */
+            price: null | number;
+            /** Format: date */
+            validFrom: null | string;
+        };
+        ShopItemDto: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            description: null | string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            price: components["schemas"]["MoneyDto"];
+            /** Format: int32 */
+            validityDays: null | number;
+        };
         UpdateClientRequest: {
             firstName: string;
             lastName: string;
@@ -444,6 +991,21 @@ export interface components {
             phone: null | string;
             preferredLanguage: string;
         };
+        UpdatePackageRequest: {
+            name: string;
+            description: null | string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            /** Format: double */
+            price: number;
+            /** Format: int32 */
+            validityDays: null | number;
+            isAvailableOnline: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+        };
         UpdatePracticeSettingsRequest: {
             /** Format: uint32 */
             version: number;
@@ -451,6 +1013,9 @@ export interface components {
             scheduling: components["schemas"]["SchedulingSettingsDto"];
             payments: components["schemas"]["PaymentSettingsDto"];
             notifications: components["schemas"]["NotificationSettingsDto"];
+        };
+        VoidPaymentRequest: {
+            reason: null | string;
         };
     };
     responses: never;
@@ -615,6 +1180,124 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetClientPackages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientPackageDto"][];
+                };
+            };
+        };
+    };
+    SellPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SellPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    GetClientPackageById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientPackageDto"];
+                };
+            };
+        };
+    };
+    ExtendClientPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtendClientPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CancelClientPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelClientPackageRequest"];
             };
         };
         responses: {
@@ -823,6 +1506,24 @@ export interface operations {
             };
         };
     };
+    StripeWebhook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     GetMyProfile: {
         parameters: {
             query?: never;
@@ -853,6 +1554,369 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateMyProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetMyPackages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPackageDto"][];
+                };
+            };
+        };
+    };
+    GetMyPayments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfMyPaymentDto"];
+                };
+            };
+        };
+    };
+    GetShop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopItemDto"][];
+                };
+            };
+        };
+    };
+    CreateOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateOrderRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateOrderResponse"];
+                };
+            };
+        };
+    };
+    GetMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyOrderDto"];
+                };
+            };
+        };
+    };
+    CancelMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetOrders: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["OrderStatus"];
+                clientId?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfOrderListItemDto"];
+                };
+            };
+        };
+    };
+    GetPackages: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PackageStatusFilter"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageDto"][];
+                };
+            };
+        };
+    };
+    CreatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePackageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    GetPackageById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageDto"];
+                };
+            };
+        };
+    };
+    UpdatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePackageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ActivatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeactivatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetClientPayments: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedListOfPaymentDto"];
+                };
+            };
+        };
+    };
+    RecordPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    VoidPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidPaymentRequest"];
             };
         };
         responses: {

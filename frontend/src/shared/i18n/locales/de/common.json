@@ -8,7 +8,11 @@
     "clientArea": "Kunden-Bereich",
     "settings": "Einstellungen",
     "clients": "Kunden",
-    "profile": "Profil"
+    "profile": "Profil",
+    "products": "Angebote",
+    "orders": "Bestellungen",
+    "shop": "Shop",
+    "myPackages": "Meine Abos"
   },
   "home": {
     "title": "Willkommen bei CoachDili",
@@ -21,7 +25,7 @@
   },
   "clientHome": {
     "title": "Mein Bereich",
-    "intro": "Hier siehst du bald deine Termine, Guthaben und Zahlungen."
+    "intro": "Kaufe Abos und Einzeltrainings und sieh dein Guthaben und deine Zahlungen. Die Terminbuchung folgt bald."
   },
   "notFound": {
     "title": "Seite nicht gefunden",
