@@ -7,7 +7,9 @@ using CoachDili.Application.Settings.GetPracticeSettings;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Common;
 using CoachDili.Domain.Packages;
+using CoachDili.Infrastructure.Email;
 using CoachDili.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
@@ -36,13 +38,19 @@ public abstract class SchedulingTestBase(ApiFactory factory) : IntegrationTestBa
 
     /// <summary>
     /// Settings from <see cref="PracticeSettingsRequestBuilder"/> (lead time 6 h, horizon 60 days, buffer 10 min,
-    /// 30-minute grid) and availability 08:00–12:00 every day. Returns the signed-in trainer.
+    /// 30-minute grid, contact email info@dili.test, language de) and availability 08:00–12:00 every day.
+    /// Returns the signed-in trainer.
     /// </summary>
-    protected async Task<TestUser> SetUpPracticeAsync(Func<SchedulingSettingsDto, SchedulingSettingsDto>? scheduling = null)
+    protected async Task<TestUser> SetUpPracticeAsync(
+        Func<SchedulingSettingsDto, SchedulingSettingsDto>? scheduling = null,
+        bool notifyTrainer = true)
     {
         var trainer = await SignInAsTrainerAsync();
         var settings = await trainer.Http.GetFromJsonAsync<PracticeSettingsDetailsDto>("/api/trainer/settings", CancellationToken);
-        var request = new PracticeSettingsRequestBuilder().WithScheduling(scheduling ?? (s => s)).Build(settings!.Version);
+        var request = new PracticeSettingsRequestBuilder()
+            .WithScheduling(scheduling ?? (s => s))
+            .WithNotifications(n => n with { NotifyTrainerOnClientBooking = notifyTrainer })
+            .Build(settings!.Version);
         (await trainer.Http.PutAsJsonAsync("/api/trainer/settings", request, CancellationToken)).StatusCode.ShouldBe(HttpStatusCode.OK);
 
         var availability = await trainer.Http.GetFromJsonAsync<JsonElement>("/api/trainer/availability", CancellationToken);
@@ -80,6 +88,13 @@ public abstract class SchedulingTestBase(ApiFactory factory) : IntegrationTestBa
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await change(db);
         await db.SaveChangesAsync(CancellationToken);
+    }
+
+    /// <summary>Emails waiting in the outbox, oldest first.</summary>
+    private protected async Task<List<EmailPayload>> QueuedEmailsAsync()
+    {
+        var payloads = await ReadAsync(db => db.OutboxMessages.OrderBy(m => m.CreatedAt).ThenBy(m => m.Id).Select(m => m.Payload).ToListAsync(CancellationToken));
+        return [.. payloads.Select(p => JsonSerializer.Deserialize<EmailPayload>(p)!)];
     }
 
     protected async Task<T> ReadAsync<T>(Func<AppDbContext, Task<T>> read)

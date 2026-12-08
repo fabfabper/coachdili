@@ -29,5 +29,11 @@ public sealed class PracticeSettingsRequestBuilder
         return this;
     }
 
+    public PracticeSettingsRequestBuilder WithNotifications(Func<NotificationSettingsDto, NotificationSettingsDto> change)
+    {
+        _notifications = change(_notifications);
+        return this;
+    }
+
     public UpdatePracticeSettingsRequest Build(uint version) => new(version, _practice, _scheduling, _payments, _notifications);
 }

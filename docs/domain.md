@@ -227,9 +227,10 @@ All thresholds above, plus the practice name, time zone, currency and default la
 Sent in the client's `PreferredLanguage` via the outbox:
 - Invitation (link valid 7 days)
 - Password reset
-- Appointment booked / cancelled. Sent to the client; when the client booked or cancelled, also sent to the trainer.
-- Purchase confirmation (online order paid). Stripe's own receipt email is optional and is configured in the Stripe Dashboard.
+- Appointment booked / cancelled (in time: credit back; late: credit used; by the trainer: with the reason). Sent to the client; when the client booked or cancelled, also sent to the trainer if `Notifications.NotifyTrainerOnClientBooking` is on. Book & pay sends the booking email once the payment is confirmed. **(default)** No emails for appointments that have already started (trainer bookkeeping) or for archived clients (archiving cancels their appointments silently).
+- Purchase confirmation (online order paid; not for book & pay, which gets the booking email). Stripe's own receipt email is optional and is configured in the Stripe Dashboard.
 - Late payment edge case (§4.4), sent to client and trainer
+- Trainer emails go to `Practice.ContactEmail` (none if it is empty) in `Practice.DefaultLanguage`.
 - **(later)** Reminder `Notifications.ReminderHoursBefore` hours before the appointment
 - **(later)** Package almost used up (1 credit left) / about to expire (14 days)
 

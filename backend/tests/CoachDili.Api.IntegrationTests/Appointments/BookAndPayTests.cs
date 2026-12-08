@@ -68,6 +68,10 @@ public sealed class BookAndPayTests(ApiFactory factory) : SchedulingTestBase(fac
         appointment.HoldExpiresAt.ShouldBeNull();
         var package = await ReadAsync(db => db.ClientPackages.SingleAsync(p => p.Id == appointment.ClientPackageId, CancellationToken));
         (package.SessionCount, package.UsedCredits).ShouldBe((1, 1));
+        var emails = await QueuedEmailsAsync();
+        emails.Single(e => e.To == client.Email).Subject.ShouldBe("Dein Termin ist gebucht");
+        emails.Single(e => e.To == "info@dili.test").Subject.ShouldBe("Neue Buchung: Anna Muster");
+        emails.Count.ShouldBe(2);
     }
 
     [Fact]
@@ -176,6 +180,10 @@ public sealed class BookAndPayTests(ApiFactory factory) : SchedulingTestBase(fac
         (order.Status, order.AppointmentStatus).ShouldBe((OrderStatus.Paid, (AppointmentStatus?)AppointmentStatus.HoldExpired));
         var package = await ReadAsync(db => db.ClientPackages.SingleAsync(p => p.Id == ClientPackageId.From(order.ClientPackageId!.Value), CancellationToken));
         package.RemainingCredits.ShouldBe(1);
+        var emails = await QueuedEmailsAsync();
+        emails.Single(e => e.To == client.Email).Subject.ShouldBe("Deine Zahlung ist eingegangen – bitte wähle einen neuen Termin");
+        emails.Single(e => e.To == "info@dili.test" && e.Subject.StartsWith("Verspätete", StringComparison.Ordinal)).TextBody.ShouldContain("Anna Muster");
+        emails.ShouldNotContain(e => e.Subject == "Danke für deinen Kauf");
     }
 
     [Fact]

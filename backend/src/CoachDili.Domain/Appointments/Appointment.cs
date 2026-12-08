@@ -1,4 +1,5 @@
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments.Events;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Packages;
 
@@ -87,14 +88,25 @@ public sealed class Appointment : AggregateRoot<AppointmentId>, IAuditable
             return created.Error;
         }
 
+        var appointment = created.Value;
         if (clientPackage is null)
         {
-            return bookedBy == AppointmentParty.Client ? AppointmentErrors.PackageRequired : created.Value;
+            if (bookedBy == AppointmentParty.Client)
+            {
+                return AppointmentErrors.PackageRequired;
+            }
+        }
+        else
+        {
+            var reserved = appointment.UseCreditOf(clientPackage, startDate);
+            if (reserved.IsFailure)
+            {
+                return reserved.Error;
+            }
         }
 
-        var appointment = created.Value;
-        var reserved = appointment.UseCreditOf(clientPackage, startDate);
-        return reserved.IsSuccess ? appointment : reserved.Error;
+        appointment.Raise(new AppointmentBooked(appointment.Id));
+        return appointment;
     }
 
     /// <summary>Holds a slot for the client while they pay a single session (book &amp; pay).</summary>
@@ -137,6 +149,7 @@ public sealed class Appointment : AggregateRoot<AppointmentId>, IAuditable
 
         Status = AppointmentStatus.Scheduled;
         HoldExpiresAt = null;
+        Raise(new AppointmentBooked(Id));
         return Result.Success();
     }
 
@@ -319,6 +332,7 @@ public sealed class Appointment : AggregateRoot<AppointmentId>, IAuditable
         CancelledAt = now;
         CancelledBy = by;
         CancellationReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        Raise(new AppointmentCancelled(Id));
         return Result.Success();
     }
 

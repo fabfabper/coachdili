@@ -28,7 +28,7 @@ frontend/
       packages/              (trainer) products (`/trainer/products`, create/edit, activate/deactivate); on the client detail page: `ClientPackagesSection` (sell, credits/validity/outstanding, extend, cancel)
       payments/              (trainer) on the client detail page: `ClientPaymentsSection` (record/void); online orders list (`/trainer/orders`)
       shop/                  (client) shop (`/client/shop`), checkout success/cancelled pages (`/checkout/*`), my packages & payments (`/client/packages`, linked from the purchase email)
-      appointments/          (trainer) calendar, (client) my appointments
+      appointments/          (trainer) calendar, (client) my appointments (`/client/appointments`, linked from the appointment emails)
       booking/               (client) slot selection & booking (with credit, or book & pay)
       settings/              (trainer) practice settings admin, availability & time off (`/trainer/availability`); (client) profile (`/client/profile`)
     shared/

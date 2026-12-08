@@ -56,7 +56,7 @@ internal sealed class HandlePaymentEventCommandHandler(IAppDbContext db, ISettin
         db.ClientPackages.Add(clientPackage);
         db.Payments.Add(Payment.RecordStripe(order, clientPackage, today));
         return order.AppointmentId is { } appointmentId
-            ? await ConfirmBookingAsync(appointmentId, clientPackage, settings, now, cancellationToken)
+            ? await ConfirmBookingAsync(order, appointmentId, clientPackage, settings, now, cancellationToken)
             : Result.Success();
     }
 
@@ -68,6 +68,7 @@ internal sealed class HandlePaymentEventCommandHandler(IAppDbContext db, ISettin
     /// late payment path.
     /// </summary>
     private async Task<Result> ConfirmBookingAsync(
+        Order order,
         AppointmentId appointmentId,
         ClientPackage clientPackage,
         PracticeSettingsDto settings,
@@ -82,12 +83,17 @@ internal sealed class HandlePaymentEventCommandHandler(IAppDbContext db, ISettin
                 appointment.Start, appointment.End, TimeSpan.FromMinutes(settings.Scheduling.BufferMinutes), now, appointment.Id, cancellationToken);
             if (client.Status == ClientStatus.Archived || slot.IsFailure)
             {
+                order.ReportSlotUnavailable();
                 return Result.Success();
             }
         }
 
         // If it cannot be confirmed after all, the payment is still recorded and the client keeps the credit.
-        appointment.ConfirmPayment(clientPackage, settings.Today(appointment.Start));
+        if (appointment.ConfirmPayment(clientPackage, settings.Today(appointment.Start)).IsFailure)
+        {
+            order.ReportSlotUnavailable();
+        }
+
         return Result.Success();
     }
 

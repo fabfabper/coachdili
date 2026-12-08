@@ -162,6 +162,17 @@ public sealed class Order : AggregateRoot<OrderId>, IAuditable
         return Result.Success();
     }
 
+    /// <summary>Book &amp; pay paid too late: the held slot is taken, so the client keeps the credit and rebooks.</summary>
+    public void ReportSlotUnavailable()
+    {
+        if (Purpose != OrderPurpose.BookAndPay || Status != OrderStatus.Paid || AppointmentId is not { } appointmentId)
+        {
+            throw new InvalidOperationException("Only a paid book & pay order can lose its slot.");
+        }
+
+        Raise(new BookAndPaySlotUnavailable(Id, appointmentId));
+    }
+
     /// <summary>The checkout session expired without payment.</summary>
     public Result Expire() => ClosePending(OrderStatus.Expired);
 
