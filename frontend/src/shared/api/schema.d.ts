@@ -260,6 +260,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/trainer/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPackages"];
+        put?: never;
+        post: operations["CreatePackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPackageById"];
+        put: operations["UpdatePackage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/packages/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ActivatePackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trainer/packages/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DeactivatePackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainer/settings": {
         parameters: {
             query?: never;
@@ -332,6 +396,22 @@ export interface components {
             preferredLanguage: null | string;
             trainerNotes: null | string;
         };
+        CreatePackageRequest: {
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            description: null | string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            /** Format: double */
+            price: number;
+            /** Format: int32 */
+            validityDays: null | number;
+            isAvailableOnline: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+        };
         CurrentUserDto: {
             /** Format: uuid */
             userId: string;
@@ -360,6 +440,11 @@ export interface components {
             password: string;
             rememberMe: boolean;
         };
+        MoneyDto: {
+            /** Format: double */
+            amount: number;
+            currency: string;
+        };
         MyProfileDto: {
             firstName: string;
             lastName: string;
@@ -372,6 +457,30 @@ export interface components {
             /** Format: int32 */
             reminderHoursBefore: null | number;
         };
+        PackageDto: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["PackageKind"];
+            name: string;
+            description: null | string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            price: components["schemas"]["MoneyDto"];
+            /** Format: int32 */
+            validityDays: null | number;
+            isActive: boolean;
+            isAvailableOnline: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @enum {unknown} */
+        PackageKind: "Package" | "SingleSession";
+        /** @enum {unknown} */
+        PackageStatusFilter: "All" | "Active" | "Inactive" | null;
         PagedListOfClientListItemDto: {
             items: components["schemas"]["ClientListItemDto"][];
             /** Format: int32 */
@@ -443,6 +552,21 @@ export interface components {
         UpdateMyProfileRequest: {
             phone: null | string;
             preferredLanguage: string;
+        };
+        UpdatePackageRequest: {
+            name: string;
+            description: null | string;
+            /** Format: int32 */
+            sessionCount: number;
+            /** Format: int32 */
+            sessionDurationMinutes: number;
+            /** Format: double */
+            price: number;
+            /** Format: int32 */
+            validityDays: null | number;
+            isAvailableOnline: boolean;
+            /** Format: int32 */
+            sortOrder: number;
         };
         UpdatePracticeSettingsRequest: {
             /** Format: uint32 */
@@ -855,6 +979,138 @@ export interface operations {
                 "application/json": components["schemas"]["UpdateMyProfileRequest"];
             };
         };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GetPackages: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PackageStatusFilter"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageDto"][];
+                };
+            };
+        };
+    };
+    CreatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePackageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdResponse"];
+                };
+            };
+        };
+    };
+    GetPackageById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageDto"];
+                };
+            };
+        };
+    };
+    UpdatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePackageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ActivatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DeactivatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description No Content */
             204: {

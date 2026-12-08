@@ -28,6 +28,15 @@ Client management (trainer only, details in [domain.md](domain.md) §4.1):
 | POST | `/api/trainer/clients/{id}/archive`, `/reactivate` | 204; repeating the transition → 409. Archiving blocks the login, reactivating lifts the block |
 | POST | `/api/trainer/clients/{id}/invite` | 204; sends (or re-sends) the invitation email. 409 `Clients.Archived`, `Clients.InvitationAlreadyAccepted` or `Clients.EmailUsedByAnotherAccount` (e.g. the trainer's email) |
 
+Products — packages and single sessions (trainer only, details in [domain.md](domain.md) §4.2):
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/trainer/packages` | All products (not paged; small catalog), ordered by `sortOrder`, then name. `status=All` (default) \| `Active` \| `Inactive`. `price` is `{ amount, currency }` |
+| POST | `/api/trainer/packages` | `{ kind, name, description, sessionCount, sessionDurationMinutes, price, validityDays, isAvailableOnline, sortOrder }` → 201 `{ id }`. `price` is the amount in `Practice.Currency`. New products are active. Name used by another active product (case-insensitive) → 409 `Packages.NameAlreadyInUse` |
+| GET / PUT | `/api/trainer/packages/{id}` | Details / full update (204) of the same fields except `kind` (fixed at creation) |
+| POST | `/api/trainer/packages/{id}/activate`, `/deactivate` | 204; repeating the transition → 409 (`Packages.AlreadyActive` / `Packages.AlreadyInactive`). Activating → 409 `Packages.NameAlreadyInUse` if another active product has the name |
+
 Client self-service (role Client, always scoped to `ICurrentUser.ClientId`):
 
 | Method | Route | Purpose |

@@ -69,16 +69,16 @@ One aggregate for packages and single sessions, distinguished by `Kind`.
 
 | Field | Notes |
 |---|---|
-| `Kind` | `Package` \| `SingleSession` |
-| `Name` | required, max 100, unique among active products |
+| `Kind` | `Package` \| `SingleSession`. Fixed at creation |
+| `Name` | required, max 100, unique (case-insensitive) among active products. Activating a product whose name is now used by another active product is rejected |
 | `Description` | optional, max 1000, shown in the client shop. **(later)** translated per language |
 | `SessionCount` | `SingleSession`: always 1. `Package`: 2–100 |
 | `SessionDurationMinutes` | 15–240, multiple of 15 |
-| `Price` | `Money` in `Practice.Currency`, > 0 |
-| `ValidityDays` | optional; null = no expiry. **(default)** UI suggests 180 for packages and 90 for single sessions |
-| `IsActive` | inactive products cannot be sold; existing ClientPackages are unaffected |
+| `Price` | `Money` in `Practice.Currency`, > 0, max 999,999.99 (Stripe Checkout limit), at most two decimal places |
+| `ValidityDays` | optional, 1–3650; null = no expiry. **(default)** UI suggests 180 for packages and 90 for single sessions |
+| `IsActive` | new products are active. Inactive products cannot be sold; existing ClientPackages are unaffected. Products are deactivated, never deleted |
 | `IsAvailableOnline` | if true, clients can buy it themselves through Stripe. If false, only the trainer can sell it |
-| `SortOrder` | display order in the shop |
+| `SortOrder` | 0–9999, display order in the shop and product list (ascending, then by name) |
 
 ### 4.3 ClientPackage
 Created when a product is **sold** to a client. There are two ways:

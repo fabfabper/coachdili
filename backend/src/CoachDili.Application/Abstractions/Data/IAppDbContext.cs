@@ -1,4 +1,5 @@
 using CoachDili.Domain.Clients;
+using CoachDili.Domain.Packages;
 using CoachDili.Domain.Settings;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,8 @@ namespace CoachDili.Application.Abstractions.Data;
 public interface IAppDbContext
 {
     DbSet<Client> Clients { get; }
+
+    DbSet<Package> Packages { get; }
 
     DbSet<PracticeSettings> PracticeSettings { get; }
 

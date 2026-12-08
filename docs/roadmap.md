@@ -42,7 +42,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 ## M3 — Products, packages & payments
 | ID | Task | Depends on |
 |---|---|---|
-| [ ] M3-1 | `Package` product aggregate (`Kind` Package/SingleSession, `IsAvailableOnline`, `SortOrder`) + trainer CRUD endpoints (activate/deactivate). | M2-1, M1-6 |
+| [x] M3-1 | `Package` product aggregate (`Kind` Package/SingleSession, `IsAvailableOnline`, `SortOrder`) + trainer CRUD endpoints (activate/deactivate). | M2-1, M1-6 |
 | [ ] M3-2 | `ClientPackage`: trainer sale (snapshot, price override, validity), extend, cancel; credit computation and selection rules. Domain tests for every rule in [domain.md](domain.md) §4.3. | M3-1 |
 | [ ] M3-3 | Manual `Payment`: record, void, list per client; outstanding amount per ClientPackage and per client. | M3-2 |
 | [ ] M3-4 | Client read endpoints: `/api/me/packages` (credits, validity), `/api/me/payments`. | M3-3 |
