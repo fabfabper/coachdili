@@ -7,6 +7,7 @@ using CoachDili.Domain.Payments;
 using CoachDili.Domain.Settings;
 using CoachDili.Infrastructure.Identity;
 using CoachDili.Infrastructure.Outbox;
+using CoachDili.Infrastructure.Payments;
 using CoachDili.Infrastructure.Persistence.Conventions;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
@@ -36,6 +37,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     internal DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    internal DbSet<StripeEvent> StripeEvents => Set<StripeEvent>();
+
+    internal DbSet<StripeCustomer> StripeCustomers => Set<StripeCustomer>();
 
     public DbSet<Client> Clients => Set<Client>();
 

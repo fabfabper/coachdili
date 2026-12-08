@@ -5,6 +5,7 @@ using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Infrastructure;
 using CoachDili.Infrastructure.Email;
 using CoachDili.Infrastructure.Outbox;
+using CoachDili.Infrastructure.Payments;
 using CoachDili.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -30,6 +31,9 @@ namespace CoachDili.Api.IntegrationTests.TestUtilities;
 /// </summary>
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    /// <summary>The <c>Stripe:WebhookSecret</c> of the test host; sign test webhooks with it.</summary>
+    public const string StripeWebhookSecret = "whsec_test_secret";
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17").Build();
     private Respawner? _respawner;
 
@@ -97,6 +101,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
                 new("App:BaseUrl", "https://coachdili.test"),
                 new("Email:FromAddress", "noreply@test.local"),
                 new("Smtp:Host", "localhost"),
+                new("Stripe:WebhookSecret", StripeWebhookSecret),
+                // No real Stripe calls in tests (docs/payments.md §9).
+                new("Stripe:UseFakeGateway", "true"),
             ]));
         builder.ConfigureTestServices(services =>
         {
@@ -104,6 +111,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddSingleton<IEmailTemplate<TestEmail>, TestEmailTemplate>();
             // Tests drive the outbox deterministically through OutboxProcessor.ProcessOnceAsync.
             services.Remove(services.Single(descriptor => descriptor.ImplementationType == typeof(OutboxBackgroundService)));
+            services.Remove(services.Single(descriptor => descriptor.ImplementationType == typeof(StripeInboxBackgroundService)));
         });
     }
 }

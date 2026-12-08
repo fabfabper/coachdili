@@ -47,9 +47,10 @@ CoachDili.Infrastructure/
   Identity/            ApplicationUser, IdentityService, CurrentUser
   Email/               OutboxEmailSender, EmailLayout, IEmailTemplate<T> + templates (de/en), SmtpEmailTransport
   Outbox/              OutboxMessage, OutboxProcessor, OutboxBackgroundService
-  Payments/Stripe/     StripePaymentGateway, StripeOptions, StripeEventInbox + processor, StripeCustomerMap
+  Payments/            StripePaymentGateway, StripeOptions, StripeWebhookInbox, StripeEventProcessor, StripeCustomer, Fake/
+                       (namespace CoachDili.Infrastructure.Payments – a .Stripe namespace would shadow the SDK)
   Settings/            CachedSettingsProvider (HybridCache)
-  Jobs/                HoldExpiryJob
+  Jobs/                PollingBackgroundService (outbox, Stripe inbox), HoldExpiryJob
   DependencyInjection.cs
 
 CoachDili.Api/

@@ -1,10 +1,13 @@
 using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Email;
 using CoachDili.Application.Abstractions.Identity;
+using CoachDili.Application.Abstractions.Payments;
 using CoachDili.Application.Abstractions.Settings;
 using CoachDili.Infrastructure.Email;
 using CoachDili.Infrastructure.Identity;
 using CoachDili.Infrastructure.Outbox;
+using CoachDili.Infrastructure.Payments;
+using CoachDili.Infrastructure.Payments.Fake;
 using CoachDili.Infrastructure.Persistence;
 using CoachDili.Infrastructure.Persistence.Interceptors;
 using CoachDili.Infrastructure.Persistence.Seeding;
@@ -15,7 +18,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using StripeClient = Stripe.StripeClient;
+using StripeClientOptions = Stripe.StripeClientOptions;
 
 namespace CoachDili.Infrastructure;
 
@@ -33,6 +39,7 @@ public static class DependencyInjection
             .AddPersistence(configuration)
             .AddIdentityServices()
             .AddEmail()
+            .AddPayments()
             .AddSettings();
     }
 
@@ -52,6 +59,35 @@ public static class DependencyInjection
         await using var scope = services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync(cancellationToken);
         await scope.ServiceProvider.GetRequiredService<SettingsSeeder>().SeedAsync(cancellationToken);
+    }
+
+    private static IServiceCollection AddPayments(this IServiceCollection services)
+    {
+        services.AddOptions<StripeOptions>()
+            .BindConfiguration(StripeOptions.SectionName)
+            .Validate<IHostEnvironment>(
+                (options, environment) => !(options.UseFakeGateway && environment.IsProduction()),
+                "Stripe:UseFakeGateway must not be enabled in Production.")
+            .ValidateOnStart();
+
+        // Without a key the client is still created; StripePaymentGateway refuses to call Stripe (ProviderUnavailable).
+        services.AddSingleton(serviceProvider => new StripeClient(new StripeClientOptions
+        {
+            ApiKey = serviceProvider.GetRequiredService<IOptions<StripeOptions>>().Value.SecretKey is { Length: > 0 } key ? key : "sk_not_configured",
+        }));
+        services.AddScoped<StripePaymentGateway>();
+        services.AddSingleton<FakePaymentGateway>();
+        services.AddScoped<IPaymentGateway>(serviceProvider =>
+            serviceProvider.GetRequiredService<IOptions<StripeOptions>>().Value.UseFakeGateway
+                ? serviceProvider.GetRequiredService<FakePaymentGateway>()
+                : serviceProvider.GetRequiredService<StripePaymentGateway>());
+
+        services.AddScoped<StripeWebhookInbox>();
+        services.AddScoped<IStripeWebhookInbox>(serviceProvider => serviceProvider.GetRequiredService<StripeWebhookInbox>());
+        services.AddScoped<StripeEventProcessor>();
+        services.AddHostedService<StripeInboxBackgroundService>();
+
+        return services;
     }
 
     private static IServiceCollection AddSettings(this IServiceCollection services)

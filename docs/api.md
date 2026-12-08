@@ -16,7 +16,7 @@
 | `/api/trainer` | role Trainer | `GET /api/trainer/clients`, `POST /api/trainer/clients/{id}/archive` |
 | `/api/me` | role Client (own data) | `GET /api/me/appointments`, `POST /api/me/appointments` |
 | `/api/public` | anonymous (rare) | `GET /api/public/settings` (practice name, languages) |
-| `/api/webhooks` | anonymous, **signature-verified** | `POST /api/webhooks/stripe` — no antiforgery, raw body |
+| `/api/webhooks` | anonymous, **signature-verified** | `POST /api/webhooks/stripe` — no antiforgery, raw body; 200 (also for duplicates), 400 `Payments.WebhookSignatureInvalid` / `Payments.WebhookPayloadInvalid`, 503 if not configured ([payments.md](payments.md) §4) |
 
 Client management (trainer only, details in [domain.md](domain.md) §4.1):
 

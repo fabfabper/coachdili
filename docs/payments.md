@@ -10,17 +10,21 @@ Decision: [ADR-0009](adr/0009-stripe-checkout.md). Business rules: [domain.md](d
 
 ## 2. Architecture
 ```
-Application                          Infrastructure
-  IPaymentGateway  ◄────────────────  StripePaymentGateway  (Stripe.net SDK)
-    CreateCheckoutSession(order, client, product, urls, expiresAt, ct) → { SessionId, Url }
-    ExpireCheckoutSession(sessionId, ct)
-  Orders/…  commands & handlers       Payments/Stripe/
-  Payments/HandleStripeEvent/…          StripeWebhookEndpoint (Api) → verifies signature → inbox
-                                        StripeOptions (SecretKey, WebhookSecret) – secrets, NOT in DB
-                                        StripeCustomerMap table (ClientId ↔ cus_…)
+Application                              Infrastructure (Payments/, namespace CoachDili.Infrastructure.Payments)
+  Abstractions/Payments/
+    IPaymentGateway  ◄──────────────────  StripePaymentGateway (Stripe.net) | Fake/FakePaymentGateway
+      CreateCheckoutSessionAsync(request) → { SessionId, Url }   (request = order id, customer, product name, amount, language, expiresAt)
+      ExpireCheckoutSessionAsync(sessionId)
+    PaymentEvent records  ◄─────────────  StripeEventMapper (Stripe event → CheckoutSessionPaid / …Expired / …PaymentFailed / ChargeRefunded)
+  Orders/…  commands & handlers           StripeWebhookInbox (signature check → stripe_events)
+  Payments/HandlePaymentEvent/  ◄───────  StripeEventProcessor + StripeInboxBackgroundService
+                                          StripeOptions (SecretKey, WebhookSecret, …) – secrets, NOT in DB
+                                          stripe_customers table (ClientId ↔ cus_…)
+Api: StripeWebhookEndpoints (POST /api/webhooks/stripe), DevFakeCheckoutEndpoints (/dev/fake-checkout, fake gateway only)
 ```
-- Only Infrastructure references `Stripe.net`. Domain and Application know only opaque string IDs.
-- A Stripe Customer is created lazily per client on the first checkout and stored in `stripe_customers`. Only these fields are sent to Stripe: email, full name, and `metadata.clientId`. **Never** send trainer notes or other personal data.
+- Only Infrastructure references `Stripe.net`. Domain and Application know only opaque string IDs. Amounts are converted to minor units only in `StripeAmounts` (CHF/EUR/USD/GBP, two decimals).
+- The gateway never throws for provider problems: Stripe errors, network failures and a missing `Stripe:SecretKey` → `Payments.ProviderUnavailable` (503); expiring a session that is no longer open → `Payments.CheckoutSessionNotOpen` (409). Stripe error details are logged without personal data.
+- A Stripe Customer is created lazily per client on the first checkout and stored in `stripe_customers` (idempotency key `customer-{clientId}`; the mapping is saved immediately, not with the caller's unit of work). Only these fields are sent to Stripe: email, full name, and `metadata.clientId`. **Never** send trainer notes or other personal data. **(later)** Email/name changes are not synced to existing Stripe customers.
 
 ## 3. Checkout flow (`BuyProduct` and `BookAndPay`)
 1. The client calls `POST /api/me/orders` (buy product) or `POST /api/me/appointments/checkout` (book and pay).
@@ -42,8 +46,12 @@ If creating the Stripe session fails, the handler returns `Payments.ProviderUnav
 
 ## 4. Webhooks
 - Endpoint: `POST /api/webhooks/stripe`. It is anonymous, **excluded from antiforgery**, and not rate-limited per IP.
-- It reads the **raw body** and verifies the signature with `EventUtility.ConstructEvent(json, header["Stripe-Signature"], WebhookSecret)`. If the signature is invalid → 400.
-- **Inbox pattern:** the endpoint stores the event (`stripe_events`: event id **unique**, type, payload, received at) and returns 200 immediately. Duplicate event ids are ignored, which makes processing idempotent. A background processor handles stored events through Application commands, retries with backoff, and marks them processed or failed.
+- It reads the **raw body** and verifies the signature with `EventUtility.ValidateSignature(json, header["Stripe-Signature"], WebhookSecret, tolerance)` (tolerance `Stripe:WebhookTolerance`, default 5 min). Missing/invalid/too old signature → 400 `Payments.WebhookSignatureInvalid`; signed but not a Stripe event → 400 `Payments.WebhookPayloadInvalid`; `Stripe:WebhookSecret` not configured → 503 `Payments.ProviderUnavailable` (Stripe retries).
+- **Inbox pattern:** the endpoint stores the event (`stripe_events`: event id **unique**, type, payload, received at) and returns 200 immediately. Duplicate event ids are ignored, which makes processing idempotent. A background processor (`StripeEventProcessor`, same lease/`SKIP LOCKED` claiming and tuning as the email outbox, `Outbox:*`) handles stored events in received order through `HandlePaymentEventCommand`, each in its own scope/transaction:
+  - events that require no action (other types, a completed session that is not paid yet) → marked processed;
+  - handler success → `processed_at`;
+  - handler returns a failure (e.g. amount mismatch) or the payload is unparseable → `failed_at` + `last_error`, **not retried** (kept for inspection);
+  - handler throws (e.g. database down) → retried with exponential backoff up to `Outbox:MaxAttempts`.
 - Events handled:
 
 | Event | Action |
@@ -75,12 +83,15 @@ A background job runs every minute. It expires `Pending` orders and `PendingPaym
 |---|---|
 | `Stripe:SecretKey` | `sk_test_…` in dev, `sk_live_…` in prod. **Secret.** |
 | `Stripe:WebhookSecret` | `whsec_…` from the Dashboard webhook endpoint, or from `stripe listen` in dev. **Secret.** |
-| `App:PublicBaseUrl` | e.g. `https://app.coachdili.ch`, used for success/cancel URLs |
+| `Stripe:WebhookTolerance` | optional, default `00:05:00` (accepted signature age) |
+| `Stripe:UseFakeGateway` | `true` = `FakePaymentGateway` + dev page `/dev/fake-checkout`, no Stripe account needed. Default `true` in `appsettings.Development.json`, `false` otherwise. **The app refuses to start if it is set in Production.** |
+| `App:BaseUrl` | e.g. `https://app.coachdili.ch`, used for success/cancel URLs (`/checkout/success?orderId=…`, `/checkout/cancelled?orderId=…`) |
 
 Business settings (`Payments.CheckoutTimeoutMinutes`, currency) are DB settings, see [settings.md](settings.md). Stripe keys are **never** stored in the database or exposed to the frontend.
 
 ## 8. Local development
-1. Create a Stripe account and use **test mode** keys: `dotnet user-secrets set "Stripe:SecretKey" "sk_test_…"`.
+0. Without a Stripe account nothing is needed: Development uses the fake gateway. Its checkout page `/dev/fake-checkout` (proxied by Vite) has *Pay* and *Cancel* buttons; *Pay* stores a `checkout.session.completed` event in the inbox, so the normal processing runs.
+1. To use real Stripe test mode, disable the fake and set the keys: `dotnet user-secrets set "Stripe:UseFakeGateway" "false"` and `dotnet user-secrets set "Stripe:SecretKey" "sk_test_…"`.
 2. Forward webhooks with the Stripe CLI. Either run `stripe listen --forward-to https://localhost:7100/api/webhooks/stripe --skip-verify` locally, or put `STRIPE_API_KEY=sk_test_…` in `.env` and start `docker compose --profile stripe up -d stripe-cli`.
 3. Copy the printed `whsec_…` into `Stripe:WebhookSecret`.
 4. Pay with the test card `4242 4242 4242 4242`, any future expiry date and any CVC. Trigger events manually with `stripe trigger checkout.session.completed`.
@@ -88,5 +99,5 @@ Business settings (`Payments.CheckoutTimeoutMinutes`, currency) are DB settings,
 ## 9. Testing
 - Application tests: substitute `IPaymentGateway` with NSubstitute.
 - Integration tests: replace `IPaymentGateway` with an in-memory `FakePaymentGateway`. Post webhook payloads signed with a test secret: header `t=<ts>,v1=<HMAC-SHA256(secret, "<ts>.<payload>")>`. Test invalid signatures, duplicate events, amount mismatches, expiry, the late-payment edge case and concurrent fulfilment.
-- E2E/local without a Stripe account: configuration `Stripe:UseFakeGateway=true` registers `FakePaymentGateway`. Its "checkout URL" points to a dev-only page (`/dev/fake-checkout?orderId=…`) with *Pay* / *Cancel* buttons, which simulate the webhooks. A startup guard **fails the app** if this flag is set in the Production environment.
+- E2E/local without a Stripe account: configuration `Stripe:UseFakeGateway=true` registers `FakePaymentGateway`. Its "checkout URL" points to a dev-only page (`/dev/fake-checkout?sessionId=…`) with *Pay* / *Cancel* buttons. *Pay* stores a Stripe-shaped `checkout.session.completed` event in the inbox (expiring a session stores `checkout.session.expired`), so the real processing pipeline runs; *Cancel* redirects to the cancel URL like Stripe does. Integration tests run with the fake gateway and a test webhook secret; the real gateway is tested against a recording HTTP handler. A startup guard **fails the app** if this flag is set in the Production environment.
 - **No real Stripe calls in CI.** Manual checks against Stripe test mode are documented in the PR.
