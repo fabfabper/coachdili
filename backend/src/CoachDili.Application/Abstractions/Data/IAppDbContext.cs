@@ -1,3 +1,4 @@
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
@@ -23,6 +24,8 @@ public interface IAppDbContext
     DbSet<Payment> Payments { get; }
 
     DbSet<Order> Orders { get; }
+
+    DbSet<Appointment> Appointments { get; }
 
     DbSet<PracticeSettings> PracticeSettings { get; }
 

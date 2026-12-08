@@ -75,7 +75,7 @@ If creating the Stripe session fails, the handler returns `Payments.ProviderUnav
 - `charge.refunded` sets `Payment.RefundedAmount` to Stripe's running total (`amount_refunded`; smaller totals from out-of-order events are ignored). The ClientPackage's outstanding amount grows accordingly.
 
 ## 5. Hold expiry safety net
-A background job (`HoldExpiryJob`, M4-6) runs every minute. It expires `Pending` orders and `PendingPayment` appointments whose `ExpiresAt` has passed. Until it exists, pending `BuyProduct` orders are expired only by the `checkout.session.expired` webhook (which Stripe sends at `expires_at`). This covers lost or delayed `checkout.session.expired` webhooks. Slot queries also treat holds with `HoldExpiresAt < now` as free.
+A background job (`HoldExpiryJob`, M4-6) runs every minute. It expires `Pending` orders and `PendingPayment` appointments whose `ExpiresAt` has passed. Until it exists, pending `BuyProduct` orders are expired only by the `checkout.session.expired` webhook (which Stripe sends at `expires_at`). This covers lost or delayed `checkout.session.expired` webhooks. Slot queries also treat holds with `HoldExpiresAt < now` as free, and booking such a slot ends the stale hold first (`AppointmentSlotChecks`), because the overlap constraint in the database still sees it.
 
 ## 6. Refunds
 - Policy ([domain.md](domain.md) §4.3): cancellations give the client a **credit**, not money.

@@ -3,6 +3,7 @@ using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Application.Abstractions.Messaging.Decorators;
 using CoachDili.Application.Tests.TestUtilities;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
 using Microsoft.EntityFrameworkCore;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
@@ -46,6 +47,27 @@ public sealed class TransactionDecoratorTests
         var result = await decorator.Handle(new TestCommand("Anna"), _ct);
 
         result.Error.ShouldBe(CommonErrors.ConcurrencyConflict);
+    }
+
+    [Fact]
+    public async Task Handle_SaveViolatesTheAppointmentOverlapConstraint_ReturnsOverlap()
+    {
+        _dbContext.SaveChangesAsync(_ct).ThrowsAsync(
+            new ConstraintViolationException(AppointmentErrors.NoOverlapConstraint, new InvalidOperationException()));
+        var decorator = CreateDecorator(Result.Success());
+
+        var result = await decorator.Handle(new TestCommand("Anna"), _ct);
+
+        result.Error.ShouldBe(AppointmentErrors.Overlap);
+    }
+
+    [Fact]
+    public async Task Handle_SaveViolatesAnotherConstraint_Throws()
+    {
+        _dbContext.SaveChangesAsync(_ct).ThrowsAsync(new ConstraintViolationException("ex_other", new InvalidOperationException()));
+        var decorator = CreateDecorator(Result.Success());
+
+        await Should.ThrowAsync<ConstraintViolationException>(decorator.Handle(new TestCommand("Anna"), _ct));
     }
 
     [Fact]

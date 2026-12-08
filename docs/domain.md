@@ -165,10 +165,11 @@ Rules:
 |---|---|
 | `ClientId` | required |
 | `ClientPackageId` | nullable. Null means "not covered by a package" (trainer-created only) or "pending payment" |
-| `Start`, `End` | `DateTimeOffset`; `End > Start` |
+| `Start`, `End` | `DateTimeOffset`; `End > Start`. The duration follows the product rules: 15–240 minutes, multiple of 15 |
 | `Status` | `PendingPayment`, `Scheduled`, `Completed`, `Cancelled`, `LateCancelled`, `NoShow`, `HoldExpired` |
-| `HoldExpiresAt` | only for `PendingPayment` |
+| `HoldExpiresAt` | required for `PendingPayment`; kept after the hold expired, cleared when the payment is confirmed |
 | `BookedBy` | `Trainer` \| `Client` |
+| `CancelledAt`, `CancelledBy` | set when cancelled (`Trainer` \| `Client`) |
 | `CancellationReason` | optional, max 500 |
 | `Location` | optional free text, max 200 |
 | `RowVersion` | `xmin` concurrency token |
@@ -182,10 +183,12 @@ Scheduled ──► NoShow             (trainer; only after Start)
 Scheduled ──► Cancelled          (trainer any time; client before deadline) → credit released
 Scheduled ──► LateCancelled      (client after deadline, or trainer explicitly) → credit used
 ```
-All other transitions are invalid. The trainer may correct `Completed` ↔ `NoShow`.
+All other transitions are invalid. The trainer may correct `Completed` ↔ `NoShow`. `HoldExpired` ──► `Scheduled` is the late payment case (§4.4): allowed only if the slot is still free.
 
 Rules:
-- **No overlaps:** appointments in status `PendingPayment` (with an unexpired hold) or `Scheduled` must not overlap. This includes a buffer of `Scheduling.BufferMinutes` (default 15) between them.
+- **No overlaps:** appointments in status `PendingPayment` (with an unexpired hold) or `Scheduled` must not overlap. This includes a buffer of `Scheduling.BufferMinutes` (default 15) between them. A real overlap → `Appointments.Overlap`; only too close → `Appointments.BufferConflict`. The database backs the overlap part (not the buffer, which is a setting) with an exclusion constraint, so two concurrent bookings cannot both win; payment holds whose expiry has passed are ended (`HoldExpired`) when their slot is booked.
+- Clients always book with a credit (or through book & pay). The trainer may create appointments **not covered** by a package.
+- A client can cancel only before `Start`; the trainer can cancel at any time (credit released). Completed / no-show can only be recorded once the appointment has started.
 - Clients cannot create appointments in the past. The trainer may create past appointments for bookkeeping. They start as `Scheduled` and can then be marked `Completed`.
 - **Cancellation deadline:** `Scheduling.CancellationDeadlineHours` (default 24) before `Start`.
 - Unattended `Scheduled` appointments are **not** completed automatically. The trainer gets a "to review" list of past `Scheduled` appointments.

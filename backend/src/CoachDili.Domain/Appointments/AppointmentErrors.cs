@@ -1,0 +1,37 @@
+using CoachDili.Domain.Abstractions;
+
+namespace CoachDili.Domain.Appointments;
+
+public static class AppointmentErrors
+{
+    public const string DurationInvalid = "Appointments.DurationInvalid";
+    public const string LocationTooLong = "Appointments.LocationTooLong";
+    public const string ReasonTooLong = "Appointments.ReasonTooLong";
+
+    /// <summary>Name of the PostgreSQL exclusion constraint that backs <see cref="Overlap"/>.</summary>
+    public const string NoOverlapConstraint = "ex_appointments_no_overlap";
+
+    public static readonly Error Overlap =
+        Error.Conflict("Appointments.Overlap", "The appointment overlaps another appointment.");
+
+    public static readonly Error BufferConflict = Error.Conflict(
+        "Appointments.BufferConflict",
+        "The appointment does not leave the required buffer to another appointment.");
+
+    public static readonly Error InPast = Error.Problem("Appointments.InPast", "The appointment must start in the future.");
+
+    public static readonly Error PackageRequired =
+        Error.Problem("Appointments.PackageRequired", "Clients can only book with a credit of one of their packages.");
+
+    public static readonly Error AlreadyStarted =
+        Error.Problem("Appointments.AlreadyStarted", "The appointment has already started.");
+
+    public static readonly Error NotStartedYet =
+        Error.Problem("Appointments.NotStartedYet", "The appointment has not started yet.");
+
+    public static Error InvalidStatusTransition(AppointmentStatus from, AppointmentStatus to) => Error.Conflict(
+        "Appointments.InvalidStatusTransition",
+        $"An appointment in status {from} cannot become {to}.");
+
+    public static Error NotFound(Guid id) => Error.NotFound("Appointments.NotFound", $"Appointment '{id}' was not found.");
+}

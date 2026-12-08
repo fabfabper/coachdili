@@ -1,6 +1,7 @@
 using CoachDili.Application.Abstractions.Data;
 using CoachDili.Application.Abstractions.Messaging;
 using CoachDili.Domain.Abstractions;
+using CoachDili.Domain.Appointments;
 using CoachDili.Domain.Clients;
 using CoachDili.Domain.Orders;
 using CoachDili.Domain.Packages;
@@ -15,6 +16,7 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace CoachDili.Infrastructure.Persistence;
 
@@ -54,6 +56,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
 
     public DbSet<Order> Orders => Set<Order>();
 
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+
     public DbSet<PracticeSettings> PracticeSettings => Set<PracticeSettings>();
 
     public DbSet<WeeklyAvailability> WeeklyAvailability => Set<WeeklyAvailability>();
@@ -65,7 +69,24 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, ApplicationRole, 
     /// (e.g. outbox messages) are saved too — all within one database transaction, so either everything
     /// is committed or nothing is.
     /// </summary>
+    /// <exception cref="ConstraintViolationException">An exclusion constraint (business rule backstop) was violated.</exception>
     public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await SaveChangesAndDispatchAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.ExclusionViolation,
+            ConstraintName: { } constraint,
+        })
+        {
+            throw new ConstraintViolationException(constraint, exception);
+        }
+    }
+
+    private async Task<int> SaveChangesAndDispatchAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken)
     {
         var domainEvents = TakeDomainEvents();
         if (domainEvents.Count == 0)
