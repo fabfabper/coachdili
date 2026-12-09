@@ -55,7 +55,7 @@ Rules:
 
   | Layout | Pages |
   |---|---|
-  | `PublicLayout` | `/` (home), login/invitation/password pages, catch-all not-found page |
+  | `PublicLayout` | `/` (home: "coming soon" landing page with studio photo and sign-in link), login/invitation/password pages, catch-all not-found page |
   | `TrainerLayout` | `/trainer/**` |
   | `ClientLayout` | `/client/**`, `/checkout/**` |
 - The root route has an `ErrorBoundary` (render/lazy-load errors) and a `HydrateFallback` (first lazy load).

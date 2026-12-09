@@ -1,0 +1,97 @@
+/* Mobile-first: the photo as a tall hero, the glass card overlapping its lower edge; side by side from 64rem. */
+.hero {
+  display: grid;
+  gap: 0;
+}
+
+.figure {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Fades the photo into the card on phones. */
+.figure::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40%;
+  background: linear-gradient(to top, oklch(0 0 0 / 0.35), transparent);
+  pointer-events: none;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: min(62dvh, 34rem);
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-8)) var(--space-3) 0;
+  padding: var(--space-6) var(--space-4);
+  background: var(--glass-background);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-box-shadow);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.intro {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.4;
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 40rem) {
+  .card {
+    margin-inline: var(--space-8);
+    padding: var(--space-8);
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: var(--space-8);
+    min-height: calc(100dvh - 10rem);
+  }
+
+  .figure::after {
+    display: none;
+  }
+
+  .image {
+    height: min(78dvh, 44rem);
+  }
+
+  .card {
+    margin: 0;
+  }
+
+  .title {
+    font-size: 3rem;
+  }
+}

@@ -21,9 +21,12 @@
     "packages": "Packages"
   },
   "home": {
-    "title": "Welcome to CoachDili",
-    "intro": "Packages, appointments and payments for your personal training in one place.",
-    "login": "Sign in"
+    "badge": "Coming soon",
+    "title": "Your personal training – online soon",
+    "intro": "Soon you can buy packages, book appointments and keep track of your training here.",
+    "loginHint": "Already have an account?",
+    "login": "Sign in",
+    "imageAlt": "Training in the studio: a coach explains an exercise to a group."
   },
   "trainerHome": {
     "title": "Overview",
