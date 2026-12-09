@@ -28,7 +28,7 @@ export const routePaths = {
   clientShop: '/client/shop',
   /** Linked from the appointment emails (backend `AppointmentBookedEmailTemplate`, …). `?past=1&page=…`. */
   clientAppointments: '/client/appointments',
-  /** `?clientPackageId=…` (book with credit) or `?packageId=…` (book & pay), `&from=yyyy-MM-dd&start=…`. */
+  /** `?clientPackageId=…` (book with credit) or `?packageId=…` (book & pay), `&month=…&day=yyyy-MM-dd&start=…`. */
   clientBook: '/client/book',
   /** Linked from the purchase confirmation email (backend `PurchaseConfirmationEmailTemplate`). */
   clientPackages: '/client/packages',

@@ -22,11 +22,9 @@
   },
   "slots": {
     "title": "Choose a time",
-    "weeks": "Weeks",
-    "previousWeek": "Earlier times",
-    "nextWeek": "Later times",
-    "none": "No times are free in this week. Have a look at the next week.",
-    "choose": "{{day}}, {{time}}"
+    "choose": "{{day}}, {{time}}",
+    "calendar": "Days with free times",
+    "noneInMonth": "No times are free in this month. Have a look at the next month."
   },
   "confirm": {
     "title": "Confirm",

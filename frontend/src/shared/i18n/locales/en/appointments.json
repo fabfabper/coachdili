@@ -56,7 +56,13 @@
     "weekRange": "{{from}} – {{to}}",
     "empty": "No appointments.",
     "pendingPayments_one": "{{count}} appointment is waiting for payment.",
-    "pendingPayments_other": "{{count}} appointments are waiting for payment."
+    "pendingPayments_other": "{{count}} appointments are waiting for payment.",
+    "layout": "Layout",
+    "layouts": {
+      "list": "List",
+      "grid": "Time grid"
+    },
+    "gridLabel": "Time grid"
   },
   "notice": {
     "created": "The appointment has been created.",

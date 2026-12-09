@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { useErrorMessage } from '@/shared/i18n/useErrorMessage';
+import { useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { formatDate, formatDayHeading, todayIn } from '@/shared/lib/format';
 import { addDays, isIsoDate, startOfWeek, toZonedDateTime } from '@/shared/lib/timeZone';
 import { routePaths } from '@/shared/routing/routePaths';
@@ -9,10 +10,11 @@ import { Alert } from '@/shared/ui/Alert';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { TextField } from '@/shared/ui/TextField';
+import { CalendarView as TimeGrid } from '@/shared/ui/CalendarView';
+import { DatePickerField } from '@/shared/ui/DatePicker';
 import { useAppointmentsToReview, useTrainerAppointments, type Appointment } from './api';
 import { AppointmentDialog, type AppointmentChange } from './AppointmentDialog';
-import { inactiveStatuses } from './appointmentRules';
+import { inactiveStatuses, statusTone } from './appointmentRules';
 import { AppointmentSummary } from './AppointmentSummary';
 import { CreateAppointmentDialog } from './CreateAppointmentDialog';
 import styles from './Appointments.module.css';
@@ -20,6 +22,10 @@ import styles from './Appointments.module.css';
 const views = ['day', 'week'] as const;
 
 type CalendarView = (typeof views)[number];
+
+const layouts = ['list', 'grid'] as const;
+
+type Layout = (typeof layouts)[number];
 
 type Notice = AppointmentChange | 'created';
 
@@ -31,6 +37,15 @@ export function Calendar({ timeZone }: { timeZone: string }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const today = todayIn(timeZone);
   const view: CalendarView = searchParams.get('view') === 'day' ? 'day' : 'week';
+  // Desktop defaults to the time grid, phones to the list; `?layout=` overrides.
+  const wide = useMediaQuery('(min-width: 64rem)');
+  const requestedLayout = searchParams.get('layout');
+  const layout: Layout =
+    requestedLayout === 'list' || requestedLayout === 'grid'
+      ? requestedLayout
+      : wide
+        ? 'grid'
+        : 'list';
   const requestedDate = searchParams.get('date');
   const date = isIsoDate(requestedDate) ? requestedDate : today;
   const from = view === 'week' ? startOfWeek(date) : date;
@@ -39,13 +54,15 @@ export function Calendar({ timeZone }: { timeZone: string }) {
   const appointments = useTrainerAppointments(from, to);
   const toReview = useAppointmentsToReview(1);
   const [selectedId, setSelectedId] = useState<string>();
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState<{ date: string; time?: string }>();
   const [notice, setNotice] = useState<Notice>();
 
-  const show = (changes: { view?: CalendarView; date?: string }) => {
+  const show = (changes: { view?: CalendarView; date?: string; layout?: Layout }) => {
     const next = { view, date, ...changes };
     const params = new URLSearchParams();
     if (next.view === 'day') params.set('view', 'day');
+    const nextLayout = changes.layout ?? requestedLayout;
+    if (nextLayout === 'list' || nextLayout === 'grid') params.set('layout', nextLayout);
     if (next.date !== today) params.set('date', next.date);
     setSearchParams(params);
   };
@@ -61,11 +78,38 @@ export function Calendar({ timeZone }: { timeZone: string }) {
   const pendingPayments = (appointments.data ?? []).filter(
     (appointment) => appointment.status === 'PendingPayment',
   ).length;
+  const gridEvents = useMemo(
+    () =>
+      (appointments.data ?? []).map((appointment) => ({
+        id: appointment.id,
+        start: appointment.start,
+        end: appointment.end,
+        title: appointment.clientName,
+        detail: t(`status.${appointment.status}`),
+        tone: statusTone[appointment.status],
+        inactive: inactiveStatuses.includes(appointment.status),
+      })),
+    [appointments.data, t],
+  );
   const selected = appointments.data?.find((appointment) => appointment.id === selectedId);
 
   return (
     <>
       <div className={styles.toolbar}>
+        <div className={styles.segmented} role="group" aria-label={t('calendar.layout')}>
+          {layouts.map((option) => (
+            <Button
+              key={option}
+              variant={layout === option ? 'primary' : 'secondary'}
+              aria-pressed={layout === option}
+              onClick={() => {
+                show({ layout: option });
+              }}
+            >
+              {t(`calendar.layouts.${option}`)}
+            </Button>
+          ))}
+        </div>
         <div className={styles.segmented} role="group" aria-label={t('calendar.view')}>
           {views.map((option) => (
             <Button
@@ -107,21 +151,18 @@ export function Calendar({ timeZone }: { timeZone: string }) {
             {t(`calendar.next.${view}`)}
           </Button>
         </nav>
-        <TextField
+        <DatePickerField
           label={t('calendar.goToDate')}
-          type="date"
           value={date}
-          onChange={(event) => {
-            if (isIsoDate(event.target.value)) {
-              show({ date: event.target.value });
-            }
+          onChange={(picked) => {
+            show({ date: picked });
           }}
         />
         <div className={styles.actions}>
           <Button
             onClick={() => {
               setNotice(undefined);
-              setCreating(true);
+              setCreating({ date });
             }}
           >
             {t('calendar.new')}
@@ -159,49 +200,69 @@ export function Calendar({ timeZone }: { timeZone: string }) {
           {pendingPayments > 0 && (
             <p role="status">{t('calendar.pendingPayments', { count: pendingPayments })}</p>
           )}
-          <div className={styles.days} aria-busy={appointments.isPlaceholderData}>
-            {days.map((day) => {
-              const dayAppointments = byDay.get(day) ?? [];
-              const heading = formatDayHeading(day, i18n.language);
-              return (
-                <section key={day} className={styles.day} aria-label={heading}>
-                  {view === 'week' && (
-                    <h3 className={styles.dayHeading}>
-                      {heading}
-                      {day === today && <Badge>{t('calendar.todayBadge')}</Badge>}
-                    </h3>
-                  )}
-                  {dayAppointments.length === 0 ? (
-                    <p className={styles.meta}>{t('calendar.empty')}</p>
-                  ) : (
-                    <ul className={styles.list}>
-                      {dayAppointments.map((appointment) => (
-                        <li
-                          key={appointment.id}
-                          className={
-                            inactiveStatuses.includes(appointment.status)
-                              ? `${styles.item} ${styles.inactive}`
-                              : styles.item
-                          }
-                        >
-                          <button
-                            type="button"
-                            className={styles.cardButton}
-                            onClick={() => {
-                              setNotice(undefined);
-                              setSelectedId(appointment.id);
-                            }}
+          {layout === 'grid' ? (
+            <div aria-busy={appointments.isPlaceholderData}>
+              <TimeGrid
+                label={t('calendar.gridLabel')}
+                days={days}
+                events={gridEvents}
+                timeZone={timeZone}
+                today={today}
+                onSelectEvent={(id) => {
+                  setNotice(undefined);
+                  setSelectedId(id);
+                }}
+                onSelectSlot={(slotDate, time) => {
+                  setNotice(undefined);
+                  setCreating({ date: slotDate, time });
+                }}
+              />
+            </div>
+          ) : (
+            <div className={styles.days} aria-busy={appointments.isPlaceholderData}>
+              {days.map((day) => {
+                const dayAppointments = byDay.get(day) ?? [];
+                const heading = formatDayHeading(day, i18n.language);
+                return (
+                  <section key={day} className={styles.day} aria-label={heading}>
+                    {view === 'week' && (
+                      <h3 className={styles.dayHeading}>
+                        {heading}
+                        {day === today && <Badge>{t('calendar.todayBadge')}</Badge>}
+                      </h3>
+                    )}
+                    {dayAppointments.length === 0 ? (
+                      <p className={styles.meta}>{t('calendar.empty')}</p>
+                    ) : (
+                      <ul className={styles.list}>
+                        {dayAppointments.map((appointment) => (
+                          <li
+                            key={appointment.id}
+                            className={
+                              inactiveStatuses.includes(appointment.status)
+                                ? `${styles.item} ${styles.inactive}`
+                                : styles.item
+                            }
                           >
-                            <AppointmentSummary appointment={appointment} timeZone={timeZone} />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              );
-            })}
-          </div>
+                            <button
+                              type="button"
+                              className={styles.cardButton}
+                              onClick={() => {
+                                setNotice(undefined);
+                                setSelectedId(appointment.id);
+                              }}
+                            >
+                              <AppointmentSummary appointment={appointment} timeZone={timeZone} />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </>
       )}
 
@@ -222,12 +283,13 @@ export function Calendar({ timeZone }: { timeZone: string }) {
       {creating && (
         <CreateAppointmentDialog
           timeZone={timeZone}
-          date={date}
+          date={creating.date}
+          time={creating.time}
           onClose={() => {
-            setCreating(false);
+            setCreating(undefined);
           }}
           onCreated={(createdDate) => {
-            setCreating(false);
+            setCreating(undefined);
             setNotice('created');
             show({ date: createdDate });
           }}

@@ -22,11 +22,9 @@
   },
   "slots": {
     "title": "Zeit wählen",
-    "weeks": "Wochen",
-    "previousWeek": "Frühere Termine",
-    "nextWeek": "Spätere Termine",
-    "none": "In dieser Woche sind keine Zeiten frei. Schau dir die nächste Woche an.",
-    "choose": "{{day}}, {{time}}"
+    "choose": "{{day}}, {{time}}",
+    "calendar": "Tage mit freien Zeiten",
+    "noneInMonth": "In diesem Monat sind keine Zeiten frei. Schau dir den nächsten Monat an."
   },
   "confirm": {
     "title": "Bestätigen",

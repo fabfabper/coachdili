@@ -51,5 +51,8 @@
       "en": "English"
     }
   },
-  "close": "Schliessen"
+  "close": "Schliessen",
+  "calendarView": {
+    "newAt": "Neuer Termin am {{day}} um {{time}}"
+  }
 }

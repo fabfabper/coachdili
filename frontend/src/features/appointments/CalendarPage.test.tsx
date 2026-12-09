@@ -166,6 +166,43 @@ describe('Trainer calendar', () => {
     expect(router.state.location.search).toBe('?view=day');
   });
 
+  it('shows the time grid and creates an appointment from a free cell', async () => {
+    mockCalendarApi([appointment()]);
+    server.use(
+      http.get('/api/trainer/clients', () =>
+        HttpResponse.json({ items: [], page: 1, pageSize: 100, totalCount: 0 }),
+      ),
+    );
+    const { user } = renderApp('/trainer/calendar?layout=grid');
+
+    const grid = await screen.findByRole('group', { name: 'Zeitraster' });
+    const wednesday = within(grid).getByRole('group', { name: 'Mittwoch, 9. Dezember 2026' });
+    await user.click(within(wednesday).getByRole('button', { name: /^10:00–11:00Anna Muster/ }));
+    expect(screen.getByRole('dialog', { name: 'Termin' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Schliessen' }));
+
+    await user.click(
+      within(grid).getByRole('button', {
+        name: 'Neuer Termin am Donnerstag, 10. Dezember 2026 um 14:30',
+      }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Neuer Termin' });
+    expect(within(dialog).getByLabelText('Datum')).toHaveValue('2026-12-10');
+    expect(within(dialog).getByLabelText('Uhrzeit')).toHaveValue('14:30');
+  });
+
+  it('jumps to a date picked in the month calendar', async () => {
+    mockCalendarApi([]);
+    const { user, router } = renderApp('/trainer/calendar');
+
+    await user.click(await screen.findByRole('button', { name: 'Gehe zu Datum 09.12.2026' }));
+    const dialog = screen.getByRole('dialog', { name: 'Gehe zu Datum' });
+    await user.click(within(dialog).getByRole('button', { name: /18\. Dezember 2026/ }));
+
+    expect(router.state.location.search).toBe('?date=2026-12-18');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('marks a started appointment as completed from the dialog', async () => {
     mockCalendarApi([appointment({ start: '2026-12-08T09:00:00Z', end: '2026-12-08T10:00:00Z' })]);
     let body: unknown;

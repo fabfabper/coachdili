@@ -19,7 +19,7 @@ import styles from './Booking.module.css';
 
 /**
  * Client booking flow: choose a credit or a single session → choose a slot → confirm (or pay).
- * The step lives in the URL (`clientPackageId` | `packageId`, `from`, `start`), so the back button works.
+ * The step lives in the URL (`clientPackageId` | `packageId`, `month`, `day`, `start`), so the back button works.
  */
 export function Booking({ settings }: { settings: PublicSettings }) {
   const { t } = useTranslation('booking');
@@ -34,15 +34,17 @@ export function Booking({ settings }: { settings: PublicSettings }) {
 
   const clientPackageId = searchParams.get('clientPackageId');
   const packageId = searchParams.get('packageId');
-  const requestedFrom = searchParams.get('from');
-  const from = isIsoDate(requestedFrom) && requestedFrom > today ? requestedFrom : today;
+  const requestedMonth = searchParams.get('month');
+  const month = isIsoDate(requestedMonth) && requestedMonth > today ? requestedMonth : today;
+  const requestedDay = searchParams.get('day');
+  const day = isIsoDate(requestedDay) && requestedDay >= today ? requestedDay : undefined;
   const requestedStart = searchParams.get('start');
   const start =
     requestedStart !== null && !Number.isNaN(Date.parse(requestedStart))
       ? requestedStart
       : undefined;
 
-  const update = (changes: Partial<Record<'from' | 'start', string | undefined>>) => {
+  const update = (changes: Partial<Record<'month' | 'day' | 'start', string | undefined>>) => {
     const params = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(changes) as [string, string | undefined][]) {
       if (value === undefined) params.delete(key);
@@ -137,9 +139,13 @@ export function Booking({ settings }: { settings: PublicSettings }) {
           offer={offer}
           timeZone={settings.timeZone}
           today={today}
-          from={from}
-          onShowWeek={(week) => {
-            update({ from: week });
+          month={month}
+          day={day}
+          onMonthChange={(shown) => {
+            update({ month: shown, day: undefined });
+          }}
+          onSelectDay={(selected) => {
+            update({ day: selected });
           }}
           onSelect={(slot) => {
             update({ start: slot });

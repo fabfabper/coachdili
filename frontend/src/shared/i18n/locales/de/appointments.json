@@ -56,7 +56,13 @@
     "weekRange": "{{from}} – {{to}}",
     "empty": "Keine Termine.",
     "pendingPayments_one": "{{count}} Termin wartet auf die Zahlung.",
-    "pendingPayments_other": "{{count}} Termine warten auf die Zahlung."
+    "pendingPayments_other": "{{count}} Termine warten auf die Zahlung.",
+    "layout": "Darstellung",
+    "layouts": {
+      "list": "Liste",
+      "grid": "Zeitraster"
+    },
+    "gridLabel": "Zeitraster"
   },
   "notice": {
     "created": "Der Termin wurde erstellt.",

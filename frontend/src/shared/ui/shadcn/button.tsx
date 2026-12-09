@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-[linear-gradient(180deg,var(--color-primary),var(--color-primary-strong))] text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.35),0_6px_18px_color-mix(in_oklch,var(--color-primary)_35%,transparent)] hover:brightness-110',
+          'bg-[linear-gradient(180deg,var(--color-primary),var(--color-primary-strong))] text-primary-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.35),0_6px_18px_color-mix(in_srgb,var(--color-primary)_35%,transparent)] hover:brightness-110',
         glass: 'glass text-primary hover:brightness-105',
         destructive: 'bg-destructive text-white hover:bg-destructive/90',
         ghost: 'text-primary hover:bg-primary/10',

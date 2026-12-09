@@ -29,6 +29,8 @@ interface CreateAppointmentDialogProps {
   timeZone: string;
   /** Preselected day (`yyyy-MM-dd`). */
   date: string;
+  /** Preselected start (`HH:mm`), e.g. from a tapped time-grid cell. */
+  time?: string | undefined;
   onClose: () => void;
   /** With the practice-local date of the new appointment. */
   onCreated: (date: string) => void;
@@ -40,6 +42,7 @@ const clientLabel = (client: ClientListItem) => `${client.lastName}, ${client.fi
 export function CreateAppointmentDialog({
   timeZone,
   date: initialDate,
+  time: initialTime,
   onClose,
   onCreated,
 }: CreateAppointmentDialogProps) {
@@ -58,7 +61,7 @@ export function CreateAppointmentDialog({
         clientId: '',
         packageChoice: AUTO_PACKAGE,
         date: initialDate,
-        time: '',
+        time: initialTime ?? '',
         durationMinutes: '',
         location: '',
       },

@@ -109,7 +109,7 @@ describe('Booking', () => {
     );
     expect(slots.queries.at(-1)).toEqual({
       from: '2026-12-09',
-      to: '2026-12-15',
+      to: '2026-12-31',
       clientPackageId: 'cp-1',
     });
     expect(screen.getByText('Schritt 3 von 3')).toBeInTheDocument();
@@ -128,7 +128,7 @@ describe('Booking', () => {
 
   it('reserves the slot and redirects to the payment for a single session', async () => {
     mockOffers([]);
-    mockSlots(['2026-12-16T13:00:00Z'], 90);
+    mockSlots(['2026-12-11T09:00:00Z', '2026-12-16T13:00:00Z'], 90);
     let body: unknown;
     server.use(
       http.post('/api/me/appointments/checkout', async ({ request }) => {
@@ -144,9 +144,14 @@ describe('Booking', () => {
         );
       }),
     );
-    const { user } = renderApp('/client/book?packageId=single');
+    const { user, router } = renderApp('/client/book?packageId=single');
 
-    await user.click(await screen.findByRole('button', { name: 'Spätere Termine' }));
+    const calendar = await screen.findByRole('group', { name: 'Tage mit freien Zeiten' });
+    expect(
+      await within(calendar).findByRole('button', { name: /10\. Dezember 2026/ }),
+    ).toBeDisabled();
+    await user.click(within(calendar).getByRole('button', { name: /16\. Dezember 2026/ }));
+    expect(router.state.location.search).toBe('?packageId=single&day=2026-12-16');
     await user.click(
       await screen.findByRole('button', { name: 'Mittwoch, 16. Dezember 2026, 14:00' }),
     );
