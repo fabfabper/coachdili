@@ -1,7 +1,9 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { signInAs } from '@/test/auth';
 import { renderApp } from '@/test/renderWithProviders';
+import { server } from '@/test/server';
 
 describe('routes', () => {
   it.each([
@@ -24,11 +26,30 @@ describe('routes', () => {
     renderApp('/trainer');
 
     const navigation = await screen.findByRole('navigation', { name: 'Hauptnavigation' });
-    expect(navigation).toContainElement(screen.getByRole('link', { name: 'Trainer-Bereich' }));
-    expect(screen.getByRole('link', { name: 'Trainer-Bereich' })).toHaveAttribute(
-      'aria-current',
-      'page',
+    expect(navigation).toContainElement(screen.getByRole('link', { name: 'Übersicht' }));
+    expect(screen.getByRole('link', { name: 'Übersicht' })).toHaveAttribute('aria-current', 'page');
+    expect(document.documentElement).toHaveAttribute('data-area', 'trainer');
+  });
+
+  it('offers the secondary navigation and the account actions under "More" on phones', async () => {
+    server.use(
+      http.get('/api/trainer/orders', () =>
+        HttpResponse.json({ items: [], page: 1, pageSize: 25, totalCount: 0 }),
+      ),
     );
+    signInAs('Trainer');
+    const { user } = renderApp('/trainer');
+
+    await user.click(await screen.findByRole('button', { name: 'Mehr' }));
+    const sheet = screen.getByRole('dialog', { name: 'Mehr' });
+    expect(within(sheet).getByRole('button', { name: 'Abmelden' })).toBeInTheDocument();
+    expect(within(sheet).queryByRole('link', { name: 'Kalender' })).not.toBeInTheDocument();
+    await user.click(within(sheet).getByRole('link', { name: 'Bestellungen' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Online-Bestellungen' }),
+    ).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('navigates from the not-found page back to the home page', async () => {

@@ -76,7 +76,7 @@ describe('My appointments', () => {
     const { user } = renderApp('/client');
 
     await user.click(
-      within(await screen.findByRole('navigation')).getByRole('link', { name: 'Meine Termine' }),
+      within(await screen.findByRole('navigation')).getByRole('link', { name: 'Termine' }),
     );
 
     expect(

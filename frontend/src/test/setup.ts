@@ -4,14 +4,6 @@ import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import { i18n } from '@/shared/i18n/i18n';
 import { server } from './server';
 
-// jsdom does not implement modal dialogs (shared/ui/Dialog); the open attribute is enough for the tests.
-HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-  this.setAttribute('open', '');
-};
-HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
-  this.removeAttribute('open');
-};
-
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });

@@ -9,7 +9,7 @@ Short records of significant decisions. Add a new ADR (next number, `NNNN-kebab-
 | [0003](0003-dbcontext-abstraction.md) | `IAppDbContext` instead of repositories | Accepted |
 | [0004](0004-cookie-auth-same-origin.md) | Identity cookie auth, SPA served same-origin | Accepted |
 | [0005](0005-postgresql-efcore.md) | PostgreSQL with EF Core | Accepted |
-| [0006](0006-styling-pending.md) | Styling / UI library | **Pending** |
+| [0006](0006-styling-tailwind-shadcn.md) | Styling: Tailwind CSS + shadcn/ui behind shared/ui wrappers | Accepted |
 | [0007](0007-frontend-stack.md) | React + Vite SPA stack | Accepted |
 | [0008](0008-dotnet-10-lts.md) | .NET 10 LTS | Accepted |
 | [0009](0009-stripe-checkout.md) | Online payments with Stripe Checkout | Accepted |

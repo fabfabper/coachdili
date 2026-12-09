@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import styles from './Form.module.css';
+import { CircleAlertIcon, InfoIcon } from './icons';
+import { AlertDescription, Alert as UiAlert } from './shadcn/alert';
 
 interface AlertProps {
   tone: 'error' | 'info';
@@ -8,12 +9,14 @@ interface AlertProps {
 
 /** Errors are announced immediately (role=alert), info messages politely (role=status). */
 export function Alert({ tone, children }: AlertProps) {
+  const Icon = tone === 'error' ? CircleAlertIcon : InfoIcon;
   return (
-    <div
+    <UiAlert
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`${styles.alert} ${tone === 'error' ? styles.alertError : styles.alertInfo}`}
+      variant={tone === 'error' ? 'destructive' : 'info'}
     >
-      {children}
-    </div>
+      <Icon aria-hidden="true" />
+      <AlertDescription>{children}</AlertDescription>
+    </UiAlert>
   );
 }

@@ -20,7 +20,7 @@
 }
 
 .range {
-  margin: 0 0 var(--space-3);
+  margin: var(--space-2) 0 var(--space-3);
   font-size: var(--font-size-lg);
 }
 
@@ -37,7 +37,17 @@
 }
 
 .dayHeading {
+  position: sticky;
+  top: calc(4.5rem + env(safe-area-inset-top));
+  z-index: 1;
   display: flex;
+  width: fit-content;
+  padding: var(--space-1) var(--space-3);
+  background: var(--card-background);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
@@ -66,22 +76,36 @@
   align-items: flex-start;
   gap: var(--space-1);
   min-height: var(--tap-target-min);
-  padding: var(--space-3);
+  padding: var(--space-4);
   font: inherit;
   text-align: start;
   color: var(--color-text);
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  background: var(--card-background);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
 }
 
 .cardButton {
   cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.cardButton:active {
+  transform: scale(0.99);
+}
+
+.cardButton:hover {
+  border-color: color-mix(in oklch, var(--color-primary) 40%, var(--card-border));
 }
 
 .inactive .cardButton {
   color: var(--color-text-muted);
-  background: var(--color-surface);
+  opacity: 0.75;
 }
 
 .inactive .name {
@@ -90,6 +114,8 @@
 
 .time {
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
 }
 
 .name {
@@ -111,17 +137,19 @@
 
 .details {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-1) var(--space-4);
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
   margin: 0;
 }
 
 .details dt {
   font-weight: 600;
+  color: var(--color-text-muted);
 }
 
 .details dd {
-  margin: 0 0 var(--space-2);
+  margin: 0;
 }
 
 .fieldRow {
@@ -143,16 +171,26 @@
   width: 100%;
   min-height: var(--tap-target-min);
   font-size: var(--font-size-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--color-primary);
-  background: var(--color-background);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-sm);
+  background: var(--card-background);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+  border: 1px solid color-mix(in oklch, var(--color-primary) 35%, var(--card-border));
+  border-radius: 999px;
+  box-shadow: var(--card-shadow);
   cursor: pointer;
+}
+
+.slot:hover {
+  border-color: var(--color-primary);
 }
 
 .slot[aria-pressed='true'] {
   color: var(--color-primary-contrast);
-  background: var(--color-primary);
+  background: linear-gradient(180deg, var(--color-primary), var(--color-primary-strong));
+  border-color: transparent;
 }
 
 .pagination {
@@ -173,14 +211,6 @@
   .actions {
     flex-direction: row;
     flex-wrap: wrap;
-  }
-
-  .details {
-    grid-template-columns: max-content 1fr;
-  }
-
-  .details dd {
-    margin: 0;
   }
 
   .fieldRow {

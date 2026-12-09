@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SUPPORTED_LANGUAGES, type Language } from '@/shared/i18n/i18n';
-import styles from './LanguageSwitcher.module.css';
+import { NativeSelect, NativeSelectOption } from './shadcn/native-select';
 
 function isLanguage(value: string): value is Language {
   return (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
@@ -14,13 +14,14 @@ export function LanguageSwitcher() {
   const current = i18n.resolvedLanguage ?? 'de';
 
   return (
-    <div className={styles.switcher}>
-      <label htmlFor={id} className={styles.label}>
+    <div className="w-36">
+      {/* Visually hidden but announced: the select shows the language names itself. */}
+      <label htmlFor={id} className="sr-only">
         {t('language.label')}
       </label>
-      <select
+      <NativeSelect
         id={id}
-        className={styles.select}
+        className="rounded-full"
         value={current}
         onChange={(event) => {
           if (isLanguage(event.target.value)) {
@@ -29,11 +30,11 @@ export function LanguageSwitcher() {
         }}
       >
         {SUPPORTED_LANGUAGES.map((language) => (
-          <option key={language} value={language}>
+          <NativeSelectOption key={language} value={language}>
             {t(`language.names.${language}`)}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 }

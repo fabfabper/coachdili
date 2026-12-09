@@ -1,5 +1,6 @@
 import { Link, type LinkProps } from 'react-router';
-import styles from './Form.module.css';
+import { cn } from '@/shared/lib/cn';
+import { buttonVariants } from './shadcn/button';
 
 interface ButtonLinkProps extends LinkProps {
   variant?: 'primary' | 'secondary';
@@ -9,9 +10,11 @@ interface ButtonLinkProps extends LinkProps {
 export function ButtonLink({ variant = 'primary', className, ...props }: ButtonLinkProps) {
   return (
     <Link
-      className={[styles.button, styles.buttonLink, styles[variant], className]
-        .filter(Boolean)
-        .join(' ')}
+      className={cn(
+        buttonVariants({ variant: variant === 'primary' ? 'default' : 'glass' }),
+        'w-full sm:w-auto sm:self-start',
+        className,
+      )}
       {...props}
     />
   );

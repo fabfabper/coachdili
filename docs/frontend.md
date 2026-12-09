@@ -13,7 +13,7 @@
 | Dates | `date-fns` + `date-fns-tz` (display in practice time zone from `/api/public/settings`) |
 | Tests | Vitest + Testing Library + MSW; Playwright for E2E |
 | Lint/format | ESLint (flat config, typescript-eslint strict, react-hooks, jsx-a11y) + Prettier |
-| Styling | **Pending** — see [ADR-0006](adr/0006-styling-pending.md) |
+| Styling | Tailwind CSS v4 + shadcn/ui (Radix, lucide icons) **inside `shared/ui` only**; theme in `shared/ui/tokens.css` — see [ADR-0006](adr/0006-styling-tailwind-shadcn.md) and §7a |
 
 ## 2. Folder structure (feature-based)
 
@@ -33,8 +33,9 @@ frontend/
       settings/              (trainer) practice settings admin, availability & time off (`/trainer/availability`); (client) profile (`/client/profile`)
     shared/
       api/                   client.ts (openapi-fetch + XSRF + 401 handling), schema.d.ts (generated)
-      ui/                    reusable presentational components (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, Alert, Badge, Dialog, LanguageSwitcher, …)
-      lib/                   format.ts (dates via `Intl`, practice time zone), timeZone.ts (practice wall-clock time → instant), utils, forms.ts (`applyServerErrors`)
+      ui/                    the only styled building blocks: wrappers (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, FormSection, Alert, Badge, Dialog, Page, AppShell, LanguageSwitcher, …), icons.ts, tokens.css (THE theme), theme.css (Tailwind/shadcn wiring)
+        shadcn/              shadcn/ui primitives (copied via `components.json`, customised for the theme); only shared/ui imports them
+      lib/                   cn.ts (class merging for shared/ui), format.ts (dates via `Intl`, practice time zone), timeZone.ts (practice wall-clock time → instant), utils, forms.ts (`applyServerErrors`)
       routing/               routePaths.ts (all URL paths; importable from features)
       i18n/                  i18n.ts, locales/de/*.json, locales/en/*.json
     test/                    test setup, MSW server + handlers, renderWithProviders/renderApp
@@ -109,10 +110,10 @@ Rules:
 - Public settings (`GET /api/public/settings`, `usePublicSettings`) are prefetched when the app starts; the header shows the practice name.
 
 ## 7. Accessibility & UX
-- Semantic HTML first; every input has a label; dialogs trap focus (`shared/ui/Dialog` uses the native `<dialog>` with `showModal()`; full screen on phones); keyboard navigable. `jsx-a11y` must pass.
+- Semantic HTML first; every input has a label; dialogs trap focus (`shared/ui/Dialog`, Radix Dialog: bottom sheet on phones); keyboard navigable. `jsx-a11y` must pass. Text on glass keeps WCAG AA contrast (muted text tokens are tuned for it).
 - **Mobile-first** — clients will mainly use phones; the trainer uses phone and desktop. Design and build every screen for a phone first, then enhance for larger screens:
   - Base CSS (no media query) is the phone layout and must work from **320px** wide without horizontal scrolling.
-  - Widen only with `@media (min-width: …)` at the breakpoints documented in `shared/ui/tokens.css` (`40rem`, `64rem`). **No `max-width` media queries** — enforced by `shared/ui/mobileFirst.test.ts`.
+  - Widen only with `@media (min-width: …)` at the breakpoints documented in `shared/ui/tokens.css` (`40rem`, `64rem`) — in Tailwind (shared/ui) the `sm:` and `lg:` variants. **No `max-width` media queries and no `max-*:` variants** — enforced by `shared/ui/mobileFirst.test.ts`.
   - Touch targets (links, buttons, inputs) are at least `var(--tap-target-min)` (44px); no hover-only interactions or information (tooltips need a tap/focus alternative).
   - Form controls use at least `1rem` font size (prevents iOS zoom on focus) and the right `type`/`inputmode`/`autocomplete` so phones show the matching keyboard.
   - Use `dvh` instead of plain `vh` for full-height layouts and respect `env(safe-area-inset-*)` on edges (`viewport-fit=cover` is set in `index.html`).
@@ -120,6 +121,17 @@ Rules:
   - Check every UI change at a phone viewport (e.g. 375×667 in browser dev tools) before a desktop viewport.
 - Loading/empty/error states for every data view.
 - Invitation page (`/invitation?userId=…&token=…&lang=…`, linked from the invitation email): the client chooses a password (twice); on success the API signs them in and the page goes to their home. Incomplete links and `Auth.InvalidToken` show an "ask your trainer for a new invitation" message.
+
+## 7a. Design & theme (ADR-0006)
+- **Liquid glass**: translucent, blurred, slightly saturated surfaces with a light sheen and inner highlight over a soft, colourful backdrop (`body::before`). Two materials: **chrome** (`glass` utility / `--glass-*`: top bar, tab bar, sidebar, dialogs) and **cards** (`glass-card` / `--card-*`: content cards, form sections, slot pills). Phones get the strong variant (more blur and translucency, larger radii); from `64rem` it is moderate (more opaque, less blur, calmer backdrop).
+- **Central theme**: `shared/ui/tokens.css` is the only place for colours, glass strength, radii, spacing, font sizes, dark mode and area accents. `theme.css` maps them to Tailwind/shadcn. Change the brand by editing tokens; no component changes needed.
+- **Areas**: `AppShell` sets `<html data-area="trainer|client|public">`; the trainer area uses a cooler steel-teal accent and backdrop, client and public pages the brand teal. On `<html>` so dialogs (portals) get the accent too.
+- **Light + dark** follow the device (`prefers-color-scheme`). `prefers-reduced-transparency` / `prefers-contrast: more` and browsers without `backdrop-filter` get solid surfaces; `prefers-reduced-motion` disables animations.
+- **App shell**: phones — glass top bar, floating glass **tab bar** at the bottom (nav items with `primary: true`, at most four, short labels) plus **"More"** (bottom sheet with the other items, language and logout); desktop — top bar with the actions and a sticky glass **sidebar** with all items.
+- **Dialogs** (`shared/ui/Dialog`, Radix via shadcn) are bottom sheets on phones and centred panels from `sm`.
+- **Buttons** are capsules: primary = accent gradient, secondary = glass. Full width on phones, content width from `sm`.
+- **Feature styling** uses CSS Modules with the tokens only (e.g. a card: `background: var(--card-background); backdrop-filter: var(--card-backdrop); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--card-shadow)`). No Tailwind classes and no hard-coded colours in features.
+- **Swapping the UI library** means rewriting `shared/ui` (wrappers + `theme.css`); features and tokens stay.
 
 ## 8. PWA readiness (implementation later)
 - Keep `public/` icons + `manifest.webmanifest` ready; add `vite-plugin-pwa` in a later milestone.

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import styles from './Badge.module.css';
+import { Badge as UiBadge } from './shadcn/badge';
 
 interface BadgeProps {
   tone?: 'neutral' | 'success' | 'warning' | 'muted';
@@ -8,5 +8,5 @@ interface BadgeProps {
 
 /** A short status label, e.g. "Archived". Information is in the text, never only in the colour. */
 export function Badge({ tone = 'neutral', children }: BadgeProps) {
-  return <span className={`${styles.badge} ${styles[tone]}`}>{children}</span>;
+  return <UiBadge variant={tone}>{children}</UiBadge>;
 }

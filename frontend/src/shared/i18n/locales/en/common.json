@@ -4,8 +4,6 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "trainerArea": "Trainer area",
-    "clientArea": "Client area",
     "settings": "Settings",
     "clients": "Clients",
     "profile": "Profile",
@@ -16,7 +14,11 @@
     "availability": "Availability",
     "calendar": "Calendar",
     "myAppointments": "My appointments",
-    "book": "Book an appointment"
+    "book": "Book an appointment",
+    "more": "More",
+    "overview": "Overview",
+    "appointments": "Appointments",
+    "packages": "Packages"
   },
   "home": {
     "title": "Welcome to CoachDili",

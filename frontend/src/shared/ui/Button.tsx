@@ -1,15 +1,18 @@
 import type { ButtonHTMLAttributes } from 'react';
-import styles from './Form.module.css';
+import { cn } from '@/shared/lib/cn';
+import { Button as UiButton } from './shadcn/button';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary';
 }
 
+/** Full width on phones (easy to tap), content width from `sm`. */
 export function Button({ variant = 'primary', type = 'button', className, ...props }: ButtonProps) {
   return (
-    <button
+    <UiButton
       type={type}
-      className={[styles.button, styles[variant], className].filter(Boolean).join(' ')}
+      variant={variant === 'primary' ? 'default' : 'glass'}
+      className={cn('w-full sm:w-auto sm:self-start', className)}
       {...props}
     />
   );

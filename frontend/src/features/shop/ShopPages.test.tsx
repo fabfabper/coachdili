@@ -140,7 +140,7 @@ describe('Shop', () => {
 
     expect(await screen.findByText(/Online-Käufe sind zurzeit nicht möglich/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Shop' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Meine Abos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abos' })).toBeInTheDocument();
   });
 });
 
@@ -335,7 +335,7 @@ describe('My packages and payments', () => {
     const { user } = renderApp('/client');
 
     const nav = await screen.findByRole('navigation', { name: 'Hauptnavigation' });
-    await user.click(within(nav).getByRole('link', { name: 'Meine Abos' }));
+    await user.click(within(nav).getByRole('link', { name: 'Abos' }));
 
     const card = await screen.findByRole('article', { name: '10er-Abo' });
     expect(card).toHaveTextContent('7 von 10 Einheiten übrig');

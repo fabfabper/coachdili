@@ -11,7 +11,7 @@ CoachDili is a web app for a **personal trainer** and their **clients**.
 - **Clients** log in to buy packages and single sessions online (**Stripe**), book/cancel sessions (with a credit, or book & pay in one step) and see their appointments, credits and payments.
 - MVP scope: **Client management · Products, packages & payments (Stripe + manual) · Scheduling · Practice settings** (see [docs/roadmap.md](docs/roadmap.md)).
 - UI languages: **German (default) and English** (i18n from day one).
-- The UI is built **mobile-first**: clients mainly use phones (see [docs/frontend.md](docs/frontend.md) §7).
+- The UI is built **mobile-first**: clients mainly use phones (see [docs/frontend.md](docs/frontend.md) §7). Design: liquid glass (strong on phones, moderate on desktop), light + dark, all design tokens in `frontend/src/shared/ui/tokens.css` (§7a).
 - PWA support is planned for later — keep the frontend PWA-ready (see [docs/frontend.md](docs/frontend.md)).
 
 ## 2. Tech stack (decided)
@@ -26,12 +26,12 @@ CoachDili is a web app for a **personal trainer** and their **clients**.
 | Business settings | Stored in the **database**, editable by the trainer — see [ADR-0010](docs/adr/0010-settings-in-database.md) |
 | Frontend | React 19 + TypeScript (strict) + Vite, pnpm |
 | Frontend libs | React Router, TanStack Query, react-hook-form + zod, react-i18next, openapi-fetch (generated types) |
-| Styling | **Not decided yet** — see [ADR-0006](docs/adr/0006-styling-pending.md). Do not add a UI/CSS framework. |
+| Styling | **Tailwind CSS v4 + shadcn/ui**, only inside `frontend/src/shared/ui` (wrappers); central theme in `shared/ui/tokens.css` (liquid glass, light + dark) — see [ADR-0006](docs/adr/0006-styling-tailwind-shadcn.md) |
 | Tests | xUnit v3, Shouldly, NSubstitute, Testcontainers (PostgreSQL), NetArchTest · Vitest, Testing Library, MSW, Playwright |
 | Hosting | **Azure**, one Docker image (API serves the SPA) on App Service + PostgreSQL Flexible Server, Switzerland North — see [ADR-0011](docs/adr/0011-hosting-azure.md) |
 | Local infra | Docker Compose (PostgreSQL, Mailpit, optional Stripe CLI). .NET Aspire may be added later. |
 
-**Forbidden dependencies** (licence or architecture reasons): MediatR, AutoMapper, FluentAssertions (v8+), MassTransit (v9+), any UI component/CSS framework (until ADR-0006 is resolved), Redux, Moment.js, Stripe.js / `@stripe/*` frontend packages (Checkout is a redirect).
+**Forbidden dependencies** (licence or architecture reasons): MediatR, AutoMapper, FluentAssertions (v8+), MassTransit (v9+), UI component/CSS frameworks other than Tailwind CSS + shadcn/ui (MUI, Chakra, Mantine, Bootstrap, styled-components, … — see ADR-0006), Redux, Moment.js, Stripe.js / `@stripe/*` frontend packages (Checkout is a redirect).
 Adding any **new** NuGet/npm dependency requires a note in the PR description explaining why.
 
 ## 3. Repository layout
