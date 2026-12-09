@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
+import { appointmentsPages } from '@/features/appointments';
 import { authPages, RequireRole } from '@/features/auth';
+import { bookingPages } from '@/features/booking';
 import { clientsPages } from '@/features/clients';
 import { packagesPages } from '@/features/packages';
 import { paymentsPages } from '@/features/payments';
@@ -41,6 +43,11 @@ export const routes: RouteObject[] = [
               { path: routePaths.trainerProductNew, lazy: page(packagesPages.create) },
               { path: routePaths.trainerProductEdit, lazy: page(packagesPages.edit) },
               { path: routePaths.trainerOrders, lazy: page(paymentsPages.orders) },
+              { path: routePaths.trainerCalendar, lazy: page(appointmentsPages.calendar) },
+              {
+                path: routePaths.trainerAppointmentsToReview,
+                lazy: page(appointmentsPages.toReview),
+              },
               { path: routePaths.trainerAvailability, lazy: page(settingsPages.availability) },
               { path: routePaths.trainerSettings, lazy: page(settingsPages.settings) },
             ],
@@ -57,6 +64,8 @@ export const routes: RouteObject[] = [
               { path: routePaths.clientProfile, lazy: page(settingsPages.profile) },
               { path: routePaths.clientShop, lazy: page(shopPages.shop) },
               { path: routePaths.clientPackages, lazy: page(shopPages.myPackages) },
+              { path: routePaths.clientAppointments, lazy: page(appointmentsPages.mine) },
+              { path: routePaths.clientBook, lazy: page(bookingPages.book) },
               { path: routePaths.checkoutSuccess, lazy: page(shopPages.checkoutSuccess) },
               { path: routePaths.checkoutCancelled, lazy: page(shopPages.checkoutCancelled) },
             ],

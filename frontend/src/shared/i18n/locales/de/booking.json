@@ -1,0 +1,45 @@
+{
+  "title": "Termin buchen",
+  "disabled": "Termine bucht im Moment dein Trainer für dich.",
+  "step": "Schritt {{step}} von 3",
+  "creditsLeft_one": "{{count}} Termin übrig",
+  "creditsLeft_other": "{{count}} Termine übrig",
+  "minutes_one": "{{count}} Minute",
+  "minutes_other": "{{count}} Minuten",
+  "validUntil": "gültig bis {{date}}",
+  "changeOffer": "Andere Auswahl",
+  "offerUnavailable": "Diese Auswahl kann nicht (mehr) gebucht werden.",
+  "booked": "Dein Termin ist gebucht. Du erhältst eine Bestätigung per E-Mail.",
+  "toMyAppointments": "Meine Termine",
+  "bookAnother": "Weiteren Termin buchen",
+  "choose": {
+    "withCredit": "Mit deinem Guthaben buchen",
+    "noCredits": "Du hast im Moment kein Guthaben.",
+    "payOnline": "Einzeltermin buchen & online bezahlen",
+    "payOnlineHint": "Du wählst einen Termin und bezahlst ihn direkt.",
+    "noSingleSessions": "Im Moment können keine Einzeltermine online gebucht werden.",
+    "toShop": "Abo im Shop kaufen"
+  },
+  "slots": {
+    "title": "Zeit wählen",
+    "choose": "{{day}}, {{time}}",
+    "calendar": "Tage mit freien Zeiten",
+    "noneInMonth": "In diesem Monat sind keine Zeiten frei. Schau dir den nächsten Monat an."
+  },
+  "confirm": {
+    "title": "Bestätigen",
+    "when": "Zeit",
+    "package": "Abo",
+    "product": "Angebot",
+    "price": "Preis",
+    "timeRange": "{{start}} – {{end}}",
+    "cancellation_one": "Kostenlose Absage bis {{count}} Stunde vorher, also bis {{date}}.",
+    "cancellation_other": "Kostenlose Absage bis {{count}} Stunden vorher, also bis {{date}}.",
+    "payHint_one": "Der Termin wird {{count}} Minute für dich reserviert, während du bezahlst.",
+    "payHint_other": "Der Termin wird {{count}} Minuten für dich reserviert, während du bezahlst.",
+    "book": "Verbindlich buchen",
+    "pay": "Reservieren & bezahlen",
+    "otherTime": "Andere Zeit wählen",
+    "redirecting": "Du wirst zur Zahlung weitergeleitet …"
+  }
+}

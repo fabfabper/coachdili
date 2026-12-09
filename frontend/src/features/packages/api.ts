@@ -82,6 +82,8 @@ export function useClientPackages(clientId: string) {
       unwrap(
         api.GET('/api/trainer/clients/{clientId}/packages', { params: { path: { clientId } } }),
       ),
+    // Pickers render before a client is chosen.
+    enabled: clientId !== '',
   });
 }
 

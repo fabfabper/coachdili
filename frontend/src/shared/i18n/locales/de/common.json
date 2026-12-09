@@ -4,8 +4,6 @@
   "nav": {
     "label": "Hauptnavigation",
     "home": "Start",
-    "trainerArea": "Trainer-Bereich",
-    "clientArea": "Kunden-Bereich",
     "settings": "Einstellungen",
     "clients": "Kunden",
     "profile": "Profil",
@@ -13,7 +11,14 @@
     "orders": "Bestellungen",
     "shop": "Shop",
     "myPackages": "Meine Abos",
-    "availability": "Verfügbarkeit"
+    "availability": "Verfügbarkeit",
+    "calendar": "Kalender",
+    "myAppointments": "Meine Termine",
+    "book": "Termin buchen",
+    "more": "Mehr",
+    "overview": "Übersicht",
+    "appointments": "Termine",
+    "packages": "Abos"
   },
   "home": {
     "title": "Willkommen bei CoachDili",
@@ -26,7 +31,7 @@
   },
   "clientHome": {
     "title": "Mein Bereich",
-    "intro": "Kaufe Abos und Einzeltrainings und sieh dein Guthaben und deine Zahlungen. Die Terminbuchung folgt bald."
+    "intro": "Kaufe Abos und Einzeltermine, buche Termine und sieh dein Guthaben und deine Zahlungen."
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -45,5 +50,9 @@
       "de": "Deutsch",
       "en": "English"
     }
+  },
+  "close": "Schliessen",
+  "calendarView": {
+    "newAt": "Neuer Termin am {{day}} um {{time}}"
   }
 }

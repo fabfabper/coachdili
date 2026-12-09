@@ -142,15 +142,16 @@ public sealed class SettingsEndpointsTests(ApiFactory factory) : IntegrationTest
         var trainer = await SignInAsTrainerAsync();
         var request = new PracticeSettingsRequestBuilder()
             .WithPractice(p => p with { Name = "Studio Neu", DefaultLanguage = "en" })
-            .WithPayments(p => p with { OnlinePaymentsEnabled = false })
+            .WithScheduling(s => s with { CancellationDeadlineHours = 48 })
+            .WithPayments(p => p with { OnlinePaymentsEnabled = false, CheckoutTimeoutMinutes = 45 })
             .Build((await GetAsync(trainer)).Version);
         await trainer.Http.PutAsJsonAsync(_trainerSettings, request, CancellationToken);
 
         var json = await anonymous.GetStringAsync(_publicSettings, CancellationToken);
 
-        before.ShouldBe(new PublicSettingsDto("CoachDili", "de", "Europe/Zurich", "CHF", true, true));
+        before.ShouldBe(new PublicSettingsDto("CoachDili", "de", "Europe/Zurich", "CHF", true, true, 24, 30));
         JsonSerializer.Deserialize<PublicSettingsDto>(json, JsonSerializerOptions.Web)
-            .ShouldBe(new PublicSettingsDto("Studio Neu", "en", "Europe/Zurich", "CHF", false, true));
+            .ShouldBe(new PublicSettingsDto("Studio Neu", "en", "Europe/Zurich", "CHF", false, true, 48, 45));
         json.ShouldNotContain("info@dili.test");
     }
 

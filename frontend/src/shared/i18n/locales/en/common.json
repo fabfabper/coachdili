@@ -4,8 +4,6 @@
   "nav": {
     "label": "Main navigation",
     "home": "Home",
-    "trainerArea": "Trainer area",
-    "clientArea": "Client area",
     "settings": "Settings",
     "clients": "Clients",
     "profile": "Profile",
@@ -13,7 +11,14 @@
     "orders": "Orders",
     "shop": "Shop",
     "myPackages": "My packages",
-    "availability": "Availability"
+    "availability": "Availability",
+    "calendar": "Calendar",
+    "myAppointments": "My appointments",
+    "book": "Book an appointment",
+    "more": "More",
+    "overview": "Overview",
+    "appointments": "Appointments",
+    "packages": "Packages"
   },
   "home": {
     "title": "Welcome to CoachDili",
@@ -26,7 +31,7 @@
   },
   "clientHome": {
     "title": "My area",
-    "intro": "Buy packages and single sessions and see your credits and payments. Booking appointments is coming soon."
+    "intro": "Buy packages and single sessions, book appointments and see your credits and payments."
   },
   "notFound": {
     "title": "Page not found",
@@ -45,5 +50,9 @@
       "de": "Deutsch",
       "en": "English"
     }
+  },
+  "close": "Close",
+  "calendarView": {
+    "newAt": "New appointment on {{day}} at {{time}}"
   }
 }

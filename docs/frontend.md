@@ -13,7 +13,7 @@
 | Dates | `date-fns` + `date-fns-tz` (display in practice time zone from `/api/public/settings`) |
 | Tests | Vitest + Testing Library + MSW; Playwright for E2E |
 | Lint/format | ESLint (flat config, typescript-eslint strict, react-hooks, jsx-a11y) + Prettier |
-| Styling | **Pending** — see [ADR-0006](adr/0006-styling-pending.md) |
+| Styling | Tailwind CSS v4 + shadcn/ui (Radix, lucide icons) **inside `shared/ui` only**; theme in `shared/ui/tokens.css` — see [ADR-0006](adr/0006-styling-tailwind-shadcn.md) and §7a |
 
 ## 2. Folder structure (feature-based)
 
@@ -28,13 +28,14 @@ frontend/
       packages/              (trainer) products (`/trainer/products`, create/edit, activate/deactivate); on the client detail page: `ClientPackagesSection` (sell, credits/validity/outstanding, extend, cancel)
       payments/              (trainer) on the client detail page: `ClientPaymentsSection` (record/void); online orders list (`/trainer/orders`)
       shop/                  (client) shop (`/client/shop`), checkout success/cancelled pages (`/checkout/*`), my packages & payments (`/client/packages`, linked from the purchase email)
-      appointments/          (trainer) calendar, (client) my appointments (`/client/appointments`, linked from the appointment emails)
-      booking/               (client) slot selection & booking (with credit, or book & pay)
+      appointments/          (trainer) calendar (`/trainer/calendar?view=day|week&layout=list|grid&date=…`: list per day or time grid — default grid from `64rem`, list on phones —, date picker, appointment dialog with reschedule/cancel/complete/no-show, new appointment with free slots and rule-override warning), to-review list (`/trainer/appointments/to-review`); (client) my appointments (`/client/appointments?past=1&page=…`, linked from the appointment emails): upcoming / past tabs, cancel with the free-cancellation deadline (`freeCancellationUntil`) and a warning when the credit would be used
+      booking/               (client) booking flow (`/client/book`): 1. choose a usable credit or a single session sold online → 2. choose a day in a month calendar (days with free times marked, others disabled; `GET /api/me/slots` per month) and one of its times → 3. confirm (book with credit) or reserve & pay (redirect to Stripe). The step lives in the URL (`clientPackageId` | `packageId`, `month`, `day`, `start`)
       settings/              (trainer) practice settings admin, availability & time off (`/trainer/availability`); (client) profile (`/client/profile`)
     shared/
       api/                   client.ts (openapi-fetch + XSRF + 401 handling), schema.d.ts (generated)
-      ui/                    reusable presentational components (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, Alert, Badge, LanguageSwitcher, …)
-      lib/                   format.ts (dates via `Intl`, practice time zone), timeZone.ts (practice wall-clock time → instant), utils, forms.ts (`applyServerErrors`)
+      ui/                    the only styled building blocks: wrappers (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, FormSection, Alert, Badge, Dialog, Page, AppShell, LanguageSwitcher, CalendarView, MonthCalendar/DatePickerField, …), icons.ts, tokens.css (THE theme), theme.css (Tailwind/shadcn wiring)
+        shadcn/              shadcn/ui primitives (copied via `components.json`, customised for the theme); only shared/ui imports them
+      lib/                   cn.ts (class merging for shared/ui), timeGrid.ts (time-grid layout), calendarDate.ts, useMediaQuery.ts, format.ts (dates via `Intl`, practice time zone), timeZone.ts (practice wall-clock time → instant), utils, forms.ts (`applyServerErrors`)
       routing/               routePaths.ts (all URL paths; importable from features)
       i18n/                  i18n.ts, locales/de/*.json, locales/en/*.json
     test/                    test setup, MSW server + handlers, renderWithProviders/renderApp
@@ -99,19 +100,20 @@ Rules:
 
 ## 6. Payments & settings in the UI
 - **Stripe Checkout is a redirect.** Do not add Stripe.js, `@stripe/*` packages or card inputs. After `POST …/orders` or `…/appointments/checkout`, call `redirectTo(checkoutUrl)` (shared/lib/redirect, mockable in tests). With `Stripe:UseFakeGateway` the URL is the dev page `/dev/fake-checkout` (proxied by Vite).
-- `/checkout/success?orderId=…` polls `GET /api/me/orders/{id}` with TanStack Query `refetchInterval` (every 2 s, max ~30 s) until `Paid`. Then it invalidates the packages and payments (later also appointments) queries. After 30 s it stops and says the payment is still being processed (the client gets an email once it is confirmed). Expired/cancelled/failed orders show that nothing was charged. Never treat the redirect itself as proof of payment.
+- `/checkout/success?orderId=…` polls `GET /api/me/orders/{id}` with TanStack Query `refetchInterval` (every 2 s, max ~30 s) until `Paid`. Then it invalidates the client's queries (`['me']`: packages, payments, appointments). After 30 s it stops and says the payment is still being processed (the client gets an email once it is confirmed). Expired/cancelled/failed orders show that nothing was charged. Never treat the redirect itself as proof of payment.
 - `/checkout/cancelled?orderId=…` calls `POST /api/me/orders/{id}/cancel` once and offers to go back to the shop. `409 Orders.NotPending` (already paid or expired) is explained, pointing to "My packages".
-- Book & pay shows the hold duration ("Slot reserved for 30 minutes") using the value from the API response or public settings.
-- Feature flags come from `GET /api/public/settings` (`onlinePaymentsEnabled`, `clientSelfBookingEnabled`). Hide the shop or booking UI accordingly (the shop nav entry and links disappear; `/client/shop` shows a notice). The server enforces them anyway.
+- Book & pay shows the hold duration ("Slot reserved for 30 minutes") from the public settings (`checkoutTimeoutMinutes`) before the redirect, and the success page shows until when the slot is reserved (the order's `expiresAt`) while the payment is pending. For a paid book & pay it says the appointment is booked, or — when `appointmentStatus` is `HoldExpired` — that the payment came too late and the credit stays on the package. The cancelled page links back to the booking for book & pay orders.
+- All of the client's server data lives under the query key `['me', …]` (packages, payments, appointments, slots); bookings, cancellations and confirmed payments invalidate `['me']`.
+- Feature flags come from `GET /api/public/settings` (`onlinePaymentsEnabled`, `clientSelfBookingEnabled`). Hide the shop or booking UI accordingly (the shop nav entry and links disappear; `/client/shop` and `/client/book` show a notice; without online payments the booking offers credits only). The server enforces them anyway.
 - Do not hard-code business values (deadlines, lead times, currency) in the UI. Read them from settings and show them in help texts, e.g. "Free cancellation up to {{hours}} h before".
 - Trainer settings page (`/trainer/settings`, `features/settings`): one form with `FormSection`s (Practice, Appointments, Payments, Notifications), a help text per field (with the allowed range), zod schema mirroring [settings.md](settings.md) §3 ranges, `version` sent back on save. After saving, a notice says changes apply to future bookings only. 409 → "settings changed elsewhere" + reload button. The form is keyed by `version`, so it restarts from stored values after a save or reload; use `mutateAsync` there (mutate() callbacks are dropped when the component unmounts). The currency select is disabled when `currencyLocked`. `Notifications.ReminderHoursBefore` is not shown yet and is sent back unchanged.
 - Public settings (`GET /api/public/settings`, `usePublicSettings`) are prefetched when the app starts; the header shows the practice name.
 
 ## 7. Accessibility & UX
-- Semantic HTML first; every input has a label; dialogs trap focus; keyboard navigable. `jsx-a11y` must pass.
+- Semantic HTML first; every input has a label; dialogs trap focus (`shared/ui/Dialog`, Radix Dialog: bottom sheet on phones); keyboard navigable. `jsx-a11y` must pass. Text on glass keeps WCAG AA contrast (muted text tokens are tuned for it).
 - **Mobile-first** — clients will mainly use phones; the trainer uses phone and desktop. Design and build every screen for a phone first, then enhance for larger screens:
   - Base CSS (no media query) is the phone layout and must work from **320px** wide without horizontal scrolling.
-  - Widen only with `@media (min-width: …)` at the breakpoints documented in `shared/ui/tokens.css` (`40rem`, `64rem`). **No `max-width` media queries** — enforced by `shared/ui/mobileFirst.test.ts`.
+  - Widen only with `@media (min-width: …)` at the breakpoints documented in `shared/ui/tokens.css` (`40rem`, `64rem`) — in Tailwind (shared/ui) the `sm:` and `lg:` variants. **No `max-width` media queries and no `max-*:` variants** — enforced by `shared/ui/mobileFirst.test.ts`.
   - Touch targets (links, buttons, inputs) are at least `var(--tap-target-min)` (44px); no hover-only interactions or information (tooltips need a tap/focus alternative).
   - Form controls use at least `1rem` font size (prevents iOS zoom on focus) and the right `type`/`inputmode`/`autocomplete` so phones show the matching keyboard.
   - Use `dvh` instead of plain `vh` for full-height layouts and respect `env(safe-area-inset-*)` on edges (`viewport-fit=cover` is set in `index.html`).
@@ -119,6 +121,18 @@ Rules:
   - Check every UI change at a phone viewport (e.g. 375×667 in browser dev tools) before a desktop viewport.
 - Loading/empty/error states for every data view.
 - Invitation page (`/invitation?userId=…&token=…&lang=…`, linked from the invitation email): the client chooses a password (twice); on success the API signs them in and the page goes to their home. Incomplete links and `Auth.InvalidToken` show an "ask your trainer for a new invitation" message.
+
+## 7a. Design & theme (ADR-0006)
+- **Liquid glass**: translucent, blurred, slightly saturated surfaces with a light sheen and inner highlight over a soft, colourful backdrop (`body::before`). Two materials: **chrome** (`glass` utility / `--glass-*`: top bar, tab bar, sidebar, dialogs) and **cards** (`glass-card` / `--card-*`: content cards, form sections, slot pills). Phones get the strong variant (more blur and translucency, larger radii); from `64rem` it is moderate (more opaque, less blur, calmer backdrop).
+- **Central theme**: `shared/ui/tokens.css` is the only place for colours, glass strength, radii, spacing, font sizes, dark mode and area accents. `theme.css` maps them to Tailwind/shadcn. Change the brand by editing tokens; no component changes needed.
+- **Areas**: `AppShell` sets `<html data-area="trainer|client|public">`; the trainer area uses a cooler steel-teal accent and backdrop, client and public pages the brand teal. On `<html>` so dialogs (portals) get the accent too.
+- **Light + dark** follow the device (`prefers-color-scheme`). `prefers-reduced-transparency` / `prefers-contrast: more` and browsers without `backdrop-filter` get solid surfaces; `prefers-reduced-motion` disables animations.
+- **App shell**: phones — glass top bar, floating glass **tab bar** at the bottom (nav items with `primary: true`, at most four, short labels) plus **"More"** (bottom sheet with the other items, language and logout); desktop — top bar with the actions and a sticky glass **sidebar** with all items.
+- **Dialogs** (`shared/ui/Dialog`, Radix via shadcn) are bottom sheets on phones and centred panels from `sm`.
+- **Calendars** (no calendar library): `CalendarView` is a simple day/week time grid (wall-clock rows in the practice time zone, overlapping events side by side, now-line, free cells as "new appointment" buttons, no drag & drop; layout logic in `shared/lib/timeGrid.ts`). Date picking uses the shadcn Calendar (`react-day-picker`): `MonthCalendar` inline (marked/disabled days) and `DatePickerField` (button + month calendar in a dialog). Dates are `yyyy-MM-dd` strings; Monday first, labels in the UI language.
+- **Buttons** are capsules: primary = accent gradient, secondary = glass. Full width on phones, content width from `sm`.
+- **Feature styling** uses CSS Modules with the tokens only (e.g. a card: `background: var(--card-background); backdrop-filter: var(--card-backdrop); border: 1px solid var(--card-border); border-radius: var(--radius-lg); box-shadow: var(--card-shadow)`). No Tailwind classes and no hard-coded colours in features.
+- **Swapping the UI library** means rewriting `shared/ui` (wrappers + `theme.css`); features and tokens stay.
 
 ## 8. PWA readiness (implementation later)
 - Keep `public/` icons + `manifest.webmanifest` ready; add `vite-plugin-pwa` in a later milestone.

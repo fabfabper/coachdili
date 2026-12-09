@@ -28,7 +28,7 @@ const abo: ShopItem = {
   validityDays: 180,
 };
 
-function order(status: MyOrder['status']): MyOrder {
+function order(status: MyOrder['status'], overrides: Partial<MyOrder> = {}): MyOrder {
   return {
     id: orderId,
     purpose: 'BuyProduct',
@@ -41,8 +41,17 @@ function order(status: MyOrder['status']): MyOrder {
     clientPackageId: status === 'Paid' ? 'cp-1' : null,
     appointmentId: null,
     appointmentStatus: null,
+    ...overrides,
   };
 }
+
+const bookAndPay = (status: MyOrder['status'], appointmentStatus: MyOrder['appointmentStatus']) =>
+  order(status, {
+    purpose: 'BookAndPay',
+    productName: 'Einzeltraining',
+    appointmentId: 'appointment-1',
+    appointmentStatus,
+  });
 
 function useOnlinePayments(enabled: boolean) {
   server.use(
@@ -54,6 +63,8 @@ function useOnlinePayments(enabled: boolean) {
         currency: 'CHF',
         onlinePaymentsEnabled: enabled,
         clientSelfBookingEnabled: true,
+        cancellationDeadlineHours: 24,
+        checkoutTimeoutMinutes: 30,
       }),
     ),
   );
@@ -129,7 +140,7 @@ describe('Shop', () => {
 
     expect(await screen.findByText(/Online-Käufe sind zurzeit nicht möglich/)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Shop' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Meine Abos' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abos' })).toBeInTheDocument();
   });
 });
 
@@ -188,6 +199,50 @@ describe('Checkout success', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Die Zahlung ist abgelaufen.');
   });
+
+  it('shows until when the slot of a book & pay is reserved while the payment is pending', async () => {
+    server.use(
+      http.get(`/api/me/orders/${orderId}`, () =>
+        HttpResponse.json(bookAndPay('Pending', 'PendingPayment')),
+      ),
+    );
+    signInAs('Client');
+    renderApp(`/checkout/success?orderId=${orderId}`);
+
+    expect(
+      await screen.findByText('Dein Termin ist bis 10:30 für dich reserviert.'),
+    ).toBeInTheDocument();
+  });
+
+  it('confirms a paid book & pay and links to the appointments', async () => {
+    server.use(
+      http.get(`/api/me/orders/${orderId}`, () =>
+        HttpResponse.json(bookAndPay('Paid', 'Scheduled')),
+      ),
+    );
+    signInAs('Client');
+    renderApp(`/checkout/success?orderId=${orderId}`);
+
+    expect(await screen.findByText(/Dein Termin ist gebucht/)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Meine Termine' }),
+    ).toHaveAttribute('href', '/client/appointments');
+  });
+
+  it('explains a book & pay that was paid too late for the slot', async () => {
+    server.use(
+      http.get(`/api/me/orders/${orderId}`, () =>
+        HttpResponse.json(bookAndPay('Paid', 'HoldExpired')),
+      ),
+    );
+    signInAs('Client');
+    renderApp(`/checkout/success?orderId=${orderId}`);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('aber zu spät');
+    expect(
+      within(screen.getByRole('main')).getByRole('link', { name: 'Termin buchen' }),
+    ).toHaveAttribute('href', '/client/book');
+  });
 });
 
 describe('Checkout cancelled', () => {
@@ -198,6 +253,7 @@ describe('Checkout cancelled', () => {
         cancels += 1;
         return new HttpResponse(null, { status: 204 });
       }),
+      http.get(`/api/me/orders/${orderId}`, () => HttpResponse.json(order('Cancelled'))),
     );
     signInAs('Client');
     renderApp(`/checkout/cancelled?orderId=${orderId}`);
@@ -217,11 +273,28 @@ describe('Checkout cancelled', () => {
       http.post(`/api/me/orders/${orderId}/cancel`, () =>
         HttpResponse.json({ status: 409, code: 'Orders.NotPending' }, { status: 409 }),
       ),
+      http.get(`/api/me/orders/${orderId}`, () => HttpResponse.json(order('Paid'))),
     );
     signInAs('Client');
     renderApp(`/checkout/cancelled?orderId=${orderId}`);
 
     expect(await screen.findByText(/bereits abgeschlossen oder abgelaufen/)).toBeInTheDocument();
+  });
+
+  it('offers to choose a new time after a cancelled book & pay', async () => {
+    server.use(
+      http.post(`/api/me/orders/${orderId}/cancel`, () => new HttpResponse(null, { status: 204 })),
+      http.get(`/api/me/orders/${orderId}`, () =>
+        HttpResponse.json(bookAndPay('Cancelled', 'HoldExpired')),
+      ),
+    );
+    signInAs('Client');
+    renderApp(`/checkout/cancelled?orderId=${orderId}`);
+
+    expect(await screen.findByRole('link', { name: 'Neuen Termin wählen' })).toHaveAttribute(
+      'href',
+      '/client/book',
+    );
   });
 });
 
@@ -262,7 +335,7 @@ describe('My packages and payments', () => {
     const { user } = renderApp('/client');
 
     const nav = await screen.findByRole('navigation', { name: 'Hauptnavigation' });
-    await user.click(within(nav).getByRole('link', { name: 'Meine Abos' }));
+    await user.click(within(nav).getByRole('link', { name: 'Abos' }));
 
     const card = await screen.findByRole('article', { name: '10er-Abo' });
     expect(card).toHaveTextContent('7 von 10 Einheiten übrig');

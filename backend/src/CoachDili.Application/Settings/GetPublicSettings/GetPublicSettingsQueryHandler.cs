@@ -16,6 +16,8 @@ internal sealed class GetPublicSettingsQueryHandler(ISettingsProvider settingsPr
             settings.Practice.TimeZone,
             settings.Practice.Currency,
             settings.Payments.OnlinePaymentsEnabled,
-            settings.Scheduling.ClientSelfBookingEnabled);
+            settings.Scheduling.ClientSelfBookingEnabled,
+            settings.Scheduling.CancellationDeadlineHours,
+            settings.Payments.CheckoutTimeoutMinutes);
     }
 }

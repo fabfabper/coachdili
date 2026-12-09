@@ -1,8 +1,12 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import { i18n } from '@/shared/i18n/i18n';
 import { server } from './server';
+
+// Lazy route modules (e.g. with the date picker) are transformed on first use; under a parallel full run that can
+// exceed the 1 s default of findBy*/waitFor.
+configure({ asyncUtilTimeout: 3000 });
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });

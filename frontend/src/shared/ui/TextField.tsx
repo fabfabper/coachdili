@@ -1,5 +1,8 @@
 import { forwardRef, useId, type InputHTMLAttributes } from 'react';
-import styles from './Form.module.css';
+import { describedBy } from './describedBy';
+import { FieldMessages } from './FieldMessages';
+import { Input } from './shadcn/input';
+import { Label } from './shadcn/label';
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> {
   label: string;
@@ -14,33 +17,19 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   ref,
 ) {
   const id = useId();
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
-  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const ids = { hintId: `${id}-hint`, errorId: `${id}-error` };
 
   return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      <input
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
         ref={ref}
         id={id}
-        className={styles.input}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
+        aria-describedby={describedBy(ids, hint, error)}
         {...inputProps}
       />
-      {hint && (
-        <p id={hintId} className={styles.hint}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className={styles.error}>
-          {error}
-        </p>
-      )}
+      <FieldMessages {...ids} hint={hint} error={error} />
     </div>
   );
 });

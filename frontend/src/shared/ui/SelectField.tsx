@@ -1,5 +1,8 @@
 import { forwardRef, useId, type SelectHTMLAttributes } from 'react';
-import styles from './Form.module.css';
+import { describedBy } from './describedBy';
+import { FieldMessages } from './FieldMessages';
+import { Label } from './shadcn/label';
+import { NativeSelect, NativeSelectOption } from './shadcn/native-select';
 
 export interface SelectOption {
   value: string;
@@ -19,39 +22,25 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
   ref,
 ) {
   const id = useId();
-  const hintId = `${id}-hint`;
-  const errorId = `${id}-error`;
-  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+  const ids = { hintId: `${id}-hint`, errorId: `${id}-error` };
 
   return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      <select
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <NativeSelect
         ref={ref}
         id={id}
-        className={styles.input}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
+        aria-describedby={describedBy(ids, hint, error)}
         {...selectProps}
       >
         {options.map((option) => (
-          <option key={option.value} value={option.value}>
+          <NativeSelectOption key={option.value} value={option.value}>
             {option.label}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
-      {hint && (
-        <p id={hintId} className={styles.hint}>
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={errorId} className={styles.error}>
-          {error}
-        </p>
-      )}
+      </NativeSelect>
+      <FieldMessages {...ids} hint={hint} error={error} />
     </div>
   );
 });

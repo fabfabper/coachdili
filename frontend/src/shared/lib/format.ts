@@ -43,3 +43,19 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
   // en-CA formats dates as yyyy-MM-dd.
   return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
 }
+
+/** The time (e.g. `09:30`) of an instant in the practice time zone. */
+export function formatTime(iso: string, language: string | undefined, timeZone: string): string {
+  return new Intl.DateTimeFormat(intlLocale(language), {
+    timeStyle: 'short',
+    timeZone,
+  }).format(new Date(iso));
+}
+
+/** A calendar day (`yyyy-MM-dd`) with its weekday, e.g. `Mittwoch, 9. Dezember 2026`. */
+export function formatDayHeading(isoDate: string, language: string | undefined): string {
+  return new Intl.DateTimeFormat(intlLocale(language), {
+    dateStyle: 'full',
+    timeZone: 'UTC',
+  }).format(new Date(`${isoDate}T00:00:00Z`));
+}

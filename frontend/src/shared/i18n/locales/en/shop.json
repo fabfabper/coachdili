@@ -32,7 +32,13 @@
     "alreadyClosed": "This order has already been completed or has expired. If you paid, you can find your credits under \"My packages\".",
     "tryAgain": "Back to the shop",
     "toMyPackages": "My packages",
-    "toShop": "Go to the shop"
+    "toShop": "Go to the shop",
+    "toMyAppointments": "My appointments",
+    "toBooking": "Book an appointment",
+    "bookAgain": "Choose a new time",
+    "slotReserved": "Your appointment is reserved for you until {{time}}.",
+    "paidBooked": "Your payment has been received. Your appointment is booked – you will get a confirmation by email.",
+    "paidTooLate": "Your payment has been received, but too late: the time has been taken in the meantime. You keep the credit (see “My packages”) – just choose a new time."
   },
   "mine": {
     "title": "My packages and payments",

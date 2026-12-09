@@ -4,7 +4,7 @@
 - **Date**: 2026-12-03
 
 ## Context
-Production hosting was undecided (roadmap M5-5). CoachDili serves one trainer and their clients, who are mostly in Switzerland. [ADR-0004](0004-cookie-auth-same-origin.md) needs the SPA and the API on the same origin. The API already serves the built SPA from `wwwroot`. We also considered hosting the frontend on Vercel, with `/api` rewritten to Azure. We rejected that because it adds a second provider, an extra proxy hop on every API call, frontend and API deployments that can drift apart, an API host reachable directly, and personal data passing through a third party, all with little benefit at this scale.
+Production hosting was undecided (roadmap M6-5). CoachDili serves one trainer and their clients, who are mostly in Switzerland. [ADR-0004](0004-cookie-auth-same-origin.md) needs the SPA and the API on the same origin. The API already serves the built SPA from `wwwroot`. We also considered hosting the frontend on Vercel, with `/api` rewritten to Azure. We rejected that because it adds a second provider, an extra proxy hop on every API call, frontend and API deployments that can drift apart, an API host reachable directly, and personal data passing through a third party, all with little benefit at this scale.
 
 ## Decision
 - **One deployable**: the multi-stage Docker image builds the frontend, copies it into the API `wwwroot` and publishes the API (M0-8). The API serves `/api/*` and the SPA fallback. Same origin, no CORS.
@@ -18,9 +18,9 @@ Production hosting was undecided (roadmap M5-5). CoachDili serves one trainer an
 
 ## Consequences
 - + One provider, one pipeline, one artifact. Frontend and API are always on the same version.
-- + App and data stay in Switzerland, which simplifies DSG/GDPR documentation (M5-4).
+- + App and data stay in Switzerland, which simplifies DSG/GDPR documentation (M6-4).
 - + Cookie auth, CSRF and the frontend API client work exactly as in ADR-0004.
 - − No global CDN for static assets (acceptable for a local client base; Azure Front Door can be added later).
 - − No automatic preview deployments per PR. A staging slot can be added if needed.
 - − Scaling beyond one instance first needs a distributed settings cache (new ADR).
-- Follow-up (M5-5): provision resources (preferably as Bicep in `infra/`), forwarded headers if Front Door is ever added, deploy workflow, backup/restore test.
+- Follow-up (M6-5): provision resources (preferably as Bicep in `infra/`), forwarded headers if Front Door is ever added, deploy workflow, backup/restore test.

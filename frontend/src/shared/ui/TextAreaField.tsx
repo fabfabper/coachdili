@@ -1,5 +1,8 @@
 import { forwardRef, useId, type TextareaHTMLAttributes } from 'react';
-import styles from './Form.module.css';
+import { describedBy } from './describedBy';
+import { FieldMessages } from './FieldMessages';
+import { Label } from './shadcn/label';
+import { Textarea } from './shadcn/textarea';
 
 interface TextAreaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> {
   label: string;
@@ -12,34 +15,20 @@ interface TextAreaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaEle
 export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>(
   function TextAreaField({ label, error, hint, rows = 4, ...textareaProps }, ref) {
     const id = useId();
-    const hintId = `${id}-hint`;
-    const errorId = `${id}-error`;
-    const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined;
+    const ids = { hintId: `${id}-hint`, errorId: `${id}-error` };
 
     return (
-      <div className={styles.field}>
-        <label htmlFor={id} className={styles.label}>
-          {label}
-        </label>
-        <textarea
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={id}>{label}</Label>
+        <Textarea
           ref={ref}
           id={id}
           rows={rows}
-          className={`${styles.input} ${styles.textarea}`}
           aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
+          aria-describedby={describedBy(ids, hint, error)}
           {...textareaProps}
         />
-        {hint && (
-          <p id={hintId} className={styles.hint}>
-            {hint}
-          </p>
-        )}
-        {error && (
-          <p id={errorId} className={styles.error}>
-            {error}
-          </p>
-        )}
+        <FieldMessages {...ids} hint={hint} error={error} />
       </div>
     );
   },

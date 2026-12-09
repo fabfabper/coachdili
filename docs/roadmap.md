@@ -61,20 +61,27 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [x] M4-5 | Client booking with credit: book (rules [domain.md](domain.md) §5), cancel (deadline → late cancel), list own appointments. | M4-3 |
 | [x] M4-6 | **Book & pay**: `POST /api/me/appointments/checkout` (PendingPayment hold + BookAndPay order), confirmation on fulfilment, late-payment edge case, `HoldExpiryJob` (also expires pending `BuyProduct` orders past `ExpiresAt`), one pending book-and-pay per client. Concurrency tests (two clients, same slot). | M4-5, M3-6 |
 | [x] M4-7 | Notifications: booked/cancelled/late-payment emails via outbox (domain event handlers). | M4-4, M4-6, M1-3 |
-| [ ] M4-8 | Frontend (trainer): calendar (day/week list view), appointment dialog, to-review list, pending-payment indicator. | M4-4 |
-| [ ] M4-9 | Frontend (client): booking flow (choose credit **or** single session → slot → confirm / pay), my appointments, cancel with deadline info from settings. | M4-6, M3-8 |
+| [x] M4-8 | Frontend (trainer): calendar (day/week list view), appointment dialog, to-review list, pending-payment indicator. | M4-4 |
+| [x] M4-9 | Frontend (client): booking flow (choose credit **or** single session → slot → confirm / pay), my appointments, cancel with deadline info from settings. | M4-6, M3-8 |
 
-## M5 — Hardening & release
+## M5 — Design
 | ID | Task | Depends on |
 |---|---|---|
-| [ ] M5-1 | Trainer dashboard: today's appointments, to-review, outstanding payments, recent online orders, packages expiring soon. | M4 |
-| [ ] M5-2 | Playwright E2E for critical journeys (incl. buy & book-and-pay with fake gateway) + CI e2e job. | M4 |
-| [ ] M5-3 | Security review: headers (CSP, HSTS), rate limits, authorization test matrix, webhook hardening, PII-in-logs audit. | M4 |
-| [ ] M5-4 | Data protection (DSG/GDPR): export client data, erase client (anonymize, incl. Stripe customer deletion), privacy page, terms & cancellation policy page. | M4 |
-| [ ] M5-5 | Production deployment per [ADR-0011](adr/0011-hosting-azure.md): Azure App Service + Container Registry + PostgreSQL Flexible Server + Key Vault (Switzerland North), custom domain/TLS, GitHub Actions deploy with migration bundle, PostgreSQL backups and restore test, Stripe live-mode checklist (webhook endpoint, enabled payment methods, branding, receipts). | M0-8 |
+| [x] M5-1 | **Design foundation** per [ADR-0006](adr/0006-styling-tailwind-shadcn.md): Tailwind CSS v4 + shadcn/ui behind the `shared/ui` wrappers (ESLint-enforced), central theme in `shared/ui/tokens.css` (palette, liquid-glass material strong on phones / moderate on desktop, light + dark, area accents, reduced-transparency fallbacks), wrappers migrated (Button, fields, Alert, Badge, Dialog as bottom sheet on phones), app shell with glass top bar, phone tab bar + "More" sheet and desktop sidebar. | M4 |
+| [x] M5-2 | **Trainer area styling**: steel-teal accent, calendar (glass cards, sticky day pills, slot pills, appointment sheet), to-review, clients, products, orders, availability and settings on the glass cards. | M5-1 |
+| [x] M5-3 | **Client area styling**: brand-teal accent, booking flow (step pill, option cards, slot pills, confirm), my appointments, shop, my packages, profile, checkout pages. | M5-1 |
+| [x] M5-4 | **Calendar views (simple)**: own time grid in `shared/ui` (no calendar library; CSS Grid + theme tokens, practice time zone via `shared/lib/timeZone.ts`) behind a `CalendarView` wrapper (`days`, `events`, `onSelectEvent`, `onSelectSlot`). Trainer calendar: week time grid from `lg`, day time grid as an optional phone view (list stays the phone default); side-by-side layout for overlapping events, now-line, scroll to working hours. Tap an appointment → existing dialog, tap an empty slot → new appointment with preset date/time. No drag & drop. **shadcn Calendar** (`react-day-picker`) as month date picker wrapper: trainer "go to date", client booking (days with free slots marked, days outside the booking horizon disabled). Tests for the layout logic (overlaps, DST days) and the pickers; i18n (Monday first, 24 h). | M5-1, M4-8, M4-9 |
+
+## M6 — Hardening & release
+| ID | Task | Depends on |
+|---|---|---|
+| [ ] M6-1 | Trainer dashboard: today's appointments, to-review, outstanding payments, recent online orders, packages expiring soon. | M4 |
+| [ ] M6-2 | Playwright E2E for critical journeys (incl. buy & book-and-pay with fake gateway) + CI e2e job. | M4 |
+| [ ] M6-3 | Security review: headers (CSP, HSTS), rate limits, authorization test matrix, webhook hardening, PII-in-logs audit. | M4 |
+| [ ] M6-4 | Data protection (DSG/GDPR): export client data, erase client (anonymize, incl. Stripe customer deletion), privacy page, terms & cancellation policy page. | M4 |
+| [ ] M6-5 | Production deployment per [ADR-0011](adr/0011-hosting-azure.md): Azure App Service + Container Registry + PostgreSQL Flexible Server + Key Vault (Switzerland North), custom domain/TLS, GitHub Actions deploy with migration bundle, PostgreSQL backups and restore test, Stripe live-mode checklist (webhook endpoint, enabled payment methods, branding, receipts). | M0-8 |
 
 ## Later (not scheduled)
-- Styling / design system (blocked by [ADR-0006](adr/0006-styling-pending.md); can happen any time — ideally before M2-4)
 - PWA: `vite-plugin-pwa`, installability, offline shell, web push reminders
 - Appointment reminders, package low-credit/expiry emails
 - Refunds from the admin UI (Stripe Refund API); clients paying outstanding trainer-sale amounts online

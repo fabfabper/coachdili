@@ -1,0 +1,229 @@
+/* Mobile-first: one column of days with stacked appointment cards; wider screens put controls in rows. */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.range {
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--font-size-lg);
+}
+
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dayHeading {
+  position: sticky;
+  top: calc(4.5rem + env(safe-area-inset-top));
+  z-index: 1;
+  display: flex;
+  width: fit-content;
+  padding: var(--space-1) var(--space-3);
+  background: var(--card-background);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+}
+
+.cardButton,
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-height: var(--tap-target-min);
+  padding: var(--space-4);
+  font: inherit;
+  text-align: start;
+  color: var(--color-text);
+  background: var(--card-background);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+}
+
+.cardButton {
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.cardButton:active {
+  transform: scale(0.99);
+}
+
+.cardButton:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--card-border));
+}
+
+.inactive .cardButton {
+  color: var(--color-text-muted);
+  opacity: 0.75;
+}
+
+.inactive .name {
+  text-decoration: line-through;
+}
+
+.time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-4);
+  align-items: baseline;
+  margin: 0;
+}
+
+.details dt {
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.details dd {
+  margin: 0;
+}
+
+.fieldRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  width: 100%;
+  min-height: var(--tap-target-min);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+  background: var(--card-background);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, var(--card-border));
+  border-radius: 999px;
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+}
+
+.slot:hover {
+  border-color: var(--color-primary);
+}
+
+.slot[aria-pressed='true'] {
+  color: var(--color-primary-contrast);
+  background: linear-gradient(180deg, var(--color-primary), var(--color-primary-strong));
+  border-color: transparent;
+}
+
+.pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .toolbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+
+  .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .fieldRow {
+    flex-direction: row;
+  }
+
+  .fieldRow > * {
+    flex: 1;
+  }
+
+  .pagination {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

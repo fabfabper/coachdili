@@ -1,30 +1,80 @@
-/* Design tokens (ADR-0006): the only place for colours, spacing, radii and font sizes until a styling solution is chosen. */
 /*
- * Mobile-first (docs/frontend.md §7): base styles target phones (from 320px wide).
- * Enhance for larger screens only with `@media (min-width: …)` at these breakpoints
- * (custom properties cannot be used inside media queries, so they are fixed values):
- *   md: 40rem (640px)  – large phones in landscape, small tablets
- *   lg: 64rem (1024px) – tablets in landscape, desktop
+ * THE THEME (ADR-0006). The only place for design decisions: colours, the liquid-glass material, radii, spacing,
+ * font sizes and the per-area accents. Everything else (Tailwind/shadcn in shared/ui, CSS Modules in features) reads
+ * these custom properties, so the look can be changed here without touching components.
+ *
+ * Mobile-first (docs/frontend.md §7): base values are the phone look (strong glass); `@media (min-width: 64rem)`
+ * tones the glass down for desktop. Breakpoints (custom properties cannot be used in media queries):
+ *   sm: 40rem (640px)  – large phones in landscape, small tablets   (Tailwind `sm:`)
+ *   lg: 64rem (1024px) – tablets in landscape, desktop               (Tailwind `lg:`)
+ *
+ * Sections: 1. palette  2. glass material  3. shape & type  4. area accents  5. desktop  6. dark  7. accessibility
  */
-:root {
-  --color-text: #1a1a1a;
-  --color-text-muted: #5a5a5a;
-  --color-background: #ffffff;
-  --color-surface: #f4f6f8;
-  --color-border: #d0d5db;
-  --color-primary: #1f4e79;
-  --color-primary-contrast: #ffffff;
-  --color-danger: #b00020;
-  --color-success: #1b6e3a;
-  --color-warning: #8a5300;
-  --color-focus: #0b6bcb;
 
+/* 1. Palette (light) — teal brand. */
+:root {
+  color-scheme: light dark;
+
+  --color-background: oklch(0.965 0.018 190);
+  --color-text: oklch(0.24 0.03 220);
+  --color-text-muted: oklch(0.43 0.03 215);
+  --color-primary: oklch(0.5 0.09 185);
+  --color-primary-strong: oklch(0.44 0.09 188);
+  --color-primary-contrast: oklch(0.99 0 0);
+  --color-danger: oklch(0.51 0.19 25);
+  --color-success: oklch(0.49 0.11 155);
+  --color-warning: oklch(0.5 0.11 65);
+  --color-border: oklch(0.84 0.025 200);
+  --color-input: oklch(0.99 0.005 200 / 0.75);
+  --color-surface: oklch(0.94 0.02 195);
+  /* Opaque fallback for glass (reduced transparency, no backdrop-filter support). */
+  --color-surface-solid: oklch(0.985 0.008 195);
+  --color-focus: oklch(0.6 0.14 220);
+
+  /* Colourful, blurred light behind the glass ("liquid" backdrop). */
+  --backdrop-hue-1: oklch(0.86 0.11 175);
+  --backdrop-hue-2: oklch(0.84 0.09 225);
+  --backdrop-hue-3: oklch(0.9 0.09 135);
+  --backdrop-strength: 95%;
+}
+
+/* 2. Liquid glass. Two levels: chrome (bars, sheets, dialogs) and cards (content). Phone = strong. */
+:root {
+  --glass-tint: oklch(1 0 0 / 0.5);
+  --glass-blur: 28px;
+  --glass-saturate: 190%;
+  --glass-border: oklch(1 0 0 / 0.65);
+  --glass-sheen: linear-gradient(
+    140deg,
+    oklch(1 0 0 / 0.55),
+    oklch(1 0 0 / 0.08) 55%,
+    oklch(1 0 0 / 0.2)
+  );
+  --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.85), inset 0 -1px 0 oklch(1 0 0 / 0.25);
+  --glass-shadow: 0 10px 36px oklch(0.35 0.06 200 / 0.22);
+
+  --card-tint: oklch(1 0 0 / 0.55);
+  --card-blur: 18px;
+  --card-border: oklch(1 0 0 / 0.6);
+  --card-sheen: linear-gradient(150deg, oklch(1 0 0 / 0.45), oklch(1 0 0 / 0.05) 60%);
+  --card-shadow: inset 0 1px 0 oklch(1 0 0 / 0.75), 0 4px 18px oklch(0.35 0.06 200 / 0.14);
+
+  /* Composite values; use these in components and CSS Modules. */
+  --glass-background: var(--glass-sheen), var(--glass-tint);
+  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  --glass-box-shadow: var(--glass-highlight), var(--glass-shadow);
+  --card-background: var(--card-sheen), var(--card-tint);
+  --card-backdrop: blur(var(--card-blur)) saturate(var(--glass-saturate));
+}
+
+/* 3. Shape, spacing & type. */
+:root {
   --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-sm: 0.875rem;
   /* Never below 1rem for form controls: iOS zooms into inputs with a smaller font size. */
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
-  --font-size-xl: 1.5rem;
+  --font-size-xl: 1.625rem;
   --font-size-2xl: 2rem;
   --line-height: 1.5;
 
@@ -35,11 +85,116 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  /* Generous, soft corners on phones (liquid look); also Tailwind's rounded-sm … rounded-2xl. */
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-2xl: 2rem;
 
   /* Minimum size of anything tappable (WCAG 2.5.5 / Apple HIG: 44px). */
   --tap-target-min: 2.75rem;
 
   --content-max-width: 64rem;
+}
+
+/* 4. Area accents (set on <html> by AppShell, so dialogs in portals get them too): the trainer area is a cooler steel-teal, the client (and public) area the brand teal. */
+:root[data-area='trainer'] {
+  --color-primary: oklch(0.47 0.085 222);
+  --color-primary-strong: oklch(0.41 0.085 225);
+  --backdrop-hue-1: oklch(0.85 0.08 215);
+  --backdrop-hue-2: oklch(0.86 0.08 185);
+  --backdrop-hue-3: oklch(0.9 0.05 250);
+}
+
+/* 5. Desktop: moderate glass — less blur and translucency, calmer backdrop, tighter corners. */
+@media (min-width: 64rem) {
+  :root {
+    --glass-tint: oklch(1 0 0 / 0.7);
+    --glass-blur: 16px;
+    --glass-saturate: 140%;
+    --glass-sheen: linear-gradient(140deg, oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.04) 60%);
+    --glass-shadow: 0 6px 24px oklch(0.35 0.06 200 / 0.12);
+    --card-tint: oklch(1 0 0 / 0.78);
+    --card-blur: 8px;
+    --card-sheen: linear-gradient(150deg, oklch(1 0 0 / 0.25), oklch(1 0 0 / 0) 60%);
+    --card-shadow: inset 0 1px 0 oklch(1 0 0 / 0.6), 0 2px 10px oklch(0.35 0.06 200 / 0.08);
+    --backdrop-strength: 55%;
+    --radius-lg: 1rem;
+    --radius-xl: 1.25rem;
+  }
+}
+
+/* 6. Dark (follows the device setting). */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: oklch(0.19 0.03 220);
+    --color-text: oklch(0.95 0.01 200);
+    --color-text-muted: oklch(0.78 0.02 205);
+    --color-primary: oklch(0.76 0.11 180);
+    --color-primary-strong: oklch(0.82 0.1 180);
+    --color-primary-contrast: oklch(0.2 0.04 200);
+    --color-danger: oklch(0.74 0.15 25);
+    --color-success: oklch(0.78 0.13 155);
+    --color-warning: oklch(0.82 0.12 80);
+    --color-border: oklch(1 0 0 / 0.16);
+    --color-input: oklch(0.15 0.02 220 / 0.55);
+    --color-surface: oklch(0.26 0.03 220);
+    --color-surface-solid: oklch(0.23 0.03 220);
+    --color-focus: oklch(0.78 0.12 210);
+
+    --backdrop-hue-1: oklch(0.42 0.09 185);
+    --backdrop-hue-2: oklch(0.36 0.09 240);
+    --backdrop-hue-3: oklch(0.38 0.08 160);
+
+    --glass-tint: oklch(0.24 0.03 220 / 0.5);
+    --glass-border: oklch(1 0 0 / 0.16);
+    --glass-sheen: linear-gradient(
+      140deg,
+      oklch(1 0 0 / 0.14),
+      oklch(1 0 0 / 0.02) 55%,
+      oklch(1 0 0 / 0.06)
+    );
+    --glass-highlight: inset 0 1px 0 oklch(1 0 0 / 0.18), inset 0 -1px 0 oklch(1 0 0 / 0.05);
+    --glass-shadow: 0 10px 36px oklch(0 0 0 / 0.45);
+    --card-tint: oklch(0.26 0.03 220 / 0.55);
+    --card-border: oklch(1 0 0 / 0.14);
+    --card-sheen: linear-gradient(150deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0) 60%);
+    --card-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 4px 18px oklch(0 0 0 / 0.3);
+  }
+
+  :root[data-area='trainer'] {
+    --color-primary: oklch(0.78 0.09 215);
+    --color-primary-strong: oklch(0.84 0.08 215);
+    --backdrop-hue-1: oklch(0.38 0.08 230);
+    --backdrop-hue-2: oklch(0.38 0.08 190);
+    --backdrop-hue-3: oklch(0.34 0.06 260);
+  }
+}
+
+@media (prefers-color-scheme: dark) and (min-width: 64rem) {
+  :root {
+    --glass-tint: oklch(0.24 0.03 220 / 0.72);
+    --card-tint: oklch(0.26 0.03 220 / 0.8);
+  }
+}
+
+/* 7. Accessibility: solid surfaces when the user asks for less transparency or more contrast. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root {
+    --glass-background: var(--color-surface-solid);
+    --card-background: var(--color-surface-solid);
+    --glass-backdrop: none;
+    --card-backdrop: none;
+    --glass-border: var(--color-border);
+    --card-border: var(--color-border);
+    --backdrop-strength: 0%;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-background: var(--color-surface-solid);
+    --card-background: var(--color-surface-solid);
+  }
 }

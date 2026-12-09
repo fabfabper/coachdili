@@ -1,7 +1,6 @@
 import type { FormHTMLAttributes } from 'react';
-import styles from './Form.module.css';
 
-/** Single-column form layout. Pass `noValidate`-style props through; validation messages come from zod. */
+/** Single-column form layout. Validation messages come from zod, so the browser's are switched off. */
 export function Form(props: FormHTMLAttributes<HTMLFormElement>) {
-  return <form noValidate className={styles.form} {...props} />;
+  return <form noValidate className="flex w-full flex-col gap-4 sm:max-w-md" {...props} />;
 }

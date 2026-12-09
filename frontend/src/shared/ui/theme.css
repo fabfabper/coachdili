@@ -1,0 +1,166 @@
+/*
+ * Styling entry point (ADR-0006): Tailwind CSS v4 + shadcn/ui, driven by the theme in tokens.css.
+ * Change the look in tokens.css; this file only wires those tokens into Tailwind/shadcn and sets base styles.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './tokens.css';
+
+/* shadcn/ui variable names → theme tokens (on :root, where the area accent is set too). */
+:root {
+  --radius: var(--radius-md);
+  --background: var(--color-background);
+  --foreground: var(--color-text);
+  --card: var(--card-tint);
+  --card-foreground: var(--color-text);
+  --popover: var(--color-surface-solid);
+  --popover-foreground: var(--color-text);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-primary-contrast);
+  --secondary: var(--color-surface);
+  --secondary-foreground: var(--color-text);
+  --muted: var(--color-surface);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-surface);
+  --accent-foreground: var(--color-text);
+  --destructive: var(--color-danger);
+  --border: var(--color-border);
+  --input: var(--color-border);
+  --ring: var(--color-focus);
+
+  --backdrop:
+    radial-gradient(
+      60rem 42rem at 0% -10%,
+      color-mix(in oklch, var(--backdrop-hue-1) var(--backdrop-strength), transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      50rem 40rem at 105% 15%,
+      color-mix(in oklch, var(--backdrop-hue-2) var(--backdrop-strength), transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      48rem 38rem at 40% 110%,
+      color-mix(in oklch, var(--backdrop-hue-3) var(--backdrop-strength), transparent),
+      transparent 60%
+    ),
+    var(--color-background);
+}
+
+@theme inline {
+  --font-sans: var(--font-family);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-strong: var(--color-primary-strong);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--color-input);
+  --color-ring: var(--ring);
+}
+
+/* Liquid glass materials (values in tokens.css §2). */
+@utility glass {
+  background: var(--glass-background);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-box-shadow);
+}
+
+@utility glass-card {
+  background: var(--card-background);
+  -webkit-backdrop-filter: var(--card-backdrop);
+  backdrop-filter: var(--card-backdrop);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-family);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height);
+    color: var(--color-text);
+    background: var(--color-background);
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Fixed backdrop on a pseudo-element: `background-attachment: fixed` does not work on iOS. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--backdrop);
+    pointer-events: none;
+  }
+
+  h1 {
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    font-size: var(--font-size-lg);
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  h3 {
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--color-primary);
+    text-underline-offset: 0.2em;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 40rem) {
+    h1 {
+      font-size: var(--font-size-2xl);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

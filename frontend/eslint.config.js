@@ -25,6 +25,12 @@ const boundaryZones = [
     from: ['./src/features', './src/app'],
     message: 'shared/ must not depend on features/ or app/.',
   },
+  // ADR-0006: shadcn/ui primitives are an implementation detail of the shared/ui wrappers.
+  {
+    target: ['./src/features', './src/app'],
+    from: './src/shared/ui/shadcn',
+    message: 'Use the wrappers in shared/ui instead of shadcn/ui primitives (ADR-0006).',
+  },
   ...features.flatMap((feature) =>
     [
       './src/app',
@@ -74,6 +80,53 @@ export default defineConfig([
     extends: [i18next.configs['flat/recommended']],
     rules: {
       'i18next/no-literal-string': ['error', { mode: 'jsx-only' }],
+    },
+  },
+  {
+    // ADR-0006: features and app stay independent of the UI library, so it can be swapped in shared/ui only.
+    files: ['src/features/**/*.{ts,tsx}', 'src/app/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'radix-ui',
+                '@radix-ui/*',
+                'lucide-react',
+                'class-variance-authority',
+                'clsx',
+                'tailwind-merge',
+              ],
+              message: 'Use the wrappers and icons in shared/ui (ADR-0006).',
+            },
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name='className'] Literal[value=/[a-z]/i]",
+          message:
+            'Style features with CSS Modules and theme tokens; Tailwind classes belong in shared/ui (ADR-0006).',
+        },
+        {
+          selector:
+            "JSXAttribute[name.name='className'] TemplateLiteral > TemplateElement[value.raw=/[a-z]/]",
+          message:
+            'Style features with CSS Modules and theme tokens; Tailwind classes belong in shared/ui (ADR-0006).',
+        },
+      ],
+    },
+  },
+  {
+    // Vendored shadcn/ui primitives: `data-slot` attributes and exported variants are part of their design.
+    files: ['src/shared/ui/shadcn/**/*.tsx'],
+    rules: {
+      'i18next/no-literal-string': 'off',
+      'react-refresh/only-export-components': 'off',
     },
   },
   {

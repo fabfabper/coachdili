@@ -19,7 +19,9 @@ export const shopKeys = {
   order: (id: string) => [...shopKeys.all, 'order', id] as const,
 };
 
+/** Everything of the signed-in client lives under `['me']` (also the appointments feature's keys). */
 export const myKeys = {
+  all: ['me'] as const,
   packages: ['me', 'packages'] as const,
   payments: ['me', 'payments'] as const,
   paymentsPage: (page: number) => [...myKeys.payments, page] as const,
@@ -91,12 +93,8 @@ export function useMyPayments(page: number) {
   });
 }
 
-/** After a purchase the client's packages and payments have changed. */
+/** After a purchase the client's packages, payments and (book & pay) appointments have changed. */
 export function useRefreshMyPurchases() {
   const queryClient = useQueryClient();
-  return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: myKeys.packages }),
-      queryClient.invalidateQueries({ queryKey: myKeys.payments }),
-    ]);
+  return () => queryClient.invalidateQueries({ queryKey: myKeys.all });
 }

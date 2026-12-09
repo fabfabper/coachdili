@@ -10,6 +10,7 @@ export function PublicLayout() {
   const { data: publicSettings } = usePublicSettings();
   return (
     <AppShell
+      area="public"
       appName={publicSettings?.practiceName ?? t('appName')}
       homeHref={routePaths.home}
       navLabel={t('nav.label')}

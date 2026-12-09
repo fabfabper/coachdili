@@ -46,6 +46,30 @@ export function useClients(params: ClientListParams) {
   });
 }
 
+/** Upper bound for the client picker (the API's maximum page size); narrow it down with the search. */
+export const CLIENT_OPTIONS_LIMIT = 100;
+
+/** Active clients for pickers (e.g. new appointment), sorted like the client list. */
+export function useClientOptions(search: string) {
+  return useQuery({
+    queryKey: [...clientKeys.lists(), 'options', search] as const,
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/trainer/clients', {
+          params: {
+            query: {
+              search: search || undefined,
+              status: 'Active',
+              page: 1,
+              pageSize: CLIENT_OPTIONS_LIMIT,
+            },
+          },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useClient(id: string) {
   return useQuery({
     queryKey: clientKeys.detail(id),

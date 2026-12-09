@@ -1,7 +1,9 @@
 import { createInstance } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
+import deAppointments from './locales/de/appointments.json';
 import deAuth from './locales/de/auth.json';
+import deBooking from './locales/de/booking.json';
 import deClients from './locales/de/clients.json';
 import deCommon from './locales/de/common.json';
 import deErrors from './locales/de/errors.json';
@@ -9,7 +11,9 @@ import dePackages from './locales/de/packages.json';
 import dePayments from './locales/de/payments.json';
 import deSettings from './locales/de/settings.json';
 import deShop from './locales/de/shop.json';
+import enAppointments from './locales/en/appointments.json';
 import enAuth from './locales/en/auth.json';
+import enBooking from './locales/en/booking.json';
 import enClients from './locales/en/clients.json';
 import enCommon from './locales/en/common.json';
 import enErrors from './locales/en/errors.json';
@@ -32,6 +36,8 @@ export const resources = {
     packages: dePackages,
     payments: dePayments,
     shop: deShop,
+    appointments: deAppointments,
+    booking: deBooking,
   },
   en: {
     common: enCommon,
@@ -42,6 +48,8 @@ export const resources = {
     packages: enPackages,
     payments: enPayments,
     shop: enShop,
+    appointments: enAppointments,
+    booking: enBooking,
   },
 } as const;
 
@@ -58,7 +66,18 @@ void i18n
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
     fallbackLng: DEFAULT_LANGUAGE,
-    ns: ['common', 'errors', 'auth', 'clients', 'settings', 'packages', 'payments', 'shop'],
+    ns: [
+      'common',
+      'errors',
+      'auth',
+      'clients',
+      'settings',
+      'packages',
+      'payments',
+      'shop',
+      'appointments',
+      'booking',
+    ],
     defaultNS: 'common',
     initAsync: false,
     interpolation: { escapeValue: false },
