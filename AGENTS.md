@@ -40,6 +40,7 @@ Adding any **new** NuGet/npm dependency requires a note in the PR description ex
 /
 ├── AGENTS.md                  ← you are here
 ├── docker-compose.yml         ← local PostgreSQL + Mailpit
+├── infra/                     ← Azure Bicep templates + deploy.sh (production, see docs/deployment.md)
 ├── backend/
 │   ├── CoachDili.slnx
 │   ├── Directory.Build.props  ← shared MSBuild settings (nullable, warnings as errors, …)
@@ -73,6 +74,7 @@ Adding any **new** NuGet/npm dependency requires a note in the PR description ex
 | touch frontend code | [docs/frontend.md](docs/frontend.md) |
 | write tests | [docs/testing.md](docs/testing.md) |
 | pick the next task | [docs/roadmap.md](docs/roadmap.md) |
+| touch hosting, infra/, the deploy workflow or production config | [docs/deployment.md](docs/deployment.md) |
 | wonder *why* something is the way it is | [docs/adr/](docs/adr/) |
 
 ## 5. Commands
@@ -102,6 +104,9 @@ pnpm lint && pnpm typecheck
 pnpm format                                           # Prettier (pnpm format:check in CI)
 pnpm generate:api                                     # regenerate src/shared/api/schema.d.ts from backend OpenAPI (backend must be running)
 pnpm e2e                                              # Playwright (requires backend + db running)
+
+# production infrastructure (Azure, see docs/deployment.md)
+az login && infra/deploy.sh                           # provision/update; app deploys run via .github/workflows/deploy.yml
 ```
 
 These commands become valid after milestone M0. If a command fails because it does not exist yet, implement it as part of M0, not ad hoc.

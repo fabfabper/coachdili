@@ -24,3 +24,10 @@ Production hosting was undecided (roadmap M6-5). CoachDili serves one trainer an
 - − No automatic preview deployments per PR. A staging slot can be added if needed.
 - − Scaling beyond one instance first needs a distributed settings cache (new ADR).
 - Follow-up (M6-5): provision resources (preferably as Bicep in `infra/`), forwarded headers if Front Door is ever added, deploy workflow, backup/restore test.
+
+## Implementation notes (M6-5, 2026-12-09)
+- Resources are provisioned with Bicep in `infra/`. The runbook is [deployment.md](../deployment.md).
+- Database access uses **firewall rules** (App Service outbound IPs, plus a temporary rule for the deploy runner while migrations run), not VNet integration. This keeps the migration step on GitHub-hosted runners simple; the database still requires TLS and is not open to all of Azure.
+- The public URL setting is `App:BaseUrl` (not `App:PublicBaseUrl`).
+- App Service terminates TLS, so `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` is set.
+- Production email: Infomaniak SMTP with `info@coachdili.ch`.

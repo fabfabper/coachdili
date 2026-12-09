@@ -79,7 +79,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [ ] M6-2 | Playwright E2E for critical journeys (incl. buy & book-and-pay with fake gateway) + CI e2e job. | M4 |
 | [ ] M6-3 | Security review: headers (CSP, HSTS), rate limits, authorization test matrix, webhook hardening, PII-in-logs audit. | M4 |
 | [ ] M6-4 | Data protection (DSG/GDPR): export client data, erase client (anonymize, incl. Stripe customer deletion), privacy page, terms & cancellation policy page. | M4 |
-| [ ] M6-5 | Production deployment per [ADR-0011](adr/0011-hosting-azure.md): Azure App Service + Container Registry + PostgreSQL Flexible Server + Key Vault (Switzerland North), custom domain/TLS, GitHub Actions deploy with migration bundle, PostgreSQL backups and restore test, Stripe live-mode checklist (webhook endpoint, enabled payment methods, branding, receipts). | M0-8 |
+| [ ] M6-5 | Production deployment per [ADR-0011](adr/0011-hosting-azure.md): Azure App Service + Container Registry + PostgreSQL Flexible Server + Key Vault (Switzerland North), custom domain/TLS, GitHub Actions deploy with migration bundle, PostgreSQL backups and restore test, Stripe live-mode checklist (webhook endpoint, enabled payment methods, branding, receipts). _Infra (Bicep), deploy workflow and runbook done ([deployment.md](deployment.md)); open: provisioning, restore test, Stripe live checklist._ | M0-8 |
 
 ## Later (not scheduled)
 - PWA: `vite-plugin-pwa`, installability, offline shell, web push reminders
