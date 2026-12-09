@@ -131,5 +131,37 @@
     "previous": "Zurück",
     "next": "Weiter",
     "pageOf": "Seite {{page}} von {{total}}"
+  },
+  "mine": {
+    "title": "Meine Termine",
+    "show": "Anzeigen",
+    "upcoming": "Bevorstehend",
+    "past": "Vergangen & abgesagt",
+    "emptyUpcoming": "Du hast keine bevorstehenden Termine.",
+    "emptyPast": "Noch keine vergangenen Termine.",
+    "deadlineHint_one": "Du kannst bis {{count}} Stunde vor dem Termin kostenlos absagen. Danach verfällt das Guthaben für den Termin.",
+    "deadlineHint_other": "Du kannst bis {{count}} Stunden vor dem Termin kostenlos absagen. Danach verfällt das Guthaben für den Termin.",
+    "book": "Termin buchen",
+    "bookingByTrainer": "Termine bucht im Moment dein Trainer für dich.",
+    "freeCancellationUntil": "Kostenlos absagen bis {{date}}",
+    "lateCancellationOnly": "Die kostenlose Absage ist vorbei – bei einer Absage verfällt das Guthaben.",
+    "pendingPayment": "Wartet auf deine Zahlung, reserviert bis {{time}}.",
+    "reason": "Grund: {{reason}}",
+    "cancelButton": "Absagen",
+    "cancelLabel": "Termin am {{date}} absagen",
+    "notice": {
+      "cancel": "Der Termin wurde abgesagt. Dein Guthaben wurde zurückgebucht.",
+      "lateCancel": "Der Termin wurde abgesagt. Das Guthaben für diesen Termin ist verbraucht."
+    },
+    "cancel": {
+      "title": "Termin absagen",
+      "free": "Die Absage ist kostenlos – dein Guthaben wird zurückgebucht.",
+      "late": "Die kostenlose Absage war bis {{date}} möglich. Wenn du jetzt absagst, verfällt das Guthaben für diesen Termin.",
+      "reason": "Grund",
+      "reasonHint": "Optional. Dein Trainer sieht den Grund.",
+      "confirm": "Termin absagen",
+      "confirmLate": "Trotzdem absagen",
+      "keep": "Termin behalten"
+    }
   }
 }

@@ -1,0 +1,47 @@
+{
+  "title": "Book an appointment",
+  "disabled": "At the moment, your trainer books appointments for you.",
+  "step": "Step {{step}} of 3",
+  "creditsLeft_one": "{{count}} session left",
+  "creditsLeft_other": "{{count}} sessions left",
+  "minutes_one": "{{count}} minute",
+  "minutes_other": "{{count}} minutes",
+  "validUntil": "valid until {{date}}",
+  "changeOffer": "Change selection",
+  "offerUnavailable": "This selection cannot be booked (any more).",
+  "booked": "Your appointment is booked. You will get a confirmation by email.",
+  "toMyAppointments": "My appointments",
+  "bookAnother": "Book another appointment",
+  "choose": {
+    "withCredit": "Book with your credit",
+    "noCredits": "You have no credit at the moment.",
+    "payOnline": "Book & pay a single session online",
+    "payOnlineHint": "Choose a time and pay for it right away.",
+    "noSingleSessions": "At the moment, no single sessions can be booked online.",
+    "toShop": "Buy a package in the shop"
+  },
+  "slots": {
+    "title": "Choose a time",
+    "weeks": "Weeks",
+    "previousWeek": "Earlier times",
+    "nextWeek": "Later times",
+    "none": "No times are free in this week. Have a look at the next week.",
+    "choose": "{{day}}, {{time}}"
+  },
+  "confirm": {
+    "title": "Confirm",
+    "when": "Time",
+    "package": "Package",
+    "product": "Offer",
+    "price": "Price",
+    "timeRange": "{{start}} – {{end}}",
+    "cancellation_one": "Free cancellation up to {{count}} hour before, i.e. until {{date}}.",
+    "cancellation_other": "Free cancellation up to {{count}} hours before, i.e. until {{date}}.",
+    "payHint_one": "The time is reserved for you for {{count}} minute while you pay.",
+    "payHint_other": "The time is reserved for you for {{count}} minutes while you pay.",
+    "book": "Book now",
+    "pay": "Reserve & pay",
+    "otherTime": "Choose another time",
+    "redirecting": "Redirecting you to the payment …"
+  }
+}

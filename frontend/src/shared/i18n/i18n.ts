@@ -3,6 +3,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import deAppointments from './locales/de/appointments.json';
 import deAuth from './locales/de/auth.json';
+import deBooking from './locales/de/booking.json';
 import deClients from './locales/de/clients.json';
 import deCommon from './locales/de/common.json';
 import deErrors from './locales/de/errors.json';
@@ -12,6 +13,7 @@ import deSettings from './locales/de/settings.json';
 import deShop from './locales/de/shop.json';
 import enAppointments from './locales/en/appointments.json';
 import enAuth from './locales/en/auth.json';
+import enBooking from './locales/en/booking.json';
 import enClients from './locales/en/clients.json';
 import enCommon from './locales/en/common.json';
 import enErrors from './locales/en/errors.json';
@@ -35,6 +37,7 @@ export const resources = {
     payments: dePayments,
     shop: deShop,
     appointments: deAppointments,
+    booking: deBooking,
   },
   en: {
     common: enCommon,
@@ -46,6 +49,7 @@ export const resources = {
     payments: enPayments,
     shop: enShop,
     appointments: enAppointments,
+    booking: enBooking,
   },
 } as const;
 
@@ -72,6 +76,7 @@ void i18n
       'payments',
       'shop',
       'appointments',
+      'booking',
     ],
     defaultNS: 'common',
     initAsync: false,

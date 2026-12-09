@@ -26,6 +26,10 @@ export const routePaths = {
   clientHome: '/client',
   clientProfile: '/client/profile',
   clientShop: '/client/shop',
+  /** Linked from the appointment emails (backend `AppointmentBookedEmailTemplate`, …). `?past=1&page=…`. */
+  clientAppointments: '/client/appointments',
+  /** `?clientPackageId=…` (book with credit) or `?packageId=…` (book & pay), `&from=yyyy-MM-dd&start=…`. */
+  clientBook: '/client/book',
   /** Linked from the purchase confirmation email (backend `PurchaseConfirmationEmailTemplate`). */
   clientPackages: '/client/packages',
   /** Stripe success URL (backend `CheckoutUrls`): `?orderId=…`. */

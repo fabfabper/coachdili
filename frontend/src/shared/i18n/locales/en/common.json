@@ -14,7 +14,9 @@
     "shop": "Shop",
     "myPackages": "My packages",
     "availability": "Availability",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "myAppointments": "My appointments",
+    "book": "Book an appointment"
   },
   "home": {
     "title": "Welcome to CoachDili",
@@ -27,7 +29,7 @@
   },
   "clientHome": {
     "title": "My area",
-    "intro": "Buy packages and single sessions and see your credits and payments. Booking appointments is coming soon."
+    "intro": "Buy packages and single sessions, book appointments and see your credits and payments."
   },
   "notFound": {
     "title": "Page not found",

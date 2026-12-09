@@ -131,5 +131,37 @@
     "previous": "Previous",
     "next": "Next",
     "pageOf": "Page {{page}} of {{total}}"
+  },
+  "mine": {
+    "title": "My appointments",
+    "show": "Show",
+    "upcoming": "Upcoming",
+    "past": "Past & cancelled",
+    "emptyUpcoming": "You have no upcoming appointments.",
+    "emptyPast": "No past appointments yet.",
+    "deadlineHint_one": "You can cancel free of charge up to {{count}} hour before the appointment. After that, the credit for the appointment is used.",
+    "deadlineHint_other": "You can cancel free of charge up to {{count}} hours before the appointment. After that, the credit for the appointment is used.",
+    "book": "Book an appointment",
+    "bookingByTrainer": "At the moment, your trainer books appointments for you.",
+    "freeCancellationUntil": "Free cancellation until {{date}}",
+    "lateCancellationOnly": "Free cancellation is over – cancelling uses the credit.",
+    "pendingPayment": "Waiting for your payment, reserved until {{time}}.",
+    "reason": "Reason: {{reason}}",
+    "cancelButton": "Cancel",
+    "cancelLabel": "Cancel appointment on {{date}}",
+    "notice": {
+      "cancel": "The appointment has been cancelled. Your credit has been returned.",
+      "lateCancel": "The appointment has been cancelled. The credit for this appointment is used."
+    },
+    "cancel": {
+      "title": "Cancel appointment",
+      "free": "Cancelling is free of charge – your credit will be returned.",
+      "late": "Free cancellation was possible until {{date}}. If you cancel now, the credit for this appointment is used.",
+      "reason": "Reason",
+      "reasonHint": "Optional. Your trainer sees the reason.",
+      "confirm": "Cancel appointment",
+      "confirmLate": "Cancel anyway",
+      "keep": "Keep appointment"
+    }
   }
 }

@@ -2,4 +2,5 @@
 export const appointmentsPages = {
   calendar: () => import('./CalendarPage'),
   toReview: () => import('./ToReviewPage'),
+  mine: () => import('./MyAppointmentsPage'),
 };

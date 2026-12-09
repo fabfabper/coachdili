@@ -32,7 +32,13 @@
     "alreadyClosed": "Diese Bestellung ist bereits abgeschlossen oder abgelaufen. Falls du bezahlt hast, findest du das Guthaben unter «Meine Abos».",
     "tryAgain": "Zurück zum Shop",
     "toMyPackages": "Meine Abos",
-    "toShop": "Zum Shop"
+    "toShop": "Zum Shop",
+    "toMyAppointments": "Meine Termine",
+    "toBooking": "Termin buchen",
+    "bookAgain": "Neuen Termin wählen",
+    "slotReserved": "Dein Termin ist bis {{time}} für dich reserviert.",
+    "paidBooked": "Deine Zahlung ist eingegangen. Dein Termin ist gebucht – du erhältst eine Bestätigung per E-Mail.",
+    "paidTooLate": "Deine Zahlung ist eingegangen, aber zu spät: Der Termin ist inzwischen vergeben. Das Guthaben bleibt dir erhalten (siehe «Meine Abos») – wähle einfach einen neuen Termin."
   },
   "mine": {
     "title": "Meine Abos und Zahlungen",

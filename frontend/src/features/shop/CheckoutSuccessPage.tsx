@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
+import { usePublicSettings } from '@/features/settings';
 import { useErrorMessage } from '@/shared/i18n/useErrorMessage';
+import { formatTime } from '@/shared/lib/format';
 import { routePaths } from '@/shared/routing/routePaths';
 import { Alert } from '@/shared/ui/Alert';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
@@ -14,7 +16,8 @@ import styles from './Shop.module.css';
  * marked it paid (docs/frontend.md §6).
  */
 export default function CheckoutSuccessPage() {
-  const { t } = useTranslation('shop');
+  const { t, i18n } = useTranslation('shop');
+  const { data: publicSettings } = usePublicSettings();
   const errorMessage = useErrorMessage();
   const [searchParams] = useSearchParams();
   const orderId = searchParams.get('orderId') ?? '';
@@ -23,6 +26,7 @@ export default function CheckoutSuccessPage() {
   const order = useMyOrder(orderId, pollingSince);
   const refreshMyPurchases = useRefreshMyPurchases();
   const status = order.data?.status;
+  const bookAndPay = order.data?.purpose === 'BookAndPay';
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -41,7 +45,14 @@ export default function CheckoutSuccessPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
-  const links = (
+  const links = bookAndPay ? (
+    <div className={styles.actions}>
+      <ButtonLink to={routePaths.clientAppointments}>{t('checkout.toMyAppointments')}</ButtonLink>
+      <ButtonLink to={routePaths.clientBook} variant="secondary">
+        {t('checkout.toBooking')}
+      </ButtonLink>
+    </div>
+  ) : (
     <div className={styles.actions}>
       <ButtonLink to={routePaths.clientPackages}>{t('checkout.toMyPackages')}</ButtonLink>
       <ButtonLink to={routePaths.clientShop} variant="secondary">
@@ -76,15 +87,31 @@ export default function CheckoutSuccessPage() {
             ? t('checkout.stillProcessing')
             : t('checkout.confirming')}
         </p>
+        {bookAndPay && publicSettings && order.data && (
+          <p>
+            {t('checkout.slotReserved', {
+              time: formatTime(order.data.expiresAt, i18n.language, publicSettings.timeZone),
+            })}
+          </p>
+        )}
         {timedOut && links}
       </Page>
     );
   }
 
+  // Book & pay: the payment may have come too late for the slot; the credit then stays on the package.
+  const paidMessage = !bookAndPay
+    ? t('checkout.paid', { product: order.data.productName })
+    : order.data.appointmentStatus === 'HoldExpired'
+      ? t('checkout.paidTooLate')
+      : t('checkout.paidBooked');
+
   return (
     <Page title={status === 'Paid' ? t('checkout.paidTitle') : t('checkout.successTitle')}>
       {status === 'Paid' ? (
-        <Alert tone="info">{t('checkout.paid', { product: order.data.productName })}</Alert>
+        <Alert tone={order.data.appointmentStatus === 'HoldExpired' ? 'error' : 'info'}>
+          {paidMessage}
+        </Alert>
       ) : (
         <Alert tone="error">{t(`checkout.notPaid.${status ?? 'Failed'}`)}</Alert>
       )}

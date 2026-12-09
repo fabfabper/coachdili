@@ -16,6 +16,7 @@ export function ClientLayout() {
       navLabel={t('nav.label')}
       navItems={[
         { to: routePaths.clientHome, label: t('nav.clientArea'), end: true },
+        { to: routePaths.clientAppointments, label: t('nav.myAppointments') },
         // The shop is hidden while online payments are disabled (docs/frontend.md §6).
         ...(publicSettings?.onlinePaymentsEnabled
           ? [{ to: routePaths.clientShop, label: t('nav.shop') }]

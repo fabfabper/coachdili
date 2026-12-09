@@ -1317,6 +1317,10 @@ export interface components {
             currency: string;
             onlinePaymentsEnabled: boolean;
             clientSelfBookingEnabled: boolean;
+            /** Format: int32 */
+            cancellationDeadlineHours: number;
+            /** Format: int32 */
+            checkoutTimeoutMinutes: number;
         };
         RecordPaymentRequest: {
             /** Format: double */

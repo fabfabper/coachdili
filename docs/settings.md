@@ -48,5 +48,5 @@ If a value changes business behaviour and the trainer could reasonably want to c
 ## 5. API & UI
 - `GET /api/trainer/settings` → `{ version, currencyLocked, practice: {…}, scheduling: {…}, payments: {…}, notifications: {…} }`. Languages are `de`/`en`.
 - `PUT /api/trainer/settings` → full replacement `{ version, practice, scheduling, payments, notifications }`; 200 with the saved settings and their **new** `version`. Validation errors per field (400, keys like `scheduling.bufferMinutes`, codes `Settings.*`; a changed currency while locked → `practice.currency: Settings.CurrencyLocked`); version mismatch → 409 `Common.ConcurrencyConflict`.
-- `GET /api/public/settings` (anonymous) → `{ practiceName, defaultLanguage, timeZone, currency, onlinePaymentsEnabled, clientSelfBookingEnabled }`. Served from the cache.
+- `GET /api/public/settings` (anonymous) → `{ practiceName, defaultLanguage, timeZone, currency, onlinePaymentsEnabled, clientSelfBookingEnabled, cancellationDeadlineHours, checkoutTimeoutMinutes }` (the last two for client help texts). Served from the cache.
 - Admin UI: `/trainer/settings`, grouped sections (Practice, Scheduling, Payments, Notifications). Every field has a help text explaining its effect (i18n de + en). After saving, a notice reminds the trainer that changes apply to future bookings only.

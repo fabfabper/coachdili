@@ -139,3 +139,43 @@ export function useAppointmentAction() {
     onSettled: invalidate,
   });
 }
+
+export type MyAppointment = components['schemas']['MyAppointmentDto'];
+
+export const MY_APPOINTMENTS_PAGE_SIZE = 10;
+
+/** Under `['me']` like the client's packages and payments (see shop `myKeys`). */
+export const myAppointmentKeys = {
+  all: ['me', 'appointments'] as const,
+  list: (upcoming: boolean, page: number) =>
+    [...myAppointmentKeys.all, { upcoming, page }] as const,
+};
+
+/** Client: upcoming (soonest first) or past and cancelled (newest first) own appointments. */
+export function useMyAppointments(upcoming: boolean, page: number) {
+  return useQuery({
+    queryKey: myAppointmentKeys.list(upcoming, page),
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/me/appointments', {
+          params: { query: { upcoming, page, pageSize: MY_APPOINTMENTS_PAGE_SIZE } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useCancelMyAppointment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: string | null }) =>
+      unwrap(
+        api.POST('/api/me/appointments/{id}/cancel', {
+          params: { path: { id } },
+          body: { reason },
+        }),
+      ),
+    // A cancellation releases the credit (me/packages) and frees the slot (me/slots) too.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
+  });
+}

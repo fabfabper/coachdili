@@ -10,7 +10,15 @@ export default function ClientHomePage() {
   return (
     <Page title={t('clientHome.title')}>
       <p>{t('clientHome.intro')}</p>
-      <ButtonLink to={routePaths.clientPackages}>{t('nav.myPackages')}</ButtonLink>
+      {publicSettings?.clientSelfBookingEnabled && (
+        <ButtonLink to={routePaths.clientBook}>{t('nav.book')}</ButtonLink>
+      )}
+      <ButtonLink to={routePaths.clientAppointments} variant="secondary">
+        {t('nav.myAppointments')}
+      </ButtonLink>
+      <ButtonLink to={routePaths.clientPackages} variant="secondary">
+        {t('nav.myPackages')}
+      </ButtonLink>
       {publicSettings?.onlinePaymentsEnabled && (
         <ButtonLink to={routePaths.clientShop} variant="secondary">
           {t('nav.shop')}

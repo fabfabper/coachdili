@@ -21,6 +21,8 @@ export const handlers: HttpHandler[] = [
       currency: 'CHF',
       onlinePaymentsEnabled: true,
       clientSelfBookingEnabled: true,
+      cancellationDeadlineHours: 24,
+      checkoutTimeoutMinutes: 30,
     }),
   ),
 ];

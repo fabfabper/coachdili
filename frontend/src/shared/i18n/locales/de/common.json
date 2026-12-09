@@ -14,7 +14,9 @@
     "shop": "Shop",
     "myPackages": "Meine Abos",
     "availability": "Verfügbarkeit",
-    "calendar": "Kalender"
+    "calendar": "Kalender",
+    "myAppointments": "Meine Termine",
+    "book": "Termin buchen"
   },
   "home": {
     "title": "Willkommen bei CoachDili",
@@ -27,7 +29,7 @@
   },
   "clientHome": {
     "title": "Mein Bereich",
-    "intro": "Kaufe Abos und Einzeltrainings und sieh dein Guthaben und deine Zahlungen. Die Terminbuchung folgt bald."
+    "intro": "Kaufe Abos und Einzeltermine, buche Termine und sieh dein Guthaben und deine Zahlungen."
   },
   "notFound": {
     "title": "Seite nicht gefunden",
