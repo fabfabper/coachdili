@@ -12,12 +12,13 @@ How CoachDili runs in production and how to deploy it. The decision behind it is
 | Image | Azure Container Registry (Basic), `coachdili:<git sha>` | Pulled with the app's managed identity (`AcrPull`). |
 | Database | PostgreSQL 17 Flexible Server, Burstable **B1ms**, 32 GB (auto-grow), backups 14 days | Public endpoint, **firewall only allows the App Service outbound IPs**. TLS required (`SSL Mode=Require`). No "allow all Azure services". |
 | Secrets | Key Vault (RBAC, soft delete + purge protection) | Referenced from app settings via `@Microsoft.KeyVault(...)`, resolved with the app's managed identity. |
-| Logs | Log Analytics (30 days, 0.5 GB/day cap) | App console/HTTP/platform logs and PostgreSQL logs. |
+| Logs | Log Analytics (30 days, 0.15 GB/day cap, i.e. within the free 5 GB/month) | App console and platform logs, PostgreSQL logs. No per-request HTTP logs (volume). |
+| Budget | CHF 50/month on the resource group | Email to `info@coachdili.ch` at 80 % actual and 100 % forecasted cost. |
 | TLS / domain | `coachdili.ch` and `www.coachdili.ch`, free App Service managed certificates | `App:BaseUrl` = `https://coachdili.ch`. |
 | Email | Infomaniak SMTP, `mail.infomaniak.com:587` (STARTTLS), sender and login `info@coachdili.ch` | Password in Key Vault (`smtp-password`). |
 | CI/CD | [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) | OIDC to a user-assigned managed identity (no stored Azure credentials). |
 
-Approximate cost: CHF 35–45 per month.
+Approximate cost: about CHF 34 per month (App Service ~12, PostgreSQL compute ~13.5 + storage ~4, registry ~4, logs and Key Vault ~0). Everything is already at the smallest tier that supports Always On, custom-domain TLS and Swiss data residency.
 
 ### App settings (set by Bicep)
 
@@ -126,7 +127,6 @@ Infrastructure being ready does not mean the app is ready for real clients. Befo
   - [ ] Only instant payment methods enabled (cards, Apple Pay / Google Pay, TWINT; see payments.md), branding (logo, colours), business name, statement descriptor.
   - [ ] Email receipts enabled.
   - [ ] One real purchase with a small amount, then a refund.
-- [ ] Optional: Azure budget alert on the resource group (Cost Management → Budgets).
 
 ## 8. Troubleshooting
 

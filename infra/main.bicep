@@ -44,8 +44,17 @@ param adminPrincipalId string
 @description('GitHub repository (owner/name) allowed to deploy through OIDC from its "production" environment.')
 param githubRepository string
 
-@description('Daily ingestion cap of the Log Analytics workspace in GB (cost guard).')
-param logDailyQuotaGb string = '0.5'
+@description('Daily ingestion cap of the Log Analytics workspace in GB. 0.15 GB/day stays within the free 5 GB per month.')
+param logDailyQuotaGb string = '0.15'
+
+@description('Monthly cost budget of the resource group, in the billing currency.')
+param budgetAmount int = 50
+
+@description('Receives the budget alerts.')
+param budgetAlertEmail string
+
+@description('First day of the first budget month (yyyy-MM-01). Keep it fixed: the start date of an existing budget cannot be changed.')
+param budgetStartDate string = '2026-12-01'
 
 var suffix = take(uniqueString(resourceGroup().id), 6)
 var databaseName = appName
@@ -325,8 +334,8 @@ resource appLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview' = {
   properties: {
     workspaceId: logs.id
     logs: [
+      // No AppServiceHTTPLogs: one row per request is most of the volume and not needed for troubleshooting.
       { category: 'AppServiceConsoleLogs', enabled: true }
-      { category: 'AppServiceHTTPLogs', enabled: true }
       { category: 'AppServicePlatformLogs', enabled: true }
     ]
   }
@@ -376,6 +385,34 @@ module sniBindings 'modules/sni-binding.bicep' = [
     }
   }
 ]
+
+// ---------------------------------------------------------------- Cost guard
+
+resource budget 'Microsoft.Consumption/budgets@2023-11-01' = {
+  name: 'budget-${appName}'
+  properties: {
+    category: 'Cost'
+    amount: budgetAmount
+    timeGrain: 'Monthly'
+    timePeriod: { startDate: budgetStartDate }
+    notifications: {
+      actual80: {
+        enabled: true
+        operator: 'GreaterThanOrEqualTo'
+        threshold: 80
+        thresholdType: 'Actual'
+        contactEmails: [budgetAlertEmail]
+      }
+      forecast100: {
+        enabled: true
+        operator: 'GreaterThanOrEqualTo'
+        threshold: 100
+        thresholdType: 'Forecasted'
+        contactEmails: [budgetAlertEmail]
+      }
+    }
+  }
+}
 
 // ---------------------------------------------------------------- Outputs (deploy.sh → GitHub environment variables)
 
