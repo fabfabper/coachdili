@@ -21,9 +21,12 @@
     "packages": "Abos"
   },
   "home": {
-    "title": "Willkommen bei CoachDili",
-    "intro": "Pakete, Termine und Zahlungen für dein Personal Training an einem Ort.",
-    "login": "Anmelden"
+    "badge": "Bald verfügbar",
+    "title": "Dein Personal Training – bald online",
+    "intro": "Hier kannst du schon bald Abos kaufen, Termine buchen und deine Trainings im Blick behalten.",
+    "loginHint": "Du hast bereits einen Zugang?",
+    "login": "Anmelden",
+    "imageAlt": "Training im Studio: Eine Trainerin erklärt einer Gruppe eine Übung."
   },
   "trainerHome": {
     "title": "Übersicht",

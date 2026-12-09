@@ -7,7 +7,7 @@ import { server } from '@/test/server';
 
 describe('routes', () => {
   it.each([
-    ['/', 'Willkommen bei CoachDili'],
+    ['/', 'Dein Personal Training – bald online'],
     ['/trainer', 'Übersicht'],
     ['/client', 'Mein Bereich'],
     ['/does-not-exist', 'Seite nicht gefunden'],
@@ -52,13 +52,28 @@ describe('routes', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('shows the coming-soon page with the studio photo and a sign-in link', async () => {
+    renderApp('/');
+
+    expect(await screen.findByText('Bald verfügbar')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', {
+        name: 'Training im Studio: Eine Trainerin erklärt einer Gruppe eine Übung.',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Anmelden' })).toHaveAttribute('href', '/login');
+  });
+
   it('navigates from the not-found page back to the home page', async () => {
     const { user } = renderApp('/missing');
 
     await user.click(await screen.findByRole('link', { name: 'Zur Startseite' }));
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Willkommen bei CoachDili' }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Dein Personal Training – bald online',
+      }),
     ).toBeInTheDocument();
   });
 });
