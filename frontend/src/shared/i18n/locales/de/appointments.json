@@ -1,0 +1,135 @@
+{
+  "timeRange": "{{start}} – {{end}}",
+  "withoutPackage": "Ohne Paket",
+  "holdUntil": "Reserviert bis {{time}}",
+  "minutes_one": "{{count}} Minute",
+  "minutes_other": "{{count}} Minuten",
+  "timeZoneHint": "Zeiten in der Zeitzone der Praxis ({{timeZone}}).",
+  "back": "Zurück",
+  "status": {
+    "PendingPayment": "Zahlung ausstehend",
+    "Scheduled": "Geplant",
+    "Completed": "Erledigt",
+    "Cancelled": "Abgesagt",
+    "LateCancelled": "Kurzfristig abgesagt",
+    "NoShow": "Nicht erschienen",
+    "HoldExpired": "Reservierung abgelaufen"
+  },
+  "party": {
+    "Trainer": "Trainer",
+    "Client": "Kundin/Kunde"
+  },
+  "fields": {
+    "client": "Kundin/Kunde",
+    "when": "Zeit",
+    "duration": "Dauer",
+    "package": "Paket",
+    "status": "Status",
+    "location": "Ort",
+    "bookedBy": "Gebucht von",
+    "cancelled": "Abgesagt",
+    "reason": "Grund",
+    "date": "Datum",
+    "time": "Uhrzeit"
+  },
+  "calendar": {
+    "title": "Kalender",
+    "view": "Ansicht",
+    "day": "Tag",
+    "week": "Woche",
+    "navigation": "Zeitraum",
+    "previous": {
+      "day": "Vorheriger Tag",
+      "week": "Vorherige Woche"
+    },
+    "next": {
+      "day": "Nächster Tag",
+      "week": "Nächste Woche"
+    },
+    "today": "Heute",
+    "todayBadge": "Heute",
+    "goToDate": "Gehe zu Datum",
+    "new": "Neuer Termin",
+    "toReview": "Zu prüfen",
+    "toReviewCount_one": "Zu prüfen ({{count}})",
+    "toReviewCount_other": "Zu prüfen ({{count}})",
+    "weekRange": "{{from}} – {{to}}",
+    "empty": "Keine Termine.",
+    "pendingPayments_one": "{{count}} Termin wartet auf die Zahlung.",
+    "pendingPayments_other": "{{count}} Termine warten auf die Zahlung."
+  },
+  "notice": {
+    "created": "Der Termin wurde erstellt.",
+    "reschedule": "Der Termin wurde verschoben.",
+    "cancel": "Der Termin wurde abgesagt. Ein verwendetes Guthaben wurde zurückgebucht.",
+    "lateCancel": "Der Termin wurde kurzfristig abgesagt. Das Guthaben bleibt verbraucht.",
+    "complete": "Der Termin wurde als erledigt markiert.",
+    "noShow": "Der Termin wurde als nicht erschienen markiert."
+  },
+  "dialog": {
+    "title": "Termin",
+    "cancelledBy": "{{date}} durch {{party}}",
+    "pendingPayment": "Die Kundin oder der Kunde bezahlt gerade online. Der Termin ist bis {{time}} reserviert und wird nach der Zahlung bestätigt."
+  },
+  "actions": {
+    "complete": "Erledigt",
+    "noShow": "Nicht erschienen",
+    "correctToNoShow": "Auf «Nicht erschienen» korrigieren",
+    "correctToCompleted": "Auf «Erledigt» korrigieren",
+    "reschedule": "Verschieben",
+    "cancel": "Absagen"
+  },
+  "reschedule": {
+    "title": "Termin verschieben",
+    "save": "Verschieben"
+  },
+  "cancel": {
+    "title": "Termin absagen",
+    "reasonHint": "Optional. Die Kundin oder der Kunde sieht den Grund in der E-Mail.",
+    "confirm": "Absagen",
+    "creditBack": "Absagen (Guthaben zurück)",
+    "late": "Kurzfristig absagen (Guthaben verbraucht)"
+  },
+  "override": {
+    "question": "Du kannst den Termin trotzdem eintragen.",
+    "create": "Trotzdem eintragen",
+    "reschedule": "Trotzdem verschieben"
+  },
+  "slots": {
+    "label": "Freie Zeiten",
+    "loading": "Freie Zeiten werden geladen …",
+    "none": "Keine freien Zeiten an diesem Tag. Du kannst trotzdem eine Uhrzeit eingeben."
+  },
+  "create": {
+    "title": "Neuer Termin",
+    "searchClient": "Kundin/Kunde suchen",
+    "chooseClient": "Bitte wählen",
+    "autoPackage": "Automatisch (Paket, das zuerst abläuft)",
+    "withoutPackage": "Ohne Paket (kein Guthaben)",
+    "packageOption_one": "{{name}} · {{count}} Termin übrig · {{minutes}} Min. · bis {{validUntil}}",
+    "packageOption_other": "{{name}} · {{count}} Termine übrig · {{minutes}} Min. · bis {{validUntil}}",
+    "noExpiry": "unbegrenzt",
+    "packageHint": {
+      "auto": "Verwendet ein gültiges Paket mit passender Dauer und freiem Guthaben.",
+      "none": "Der Termin wird nicht über ein Paket abgerechnet."
+    },
+    "durationFromPackage_one": "Dauer: {{count}} Minute (aus dem Paket).",
+    "durationFromPackage_other": "Dauer: {{count}} Minuten (aus dem Paket).",
+    "chooseDuration": "Bitte wählen",
+    "save": "Termin eintragen"
+  },
+  "toReview": {
+    "title": "Zu prüfende Termine",
+    "intro": "Vergangene Termine, die noch als erledigt oder nicht erschienen markiert werden müssen. Die ältesten zuerst.",
+    "backToCalendar": "Zurück zum Kalender",
+    "empty": "Alles erledigt – keine Termine zu prüfen.",
+    "count_one": "{{count}} Termin",
+    "count_other": "{{count}} Termine",
+    "completeLabel": "Erledigt: {{appointment}}",
+    "noShowLabel": "Nicht erschienen: {{appointment}}",
+    "pagination": "Seiten",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {{page}} von {{total}}"
+  }
+}

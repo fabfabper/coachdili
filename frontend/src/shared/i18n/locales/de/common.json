@@ -13,7 +13,8 @@
     "orders": "Bestellungen",
     "shop": "Shop",
     "myPackages": "Meine Abos",
-    "availability": "Verfügbarkeit"
+    "availability": "Verfügbarkeit",
+    "calendar": "Kalender"
   },
   "home": {
     "title": "Willkommen bei CoachDili",
@@ -45,5 +46,6 @@
       "de": "Deutsch",
       "en": "English"
     }
-  }
+  },
+  "close": "Schliessen"
 }

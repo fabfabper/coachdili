@@ -1,0 +1,135 @@
+{
+  "timeRange": "{{start}} – {{end}}",
+  "withoutPackage": "Without package",
+  "holdUntil": "Reserved until {{time}}",
+  "minutes_one": "{{count}} minute",
+  "minutes_other": "{{count}} minutes",
+  "timeZoneHint": "Times in the practice time zone ({{timeZone}}).",
+  "back": "Back",
+  "status": {
+    "PendingPayment": "Payment pending",
+    "Scheduled": "Scheduled",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled",
+    "LateCancelled": "Cancelled late",
+    "NoShow": "No-show",
+    "HoldExpired": "Reservation expired"
+  },
+  "party": {
+    "Trainer": "Trainer",
+    "Client": "Client"
+  },
+  "fields": {
+    "client": "Client",
+    "when": "Time",
+    "duration": "Duration",
+    "package": "Package",
+    "status": "Status",
+    "location": "Location",
+    "bookedBy": "Booked by",
+    "cancelled": "Cancelled",
+    "reason": "Reason",
+    "date": "Date",
+    "time": "Time"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "view": "View",
+    "day": "Day",
+    "week": "Week",
+    "navigation": "Period",
+    "previous": {
+      "day": "Previous day",
+      "week": "Previous week"
+    },
+    "next": {
+      "day": "Next day",
+      "week": "Next week"
+    },
+    "today": "Today",
+    "todayBadge": "Today",
+    "goToDate": "Go to date",
+    "new": "New appointment",
+    "toReview": "To review",
+    "toReviewCount_one": "To review ({{count}})",
+    "toReviewCount_other": "To review ({{count}})",
+    "weekRange": "{{from}} – {{to}}",
+    "empty": "No appointments.",
+    "pendingPayments_one": "{{count}} appointment is waiting for payment.",
+    "pendingPayments_other": "{{count}} appointments are waiting for payment."
+  },
+  "notice": {
+    "created": "The appointment has been created.",
+    "reschedule": "The appointment has been rescheduled.",
+    "cancel": "The appointment has been cancelled. Any credit used has been returned.",
+    "lateCancel": "The appointment has been cancelled late. The credit stays used.",
+    "complete": "The appointment has been marked as completed.",
+    "noShow": "The appointment has been marked as a no-show."
+  },
+  "dialog": {
+    "title": "Appointment",
+    "cancelledBy": "{{date}} by {{party}}",
+    "pendingPayment": "The client is paying online. The appointment is reserved until {{time}} and confirmed once paid."
+  },
+  "actions": {
+    "complete": "Completed",
+    "noShow": "No-show",
+    "correctToNoShow": "Correct to “no-show”",
+    "correctToCompleted": "Correct to “completed”",
+    "reschedule": "Reschedule",
+    "cancel": "Cancel appointment"
+  },
+  "reschedule": {
+    "title": "Reschedule appointment",
+    "save": "Reschedule"
+  },
+  "cancel": {
+    "title": "Cancel appointment",
+    "reasonHint": "Optional. The client sees the reason in the email.",
+    "confirm": "Cancel appointment",
+    "creditBack": "Cancel (credit returned)",
+    "late": "Cancel late (credit used)"
+  },
+  "override": {
+    "question": "You can still add the appointment.",
+    "create": "Add anyway",
+    "reschedule": "Reschedule anyway"
+  },
+  "slots": {
+    "label": "Free times",
+    "loading": "Loading free times …",
+    "none": "No free times on this day. You can still enter a time."
+  },
+  "create": {
+    "title": "New appointment",
+    "searchClient": "Search client",
+    "chooseClient": "Please choose",
+    "autoPackage": "Automatic (package expiring first)",
+    "withoutPackage": "Without package (no credit)",
+    "packageOption_one": "{{name}} · {{count}} session left · {{minutes}} min · until {{validUntil}}",
+    "packageOption_other": "{{name}} · {{count}} sessions left · {{minutes}} min · until {{validUntil}}",
+    "noExpiry": "no expiry",
+    "packageHint": {
+      "auto": "Uses a valid package with a matching duration and a free credit.",
+      "none": "The appointment is not covered by a package."
+    },
+    "durationFromPackage_one": "Duration: {{count}} minute (from the package).",
+    "durationFromPackage_other": "Duration: {{count}} minutes (from the package).",
+    "chooseDuration": "Please choose",
+    "save": "Add appointment"
+  },
+  "toReview": {
+    "title": "Appointments to review",
+    "intro": "Past appointments that still need to be marked as completed or no-show. Oldest first.",
+    "backToCalendar": "Back to the calendar",
+    "empty": "All done – no appointments to review.",
+    "count_one": "{{count}} appointment",
+    "count_other": "{{count}} appointments",
+    "completeLabel": "Completed: {{appointment}}",
+    "noShowLabel": "No-show: {{appointment}}",
+    "pagination": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{total}}"
+  }
+}

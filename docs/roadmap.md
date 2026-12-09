@@ -61,7 +61,7 @@ Task ID format: `M<milestone>-<nr>`. Use it in branch names and PR titles.
 | [x] M4-5 | Client booking with credit: book (rules [domain.md](domain.md) §5), cancel (deadline → late cancel), list own appointments. | M4-3 |
 | [x] M4-6 | **Book & pay**: `POST /api/me/appointments/checkout` (PendingPayment hold + BookAndPay order), confirmation on fulfilment, late-payment edge case, `HoldExpiryJob` (also expires pending `BuyProduct` orders past `ExpiresAt`), one pending book-and-pay per client. Concurrency tests (two clients, same slot). | M4-5, M3-6 |
 | [x] M4-7 | Notifications: booked/cancelled/late-payment emails via outbox (domain event handlers). | M4-4, M4-6, M1-3 |
-| [ ] M4-8 | Frontend (trainer): calendar (day/week list view), appointment dialog, to-review list, pending-payment indicator. | M4-4 |
+| [x] M4-8 | Frontend (trainer): calendar (day/week list view), appointment dialog, to-review list, pending-payment indicator. | M4-4 |
 | [ ] M4-9 | Frontend (client): booking flow (choose credit **or** single session → slot → confirm / pay), my appointments, cancel with deadline info from settings. | M4-6, M3-8 |
 
 ## M5 — Hardening & release

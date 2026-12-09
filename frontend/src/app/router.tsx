@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
+import { appointmentsPages } from '@/features/appointments';
 import { authPages, RequireRole } from '@/features/auth';
 import { clientsPages } from '@/features/clients';
 import { packagesPages } from '@/features/packages';
@@ -41,6 +42,11 @@ export const routes: RouteObject[] = [
               { path: routePaths.trainerProductNew, lazy: page(packagesPages.create) },
               { path: routePaths.trainerProductEdit, lazy: page(packagesPages.edit) },
               { path: routePaths.trainerOrders, lazy: page(paymentsPages.orders) },
+              { path: routePaths.trainerCalendar, lazy: page(appointmentsPages.calendar) },
+              {
+                path: routePaths.trainerAppointmentsToReview,
+                lazy: page(appointmentsPages.toReview),
+              },
               { path: routePaths.trainerAvailability, lazy: page(settingsPages.availability) },
               { path: routePaths.trainerSettings, lazy: page(settingsPages.settings) },
             ],

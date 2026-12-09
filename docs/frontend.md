@@ -28,12 +28,12 @@ frontend/
       packages/              (trainer) products (`/trainer/products`, create/edit, activate/deactivate); on the client detail page: `ClientPackagesSection` (sell, credits/validity/outstanding, extend, cancel)
       payments/              (trainer) on the client detail page: `ClientPaymentsSection` (record/void); online orders list (`/trainer/orders`)
       shop/                  (client) shop (`/client/shop`), checkout success/cancelled pages (`/checkout/*`), my packages & payments (`/client/packages`, linked from the purchase email)
-      appointments/          (trainer) calendar, (client) my appointments (`/client/appointments`, linked from the appointment emails)
+      appointments/          (trainer) calendar (`/trainer/calendar?view=day|week&date=…`: list per day, appointment dialog with reschedule/cancel/complete/no-show, new appointment with free slots and rule-override warning), to-review list (`/trainer/appointments/to-review`); (client) my appointments (`/client/appointments`, linked from the appointment emails)
       booking/               (client) slot selection & booking (with credit, or book & pay)
       settings/              (trainer) practice settings admin, availability & time off (`/trainer/availability`); (client) profile (`/client/profile`)
     shared/
       api/                   client.ts (openapi-fetch + XSRF + 401 handling), schema.d.ts (generated)
-      ui/                    reusable presentational components (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, Alert, Badge, LanguageSwitcher, …)
+      ui/                    reusable presentational components (Button, ButtonLink, TextField, TextAreaField, SelectField, CheckboxField, Form, Alert, Badge, Dialog, LanguageSwitcher, …)
       lib/                   format.ts (dates via `Intl`, practice time zone), timeZone.ts (practice wall-clock time → instant), utils, forms.ts (`applyServerErrors`)
       routing/               routePaths.ts (all URL paths; importable from features)
       i18n/                  i18n.ts, locales/de/*.json, locales/en/*.json
@@ -108,7 +108,7 @@ Rules:
 - Public settings (`GET /api/public/settings`, `usePublicSettings`) are prefetched when the app starts; the header shows the practice name.
 
 ## 7. Accessibility & UX
-- Semantic HTML first; every input has a label; dialogs trap focus; keyboard navigable. `jsx-a11y` must pass.
+- Semantic HTML first; every input has a label; dialogs trap focus (`shared/ui/Dialog` uses the native `<dialog>` with `showModal()`; full screen on phones); keyboard navigable. `jsx-a11y` must pass.
 - **Mobile-first** — clients will mainly use phones; the trainer uses phone and desktop. Design and build every screen for a phone first, then enhance for larger screens:
   - Base CSS (no media query) is the phone layout and must work from **320px** wide without horizontal scrolling.
   - Widen only with `@media (min-width: …)` at the breakpoints documented in `shared/ui/tokens.css` (`40rem`, `64rem`). **No `max-width` media queries** — enforced by `shared/ui/mobileFirst.test.ts`.

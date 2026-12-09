@@ -20,6 +20,9 @@ export const routePaths = {
   /** Route pattern; build URLs with `trainerProductEditPath(id)`. */
   trainerProductEdit: '/trainer/products/:productId/edit',
   trainerOrders: '/trainer/orders',
+  /** `?view=day|week&date=yyyy-MM-dd` (both optional: this week). */
+  trainerCalendar: '/trainer/calendar',
+  trainerAppointmentsToReview: '/trainer/appointments/to-review',
   clientHome: '/client',
   clientProfile: '/client/profile',
   clientShop: '/client/shop',
