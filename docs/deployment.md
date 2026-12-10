@@ -54,8 +54,8 @@ The script:
 
 Then:
 
-- In GitHub → Settings → Environments → **production**, add yourself as a *required reviewer* and limit deployment branches to `main`. These are recommended.
-- Run the **Deploy** workflow once (Actions → Deploy → *Run workflow*). Until then the app shows a Microsoft sample placeholder image.
+- In GitHub → Settings → Environments → **production**, add yourself as a *required reviewer* and limit deployment branches to `release`. These are recommended.
+- Run the **Deploy** workflow once on the `release` branch (Actions → Deploy → *Run workflow* → branch `release`). Until then the app shows a Microsoft sample placeholder image.
 - Log in at `https://<app>.azurewebsites.net` with the seeded trainer. After the first successful login you can delete the `seed-trainer-password` secret and re-run `infra/deploy.sh`. The seeder never changes an existing trainer ([auth.md](auth.md) §5).
 
 ## 3. Custom domain (coachdili.ch)
@@ -82,7 +82,9 @@ Then:
 
 ## 4. Deploying the app
 
-[`deploy.yml`](../.github/workflows/deploy.yml) runs after every green **CI** run on `main` (push), or manually:
+Branches: `main` is the default branch where all feature PRs land. Production is deployed **only from `release`**. To release, open a PR `main` → `release` and merge it once CI is green.
+
+[`deploy.yml`](../.github/workflows/deploy.yml) runs after every green **CI** run on `release` (push), or manually on `release`. Runs from other branches are skipped:
 
 1. Builds the [Dockerfile](../Dockerfile) and pushes `coachdili:<sha>` to the registry.
 2. Opens a temporary PostgreSQL firewall rule for the runner IP.
@@ -92,7 +94,7 @@ Then:
 
 Migrations run **before** the new version starts, while the old version is still serving. Migrations must therefore stay backward compatible with the previous release (expand → deploy → contract). Example: add a column in one release, start using it, drop the old one in a later release.
 
-**Rollback:** run *Deploy* from an older commit (Actions → Deploy → *Run workflow*, or re-run an older run). This does **not** revert migrations. If a migration was the problem, fix forward or restore the database (§6).
+**Rollback:** re-run an older successful *Deploy* run, or revert on `release` (the push triggers a new deploy). This does **not** revert migrations. If a migration was the problem, fix forward or restore the database (§6).
 
 ## 5. Changing secrets and settings
 

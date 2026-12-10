@@ -113,7 +113,7 @@ These commands become valid after milestone M0. If a command fails because it do
 
 ## 6. Working rules for agents
 
-1. **One task = one branch = one PR.** Pick tasks from [docs/roadmap.md](docs/roadmap.md) in order unless told otherwise. Branch name: `feat/<task-id>-short-name`, `fix/…`, `chore/…`, `docs/…`.
+1. **One task = one branch = one PR.** Pick tasks from [docs/roadmap.md](docs/roadmap.md) in order unless told otherwise. Branch name: `feat/<task-id>-short-name`, `fix/…`, `chore/…`, `docs/…`. PRs target `main` (default branch). Production deploys only from `release` (PR `main` → `release`, see [docs/deployment.md](docs/deployment.md) §4).
 2. **Respect the dependency rule** (see architecture). Architecture tests will fail the build if you violate it.
 3. **Vertical slices.** A feature = domain + application (command/query + validator + handler) + endpoint + tests + frontend + i18n keys (de + en).
 4. **Tests are part of the task.** Domain rules → unit tests. Handlers → application tests. Endpoints → integration tests. See [docs/testing.md](docs/testing.md).
