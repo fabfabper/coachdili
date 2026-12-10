@@ -82,7 +82,7 @@ Then:
 
 ## 4. Deploying the app
 
-Branches: `main` is the default branch where all feature PRs land. Production is deployed **only from `release`**. To release, open a PR `main` → `release` and merge it once CI is green.
+Branches: `main` is the default branch where all feature PRs land. Production is deployed **only from `release`**. To release, open a PR `main` → `release` and merge it once CI is green. The PR has no CI run of its own: its checks come from the `main` push run on the same commit.
 
 [`deploy.yml`](../.github/workflows/deploy.yml) runs as the last job (**Deploy**) of every **CI** run on a push to `release`, after all other jobs passed. It can also be run manually on `release`. Runs from other branches are skipped (the `production` environment only allows `release`). It is not a `workflow_run` trigger, because such runs always use the default branch `main`:
 

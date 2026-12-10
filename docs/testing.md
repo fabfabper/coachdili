@@ -40,7 +40,7 @@ Conventions:
 - E2E tests run on a **mobile viewport** project (e.g. Playwright `devices['Pixel 7']`) in addition to desktop, since the UI is mobile-first.
 
 ## 3. CI (GitHub Actions)
-Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), runs on PRs and pushes to `main` and `release`.
+Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), runs on PRs to `main` and pushes to `main` and `release`. PRs to `release` (only `main` → `release`) get no own run: their required checks come from the `main` push run on the same commit.
 - `backend` job: restore (locked mode via `ContinuousIntegrationBuild=true`) → build (Release) → `dotnet format --verify-no-changes` → test (Docker available on `ubuntu-latest`).
 - `frontend` job: `pnpm install --frozen-lockfile` → lint → `format:check` → typecheck → test → build.
 - `container` job: `docker compose --profile app up -d --build` (production image + migration bundle against PostgreSQL) → smoke test (`/health`, SPA `index.html`, unknown `/api` route → 404).
