@@ -61,8 +61,8 @@ jobs:
         run: |
           ip="$(curl -sf https://api.ipify.org)"
           az postgres flexible-server firewall-rule create \
-            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --name "${{ vars.POSTGRES_SERVER_NAME }}" \
-            --rule-name "$FIREWALL_RULE" --start-ip-address "$ip" --end-ip-address "$ip" --output none
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --server-name "${{ vars.POSTGRES_SERVER_NAME }}" \
+            --name "$FIREWALL_RULE" --start-ip-address "$ip" --end-ip-address "$ip" --output none
 
       - name: Apply EF Core migrations
         run: |
@@ -76,8 +76,8 @@ jobs:
         if: always() && steps.firewall.outcome != 'skipped'
         run: |
           az postgres flexible-server firewall-rule delete \
-            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --name "${{ vars.POSTGRES_SERVER_NAME }}" \
-            --rule-name "$FIREWALL_RULE" --yes --output none || true
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --server-name "${{ vars.POSTGRES_SERVER_NAME }}" \
+            --name "$FIREWALL_RULE" --yes --output none || true
 
       - name: Switch the web app to the new image
         run: |

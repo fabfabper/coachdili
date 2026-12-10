@@ -242,13 +242,8 @@ resource postgresDeployer 'Microsoft.Authorization/roleAssignments@2022-04-01' =
   }
 }
 
-module postgresFirewall 'modules/postgres-firewall.bicep' = {
-  name: 'postgres-firewall'
-  params: {
-    serverName: postgres.name
-    ipAddresses: split(app.properties.possibleOutboundIpAddresses, ',')
-  }
-}
+// Firewall rules for the App Service outbound IPs are managed by deploy.sh: it only adds missing rules. As Bicep
+// resources, every run re-applied all ~30 rules one after another (about a minute each).
 
 // ---------------------------------------------------------------- App Service
 

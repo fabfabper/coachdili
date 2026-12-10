@@ -10,7 +10,7 @@ How CoachDili runs in production and how to deploy it. The decision behind it is
 | Resource group | `rg-coachdili-prod`, Switzerland North | All resources below. Names end with a stable suffix derived from the resource group. |
 | App | App Service plan **B1** (Linux), one instance, **Always On** | Always On keeps the background services running (outbox, Stripe inbox, hold expiry). |
 | Image | Azure Container Registry (Basic), `coachdili:<git sha>` | Pulled with the app's managed identity (`AcrPull`). |
-| Database | PostgreSQL 17 Flexible Server, Burstable **B1ms**, 32 GB (auto-grow), backups 14 days | Public endpoint, **firewall only allows the App Service outbound IPs**. TLS required (`SSL Mode=Require`). No "allow all Azure services". |
+| Database | PostgreSQL 17 Flexible Server, Burstable **B1ms**, 32 GB (auto-grow), backups 14 days | Public endpoint, **firewall only allows the App Service outbound IPs** (rules managed by `deploy.sh`, which adds missing ones). TLS required (`SSL Mode=Require`). No "allow all Azure services". |
 | Secrets | Key Vault (RBAC, soft delete + purge protection) | Referenced from app settings via `@Microsoft.KeyVault(...)`, resolved with the app's managed identity. |
 | Logs | Log Analytics (30 days, 0.15 GB/day cap, i.e. within the free 5 GB/month) | App console and platform logs, PostgreSQL logs. No per-request HTTP logs (volume). |
 | Budget | CHF 50/month on the resource group | Email to `info@coachdili.ch` at 80 % actual and 100 % forecasted cost. |
@@ -132,4 +132,4 @@ Infrastructure being ready does not mean the app is ready for real clients. Befo
 
 - **App does not start:** Log Analytics → `AppServiceConsoleLogs`, or `az webapp log tail -g rg-coachdili-prod -n <app>`. Startup validation errors name the missing option (e.g. `Smtp:Host`).
 - **Key Vault reference not resolved:** Portal → Web app → Environment variables shows the reference status. Usually the secret is missing or the role assignment is still propagating; re-run `deploy.sh` after a few minutes.
-- **Database connection refused:** the App Service outbound IPs changed (e.g. after a plan change). Re-run `deploy.sh`; it recreates the firewall rules from the current IPs.
+- **Database connection refused:** the App Service outbound IPs changed (e.g. after a plan change). Re-run `deploy.sh`; it adds rules for any new IPs.

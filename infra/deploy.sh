@@ -47,13 +47,33 @@ configured_optional_secrets() {
   printf '%s' "$result"
 }
 
+# Prints the deployment outputs as JSON. They are read from the finished deployment: the stdout of
+# "az deployment group create" can be empty after long runs.
 deploy() {
-  log "Deploying infra/main.bicep to $RESOURCE_GROUP"
+  local name
+  name="coachdili-$(date +%Y%m%d%H%M%S)"
+  log "Deploying infra/main.bicep to $RESOURCE_GROUP ($name)" >&2
   az deployment group create \
     --resource-group "$RESOURCE_GROUP" \
-    --name "coachdili-$(date +%Y%m%d%H%M%S)" \
+    --name "$name" \
     --parameters "$SCRIPT_DIR/main.bicepparam" \
-    --query properties.outputs --output json
+    --output none
+  az deployment group show --resource-group "$RESOURCE_GROUP" --name "$name" --query properties.outputs --output json
+}
+
+# Allows every possible outbound IP of the web app to reach PostgreSQL. Only missing rules are created.
+sync_postgres_firewall() {
+  local server="$1" webapp="$2" existing ip
+  log "PostgreSQL firewall rules for the App Service outbound IPs"
+  existing="$(az postgres flexible-server firewall-rule list --resource-group "$RESOURCE_GROUP" --server-name "$server" \
+    --query "[].startIpAddress" --output tsv)"
+  for ip in $(az webapp show --resource-group "$RESOURCE_GROUP" --name "$webapp" \
+    --query possibleOutboundIpAddresses --output tsv | tr ',' ' '); do
+    if grep -qxF "$ip" <<<"$existing"; then continue; fi
+    echo "   adding $ip"
+    az postgres flexible-server firewall-rule create --resource-group "$RESOURCE_GROUP" --server-name "$server" \
+      --name "app-service-${ip//./-}" --start-ip-address "$ip" --end-ip-address "$ip" --output none
+  done
 }
 
 output() { python3 -c "import json,sys; print(json.load(sys.stdin)['$1']['value'])" <<<"$OUTPUTS"; }
@@ -94,6 +114,7 @@ OUTPUTS="$(deploy)"
 VAULT="$(output keyVaultName)"
 WEBAPP="$(output webAppName)"
 DEFAULT_HOST="$(output webAppDefaultHostName)"
+sync_postgres_firewall "$(output postgresServerName)" "$WEBAPP"
 
 log "Secrets in Key Vault $VAULT"
 if ! secret_exists "$VAULT" smtp-password; then
