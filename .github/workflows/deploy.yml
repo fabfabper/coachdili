@@ -1,42 +1,35 @@
 name: Deploy
 
 # Production deployment per ADR-0011 / docs/deployment.md: build → push → migrate → switch image → smoke test.
-# Deploys only from the release branch: after a green CI push to release, or manually when run on release.
-# Azure access via OIDC (no stored credentials); the values below are variables of the GitHub environment
-# "production", written by infra/deploy.sh.
+# Deploys only from the release branch: called by CI as its last job after a green push to release, or run
+# manually on release. Not triggered via workflow_run, because such runs always use the default branch and the
+# "production" environment only allows release. Azure access via OIDC (no stored credentials); the values below
+# are variables of the GitHub environment "production", written by infra/deploy.sh.
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [release]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
   id-token: write
 
-concurrency:
-  group: deploy-production
-  cancel-in-progress: false
-
 jobs:
   deploy:
     name: Production
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release') ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'release')
+    if: github.ref == 'refs/heads/release'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
     environment:
       name: production
       url: ${{ vars.APP_URL }}
     env:
-      IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/coachdili:${{ github.event.workflow_run.head_sha || github.sha }}
+      IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/coachdili:${{ github.sha }}
       FIREWALL_RULE: github-deploy-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: azure/login@v3
         with:
