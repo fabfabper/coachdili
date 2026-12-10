@@ -84,7 +84,7 @@ Then:
 
 Branches: `main` is the default branch where all feature PRs land. Production is deployed **only from `release`**. To release, open a PR `main` → `release` and merge it once CI is green.
 
-[`deploy.yml`](../.github/workflows/deploy.yml) runs after every green **CI** run on `release` (push), or manually on `release`. Runs from other branches are skipped:
+[`deploy.yml`](../.github/workflows/deploy.yml) runs as the last job (**Deploy**) of every **CI** run on a push to `release`, after all other jobs passed. It can also be run manually on `release`. Runs from other branches are skipped (the `production` environment only allows `release`). It is not a `workflow_run` trigger, because such runs always use the default branch `main`:
 
 1. Builds the [Dockerfile](../Dockerfile) and pushes `coachdili:<sha>` to the registry.
 2. Opens a temporary PostgreSQL firewall rule for the runner IP.
@@ -94,7 +94,7 @@ Branches: `main` is the default branch where all feature PRs land. Production is
 
 Migrations run **before** the new version starts, while the old version is still serving. Migrations must therefore stay backward compatible with the previous release (expand → deploy → contract). Example: add a column in one release, start using it, drop the old one in a later release.
 
-**Rollback:** re-run an older successful *Deploy* run, or revert on `release` (the push triggers a new deploy). This does **not** revert migrations. If a migration was the problem, fix forward or restore the database (§6).
+**Rollback:** re-run the *Deploy* job of an older successful CI run on `release`, or revert on `release` (the push triggers a new deploy). This does **not** revert migrations. If a migration was the problem, fix forward or restore the database (§6).
 
 ## 5. Changing secrets and settings
 

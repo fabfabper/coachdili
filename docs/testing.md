@@ -45,5 +45,6 @@ Workflow: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml), runs on PRs
 - `frontend` job: `pnpm install --frozen-lockfile` → lint → `format:check` → typecheck → test → build.
 - `container` job: `docker compose --profile app up -d --build` (production image + migration bundle against PostgreSQL) → smoke test (`/health`, SPA `index.html`, unknown `/api` route → 404).
 - `e2e` job: docker compose up → run API → Playwright.
+- `deploy` job (pushes to `release` only, after all other jobs pass): calls [`deploy.yml`](../.github/workflows/deploy.yml), see [deployment.md](deployment.md) §4.
 - A PR can only be merged when all jobs pass (branch protection on `main` and `release` requires `Backend` and `Frontend`).
 - Dependabot ([`.github/dependabot.yml`](../.github/dependabot.yml)) opens weekly PRs for NuGet, npm, Docker base images and GitHub Actions. Major updates come as separate PRs.
