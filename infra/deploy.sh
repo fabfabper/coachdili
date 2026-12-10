@@ -48,7 +48,8 @@ configured_optional_secrets() {
 }
 
 # Prints the deployment outputs as JSON. They are read from the finished deployment: the stdout of
-# "az deployment group create" can be empty after long runs.
+# "az deployment group create" can be empty after long runs. "|| return 1" is required: set -e is not
+# active inside $(deploy), so a failed deployment would otherwise continue with empty outputs.
 deploy() {
   local name
   name="coachdili-$(date +%Y%m%d%H%M%S)"
@@ -57,7 +58,7 @@ deploy() {
     --resource-group "$RESOURCE_GROUP" \
     --name "$name" \
     --parameters "$SCRIPT_DIR/main.bicepparam" \
-    --output none
+    --output none || return 1
   az deployment group show --resource-group "$RESOURCE_GROUP" --name "$name" --query properties.outputs --output json
 }
 

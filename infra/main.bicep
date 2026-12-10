@@ -346,6 +346,9 @@ resource postgresLogs 'Microsoft.Insights/diagnosticSettings@2021-05-01-preview'
 }
 
 // Custom domains: bind (needs the DNS records), issue a free managed certificate, then enable SNI.
+// App Service rejects concurrent changes to a site ("another operation is in progress"), so every
+// site write runs one at a time: after the app settings, and the bindings one after another.
+@batchSize(1)
 resource hostNameBindings 'Microsoft.Web/sites/hostNameBindings@2024-04-01' = [
   for hostName in customHostNames: {
     parent: app
@@ -355,6 +358,7 @@ resource hostNameBindings 'Microsoft.Web/sites/hostNameBindings@2024-04-01' = [
       hostNameType: 'Verified'
       sslState: 'Disabled'
     }
+    dependsOn: [appSettings]
   }
 ]
 
@@ -370,6 +374,7 @@ resource certificates 'Microsoft.Web/certificates@2024-04-01' = [
   }
 ]
 
+@batchSize(1)
 module sniBindings 'modules/sni-binding.bicep' = [
   for (hostName, i) in customHostNames: {
     name: 'sni-${replace(hostName, '.', '-')}'
@@ -378,6 +383,7 @@ module sniBindings 'modules/sni-binding.bicep' = [
       hostName: hostName
       thumbprint: certificates[i].properties.thumbprint
     }
+    dependsOn: [hostNameBindings]
   }
 ]
 
