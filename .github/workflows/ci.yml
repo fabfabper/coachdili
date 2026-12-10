@@ -86,6 +86,23 @@ jobs:
       - name: Build
         run: pnpm build
 
+  infra:
+    name: Infrastructure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bicep lint and build (warnings fail)
+        run: |
+          az bicep install
+          az bicep lint --file infra/main.bicep 2>&1 | tee lint.log
+          az bicep build --file infra/main.bicep --stdout > /dev/null
+          ! grep -q 'Warning\|Error' lint.log
+
+      - name: ShellCheck
+        run: shellcheck infra/deploy.sh
+
   container:
     name: Container
     runs-on: ubuntu-latest

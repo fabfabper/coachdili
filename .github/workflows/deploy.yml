@@ -1,0 +1,98 @@
+name: Deploy
+
+# Production deployment per ADR-0011 / docs/deployment.md: build → push → migrate → switch image → smoke test.
+# Runs after a green CI on main, or manually. Azure access via OIDC (no stored credentials); the values below are
+# variables of the GitHub environment "production", written by infra/deploy.sh.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Production
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    env:
+      IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/coachdili:${{ github.event.workflow_run.head_sha || github.sha }}
+      FIREWALL_RULE: github-deploy-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Log in to the container registry
+        run: az acr login --name "${{ vars.ACR_NAME }}"
+
+      - name: Build and push image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Open database firewall for this runner
+        id: firewall
+        run: |
+          ip="$(curl -sf https://api.ipify.org)"
+          az postgres flexible-server firewall-rule create \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --server-name "${{ vars.POSTGRES_SERVER_NAME }}" \
+            --name "$FIREWALL_RULE" --start-ip-address "$ip" --end-ip-address "$ip" --output none
+
+      - name: Apply EF Core migrations
+        run: |
+          connection="$(az keyvault secret show --vault-name "${{ vars.KEY_VAULT_NAME }}" \
+            --name database-connection-string --query value -o tsv)"
+          echo "::add-mask::$connection"
+          ConnectionStrings__Database="$connection" docker run --rm -e ConnectionStrings__Database \
+            --entrypoint /app/efbundle "$IMAGE"
+
+      - name: Close database firewall
+        if: always() && steps.firewall.outcome != 'skipped'
+        run: |
+          az postgres flexible-server firewall-rule delete \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --server-name "${{ vars.POSTGRES_SERVER_NAME }}" \
+            --name "$FIREWALL_RULE" --yes --output none || true
+
+      - name: Switch the web app to the new image
+        run: |
+          az webapp config container set \
+            --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" --name "${{ vars.WEBAPP_NAME }}" \
+            --container-image-name "$IMAGE" --output none
+
+      - name: Smoke test
+        run: |
+          for _ in $(seq 1 40); do
+            if curl -sf "${{ vars.APP_URL }}/health" >/dev/null; then break; fi
+            sleep 15
+          done
+          curl -sf "${{ vars.APP_URL }}/health"
+          curl -sf "${{ vars.APP_URL }}/" | grep -q '<div id="root">'
+          running="$(az webapp config show --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" \
+            --name "${{ vars.WEBAPP_NAME }}" --query linuxFxVersion -o tsv)"
+          test "$running" = "DOCKER|$IMAGE"
