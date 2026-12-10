@@ -16,7 +16,7 @@ How CoachDili runs in production and how to deploy it. The decision behind it is
 | Budget | CHF 50/month on the resource group | Email to `info@coachdili.ch` at 80 % actual and 100 % forecasted cost. |
 | TLS / domain | `coachdili.ch` and `www.coachdili.ch`, free App Service managed certificates | `App:BaseUrl` = `https://coachdili.ch`. |
 | Email | Infomaniak SMTP, `mail.infomaniak.com:587` (STARTTLS), sender and login `info@coachdili.ch` | Password in Key Vault (`smtp-password`). |
-| CI/CD | [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) | OIDC to a user-assigned managed identity (no stored Azure credentials). |
+| CI/CD | [`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml) | OIDC to a user-assigned managed identity (no stored Azure credentials). The federated credential trusts GitHub's **immutable subject** `repo:fabfabper@142415316/coachdili@1482533517:environment:production` (owner and repository IDs, `githubRepository` in `main.bicepparam`). Plain `owner/name` does not match (`AADSTS700213`). |
 
 Approximate cost: about CHF 34 per month (App Service ~12, PostgreSQL compute ~13.5 + storage ~4, registry ~4, logs and Key Vault ~0). Everything is already at the smallest tier that supports Always On, custom-domain TLS and Swiss data residency.
 
@@ -133,3 +133,4 @@ Infrastructure being ready does not mean the app is ready for real clients. Befo
 - **App does not start:** Log Analytics → `AppServiceConsoleLogs`, or `az webapp log tail -g rg-coachdili-prod -n <app>`. Startup validation errors name the missing option (e.g. `Smtp:Host`).
 - **Key Vault reference not resolved:** Portal → Web app → Environment variables shows the reference status. Usually the secret is missing or the role assignment is still propagating; re-run `deploy.sh` after a few minutes.
 - **Database connection refused:** the App Service outbound IPs changed (e.g. after a plan change). Re-run `deploy.sh`; it adds rules for any new IPs.
+- **Deploy fails at `azure/login` with `AADSTS700213`:** the OIDC subject GitHub sends (shown in the log) differs from the federated credential. Set `githubRepository` in `main.bicepparam` to the `owner@ownerId/name@repoId` part of that subject and re-run `deploy.sh`.

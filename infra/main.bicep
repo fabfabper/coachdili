@@ -41,7 +41,7 @@ param postgresAdminPassword string
 @description('Object ID of the person running the deployment. Gets "Key Vault Secrets Officer" to manage the secrets.')
 param adminPrincipalId string
 
-@description('GitHub repository (owner/name) allowed to deploy through OIDC from its "production" environment.')
+@description('GitHub repository allowed to deploy through OIDC from its "production" environment, in the immutable subject format "owner@ownerId/name@repoId".')
 param githubRepository string
 
 @description('Daily ingestion cap of the Log Analytics workspace in GB. 0.15 GB/day stays within the free 5 GB per month.')

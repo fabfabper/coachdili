@@ -7,7 +7,9 @@ param smtpHost = 'mail.infomaniak.com'
 param smtpPort = 587
 param smtpUserName = 'info@coachdili.ch'
 param trainerEmail = readEnvironmentVariable('TRAINER_EMAIL', 'info@coachdili.ch')
-param githubRepository = 'fabfabper/coachdili'
+// Immutable OIDC subject format owner@ownerId/repo@repoId (GitHub default for repositories created after 2026-07-15).
+// IDs: gh api repos/fabfabper/coachdili --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"'
+param githubRepository = 'fabfabper@142415316/coachdili@1482533517'
 param budgetAlertEmail = 'info@coachdili.ch'
 
 param customHostNames = empty(readEnvironmentVariable('CUSTOM_HOST_NAMES', ''))
