@@ -140,22 +140,26 @@ fi
 log "Restarting $WEBAPP (reloads Key Vault references)"
 az webapp restart --resource-group "$RESOURCE_GROUP" --name "$WEBAPP" --output none
 
-if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then
-  log "GitHub environment 'production' and its variables"
-  repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
-  gh api --method PUT "repos/$repo/environments/production" --silent
-  gh variable set AZURE_CLIENT_ID --env production --body "$(output deployClientId)"
-  gh variable set AZURE_TENANT_ID --env production --body "$(az account show --query tenantId -o tsv)"
-  gh variable set AZURE_SUBSCRIPTION_ID --env production --body "$(az account show --query id -o tsv)"
-  gh variable set AZURE_RESOURCE_GROUP --env production --body "$RESOURCE_GROUP"
-  gh variable set ACR_NAME --env production --body "$(output registryName)"
-  gh variable set WEBAPP_NAME --env production --body "$WEBAPP"
-  gh variable set POSTGRES_SERVER_NAME --env production --body "$(output postgresServerName)"
-  gh variable set KEY_VAULT_NAME --env production --body "$VAULT"
+github_environment() {
+  local repo app_host
+  repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)" || return 1
+  gh api --method PUT "repos/$repo/environments/production" --silent || return 1
+  gh variable set AZURE_CLIENT_ID --env production --body "$(output deployClientId)" || return 1
+  gh variable set AZURE_TENANT_ID --env production --body "$(az account show --query tenantId -o tsv)" || return 1
+  gh variable set AZURE_SUBSCRIPTION_ID --env production --body "$(az account show --query id -o tsv)" || return 1
+  gh variable set AZURE_RESOURCE_GROUP --env production --body "$RESOURCE_GROUP" || return 1
+  gh variable set ACR_NAME --env production --body "$(output registryName)" || return 1
+  gh variable set WEBAPP_NAME --env production --body "$WEBAPP" || return 1
+  gh variable set POSTGRES_SERVER_NAME --env production --body "$(output postgresServerName)" || return 1
+  gh variable set KEY_VAULT_NAME --env production --body "$VAULT" || return 1
   app_host="${CUSTOM_HOST_NAMES%%,*}"
-  gh variable set APP_URL --env production --body "https://${app_host:-$DEFAULT_HOST}"
-else
-  echo "gh CLI not logged in: set the GitHub environment variables manually (docs/deployment.md §2)."
+  gh variable set APP_URL --env production --body "https://${app_host:-$DEFAULT_HOST}" || return 1
+}
+
+log "GitHub environment 'production' and its variables"
+# Needs admin rights on the repository (gh auth switch to the owner account if several accounts are logged in).
+if ! command -v gh >/dev/null || ! github_environment; then
+  echo "   Could not configure GitHub. Set the variables manually (docs/deployment.md §2)." >&2
 fi
 
 log "Done. App: https://$DEFAULT_HOST"
