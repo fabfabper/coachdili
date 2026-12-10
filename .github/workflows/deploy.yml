@@ -1,13 +1,14 @@
 name: Deploy
 
 # Production deployment per ADR-0011 / docs/deployment.md: build → push → migrate → switch image → smoke test.
-# Runs after a green CI on main, or manually. Azure access via OIDC (no stored credentials); the values below are
-# variables of the GitHub environment "production", written by infra/deploy.sh.
+# Deploys only from the release branch: after a green CI push to release, or manually when run on release.
+# Azure access via OIDC (no stored credentials); the values below are variables of the GitHub environment
+# "production", written by infra/deploy.sh.
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [main]
+    branches: [release]
   workflow_dispatch:
 
 permissions:
@@ -21,7 +22,9 @@ concurrency:
 jobs:
   deploy:
     name: Production
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'release')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
