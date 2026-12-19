@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-// Missing in some environments (e.g. jsdom): then no query matches, i.e. the phone layout.
+// Missing in some environments: then no query matches, i.e. the phone layout.
 function query(media: string): MediaQueryList | undefined {
   return typeof (window as Partial<Window>).matchMedia === 'function'
     ? window.matchMedia(media)

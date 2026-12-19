@@ -8,11 +8,30 @@ import { server } from './server';
 // exceed the 1 s default of findBy*/waitFor.
 configure({ asyncUtilTimeout: 3000 });
 
+// Tests render the mobile-first phone layout: no media query matches, independent of jsdom's own
+// `matchMedia` (1024px wide window). A test can override `window.matchMedia` for a desktop layout.
+function phoneMatchMedia(media: string): MediaQueryList {
+  const list: Omit<MediaQueryList, 'addListener' | 'removeListener'> = {
+    media,
+    matches: false,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    dispatchEvent: () => false,
+  };
+  return list as MediaQueryList;
+}
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
 });
 
 beforeEach(async () => {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: phoneMatchMedia,
+  });
   await i18n.changeLanguage('de');
 });
 
