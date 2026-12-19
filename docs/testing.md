@@ -35,6 +35,7 @@ Conventions:
 - `shared/i18n/locales.test.ts` fails when a translation key exists in only one language.
 - Render helpers `renderWithProviders()` / `renderApp(url)` (in `src/test/`) provide QueryClient, Router, i18n (language `de` in tests).
 - `findBy*`/`waitFor` wait up to 3 s (`src/test/setup.ts`): lazy route modules are transformed on first use, which can be slow in a parallel full run.
+- Component tests render the **phone layout**: `src/test/setup.ts` stubs `window.matchMedia` so no media query matches (jsdom's own window is 1024px wide). Override `window.matchMedia` in a test for a desktop layout, or pass an explicit URL option such as `?layout=grid`.
 - Default MSW handlers (`src/test/handlers.ts`): `GET /api/auth/me` → 401 (anonymous) and `GET /api/auth/antiforgery` (sets the `XSRF-TOKEN` cookie to `TEST_XSRF_TOKEN`), `GET /api/public/settings` (defaults). Use `signInAs('Trainer' | 'Client', overrides?)` from `src/test/auth.ts` for a signed-in user. Cookies and `localStorage` are cleared after each test.
 - E2E tests seed data via API calls, not via UI, except for the flow under test.
 - E2E tests run on a **mobile viewport** project (e.g. Playwright `devices['Pixel 7']`) in addition to desktop, since the UI is mobile-first.
