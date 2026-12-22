@@ -169,7 +169,7 @@ importers:
       '@fontsource-variable/oswald':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/mrs-saint-delafield':
+      '@fontsource/corinthia':
         specifier: ^5.3.1
         version: 5.3.1
       '@hookform/resolvers':
@@ -456,8 +456,8 @@ packages:
   '@fontsource-variable/oswald@5.3.1':
     resolution: {integrity: sha512-UDeUPQDpMDP9V1PKDAcbP7YOtdy/9Uu3Zardqx9ZOXsqEnlM2zPO0eMyN9M/OTJEGb8M4vkNGyWA63SigYvHhA==}
 
-  '@fontsource/mrs-saint-delafield@5.3.1':
-    resolution: {integrity: sha512-JYytzXwEfEyDrqs/st8BoFimAQ2L/6oh73eLWBdSqiR3yJnn8cQfdr8s9Woael/a2d3YLw/sFj1m+lzngVCR7g==}
+  '@fontsource/corinthia@5.3.1':
+    resolution: {integrity: sha512-mmHLLWkxaIPHS4CGtkTtTsWc3D6wZMl0cQYY1o4GaGZEdH9tnnU645XXYb02V+p+JkxBUIjTbtj/9ghvDwbSHQ==}
 
   '@hookform/resolvers@7.0.16':
     resolution: {integrity: sha512-rOrbtPuzfl1M8n90FDYN5fjdSJMHnOPYK8HOcH3Jd9M0Ao5RYUEWCcDS1DghFSJ0LJ7HDrz+3a/e9jALFkGIPQ==}
@@ -3756,7 +3756,7 @@ snapshots:
 
   '@fontsource-variable/oswald@5.3.1': {}
 
-  '@fontsource/mrs-saint-delafield@5.3.1': {}
+  '@fontsource/corinthia@5.3.1': {}
 
   '@hookform/resolvers@7.0.16(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)':
     dependencies:
