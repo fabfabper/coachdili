@@ -11,7 +11,9 @@ export default function ClientHomePage() {
     <Page title={t('clientHome.title')}>
       <p>{t('clientHome.intro')}</p>
       {publicSettings?.clientSelfBookingEnabled && (
-        <ButtonLink to={routePaths.clientBook}>{t('nav.book')}</ButtonLink>
+        <ButtonLink variant="highlight" to={routePaths.clientBook}>
+          {t('nav.book')}
+        </ButtonLink>
       )}
       <ButtonLink to={routePaths.clientAppointments} variant="secondary">
         {t('nav.myAppointments')}

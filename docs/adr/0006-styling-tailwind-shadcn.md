@@ -44,3 +44,9 @@ trainer and the client area. Clients mainly use phones, so the solution must sup
 2. Mantine — complete library, harder to give a custom glass look.
 3. MUI — Material look, heavier.
 4. CSS Modules + Radix/React Aria only — full control, more work; still possible later behind the same wrappers.
+
+## Update (2026-12): flat editorial look
+
+The liquid-glass look was replaced by a flat editorial design (Soft Linen / Harbor Navy, Candy Pink only for key
+actions, condensed uppercase display type via self-hosted Oswald). The decision above is unchanged — the switch was done
+in `tokens.css`, `theme.css` and the `shared/ui` wrappers only; features were untouched. See docs/frontend.md §7a.
