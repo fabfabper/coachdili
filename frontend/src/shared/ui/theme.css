@@ -5,6 +5,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/oswald/wght.css';
+@import '@fontsource/mrs-saint-delafield/400.css';
 @import './tokens.css';
 
 /* shadcn/ui variable names → theme tokens (on :root, where the area accent is set too). */

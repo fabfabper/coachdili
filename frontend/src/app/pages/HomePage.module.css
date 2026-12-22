@@ -19,6 +19,25 @@
   object-position: 50% 30%;
 }
 
+/* Handwritten pink name laid over the photo (editorial "signature", see the design reference in docs/frontend.md §7a). */
+.signature {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 8%;
+  padding-inline: var(--space-4);
+  font-family: var(--font-script);
+  font-size: clamp(4rem, 22vw, 7rem);
+  line-height: 1;
+  color: var(--color-signature);
+  text-align: center;
+  white-space: nowrap;
+  transform: rotate(-8deg);
+  /* The script face is hairline-thin; a stroke in the same colour gives it the brush weight of the reference. */
+  -webkit-text-stroke: 0.04em var(--color-signature);
+  text-shadow: 0 2px 12px oklch(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
 .card {
   position: relative;
   display: flex;
@@ -55,6 +74,10 @@
 
   .image {
     height: min(78dvh, 44rem);
+  }
+
+  .signature {
+    font-size: clamp(5rem, 9vw, 8rem);
   }
 
   .card {

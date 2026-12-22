@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePublicSettings } from '@/features/settings';
 import { routePaths } from '@/shared/routing/routePaths';
 import { Badge } from '@/shared/ui/Badge';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
@@ -10,6 +11,7 @@ import styles from './HomePage.module.css';
 export default function HomePage() {
   const { t } = useTranslation();
   const headingId = useId();
+  const { data: publicSettings } = usePublicSettings();
 
   return (
     <section aria-labelledby={headingId} className={styles.hero}>
@@ -22,6 +24,10 @@ export default function HomePage() {
           fetchPriority="high"
           className={styles.image}
         />
+        {/* Decorative signature over the photo; the name is already in the header for screen readers. */}
+        <span aria-hidden="true" className={styles.signature}>
+          {publicSettings?.practiceName ?? t('appName')}
+        </span>
       </figure>
       <div className={styles.card}>
         <Badge>{t('home.badge')}</Badge>
