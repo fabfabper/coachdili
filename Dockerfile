@@ -28,11 +28,14 @@ WORKDIR /src/backend
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
     dotnet tool restore && dotnet restore src/CoachDili.Api
 COPY backend/src/ src/
+# No --no-restore: the cache mount is not part of the exported layer cache, so on a fresh CI builder the restore
+# layer above can be a cache hit while the mount is empty. Restoring here is a no-op when the mount is warm.
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
-    dotnet publish src/CoachDili.Api --no-restore --configuration Release --output /app
+    dotnet publish src/CoachDili.Api --configuration Release --output /app
 # The bundle rebuilds the graph with a runtime identifier that the RID-less lock files don't contain (NU1004),
 # so locked mode is disabled for this step only. Packages were already restored in locked mode above.
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \
+    dotnet tool restore && \
     ContinuousIntegrationBuild=false dotnet ef migrations bundle --configuration Release \
        --project src/CoachDili.Infrastructure --startup-project src/CoachDili.Api \
        --output /app/efbundle
