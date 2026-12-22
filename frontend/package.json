@@ -16,6 +16,7 @@
     "generate:api": "openapi-typescript http://localhost:5100/openapi/v1.json -o src/shared/api/schema.d.ts"
   },
   "dependencies": {
+    "@fontsource-variable/oswald": "^5.3.1",
     "@hookform/resolvers": "^7.0.16",
     "@tanstack/react-query": "^5.108.7",
     "class-variance-authority": "^0.7.1",

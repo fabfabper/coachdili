@@ -21,7 +21,7 @@ export function LanguageSwitcher() {
       </label>
       <NativeSelect
         id={id}
-        className="rounded-full"
+        className="rounded-[var(--radius-sm)]"
         value={current}
         onChange={(event) => {
           if (isLanguage(event.target.value)) {

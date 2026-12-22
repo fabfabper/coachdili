@@ -4,6 +4,7 @@
  */
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import '@fontsource-variable/oswald/wght.css';
 @import './tokens.css';
 
 /* shadcn/ui variable names → theme tokens (on :root, where the area accent is set too). */
@@ -27,24 +28,6 @@
   --border: var(--color-border);
   --input: var(--color-border);
   --ring: var(--color-focus);
-
-  --backdrop:
-    radial-gradient(
-      60rem 42rem at 0% -10%,
-      color-mix(in oklch, var(--backdrop-hue-1) var(--backdrop-strength), transparent),
-      transparent 65%
-    ),
-    radial-gradient(
-      50rem 40rem at 105% 15%,
-      color-mix(in oklch, var(--backdrop-hue-2) var(--backdrop-strength), transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      48rem 38rem at 40% 110%,
-      color-mix(in oklch, var(--backdrop-hue-3) var(--backdrop-strength), transparent),
-      transparent 60%
-    ),
-    var(--color-background);
 }
 
 @theme inline {
@@ -73,7 +56,7 @@
   --color-ring: var(--ring);
 }
 
-/* Liquid glass materials (values in tokens.css §2). */
+/* Surface materials: chrome (bars, sheets, dialogs) and cards (values in tokens.css §2). */
 @utility glass {
   background: var(--glass-background);
   -webkit-backdrop-filter: var(--glass-backdrop);
@@ -107,31 +90,32 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Fixed backdrop on a pseudo-element: `background-attachment: fixed` does not work on iOS. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: var(--backdrop);
-    pointer-events: none;
+  /* Editorial headings: condensed, bold, uppercase. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    color: var(--color-text);
   }
 
   h1 {
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-2xl);
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    line-height: 1;
+    letter-spacing: 0.01em;
   }
 
   h2 {
     font-size: var(--font-size-lg);
-    font-weight: 650;
-    line-height: 1.3;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.03em;
   }
 
   h3 {
     font-weight: 600;
+    letter-spacing: var(--letter-spacing-caps);
   }
 
   a {
@@ -150,7 +134,7 @@
 
   @media (min-width: 40rem) {
     h1 {
-      font-size: var(--font-size-2xl);
+      font-size: 2.75rem;
     }
   }
 
