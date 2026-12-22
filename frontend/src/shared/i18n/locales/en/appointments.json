@@ -33,6 +33,8 @@
     "time": "Time"
   },
   "calendar": {
+    "availableLegend": "Available times",
+    "availableTimes": "Available: {{times}}",
     "title": "Calendar",
     "view": "View",
     "day": "Day",

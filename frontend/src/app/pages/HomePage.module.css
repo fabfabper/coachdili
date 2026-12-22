@@ -9,6 +9,8 @@
   margin: 0;
   overflow: hidden;
   border-radius: var(--radius-sm);
+  /* The signature is sized from the photo's width (cqi), so it always fits the image. */
+  container-type: inline-size;
 }
 
 .image {
@@ -26,14 +28,14 @@
   bottom: 8%;
   padding-inline: var(--space-4);
   font-family: var(--font-script);
-  font-size: clamp(4rem, 22vw, 7rem);
+  font-weight: 700;
+  /* "CoachDili" is ~3em wide in this face: 26cqi keeps it at ~80% of the photo. */
+  font-size: 26cqi;
   line-height: 1;
   color: var(--color-signature);
   text-align: center;
   white-space: nowrap;
   transform: rotate(-8deg);
-  /* The script face is hairline-thin; a stroke in the same colour gives it the brush weight of the reference. */
-  -webkit-text-stroke: 0.04em var(--color-signature);
   text-shadow: 0 2px 12px oklch(0 0 0 / 0.35);
   pointer-events: none;
 }
@@ -74,10 +76,6 @@
 
   .image {
     height: min(78dvh, 44rem);
-  }
-
-  .signature {
-    font-size: clamp(5rem, 9vw, 8rem);
   }
 
   .card {

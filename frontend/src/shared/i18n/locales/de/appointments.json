@@ -33,6 +33,8 @@
     "time": "Uhrzeit"
   },
   "calendar": {
+    "availableLegend": "Verfügbare Zeiten",
+    "availableTimes": "Verfügbar: {{times}}",
     "title": "Kalender",
     "view": "Ansicht",
     "day": "Tag",

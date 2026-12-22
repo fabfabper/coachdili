@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@fontsource-variable/oswald": "^5.3.1",
-    "@fontsource/mrs-saint-delafield": "^5.3.1",
+    "@fontsource/qwitcher-grypen": "^5.3.1",
     "@hookform/resolvers": "^7.0.16",
     "@tanstack/react-query": "^5.108.7",
     "class-variance-authority": "^0.7.1",

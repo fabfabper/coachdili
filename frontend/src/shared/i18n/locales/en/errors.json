@@ -1,7 +1,7 @@
 {
   "Appointments.AlreadyStarted": "This appointment has already started.",
   "Appointments.BufferConflict": "This appointment is too close to another appointment (buffer time).",
-  "Appointments.DurationInvalid": "Please choose a duration between 15 and 240 minutes in steps of 15 minutes.",
+  "Appointments.DurationInvalid": "Please choose a duration between 15 and 240 minutes in steps of 5 minutes.",
   "Appointments.DuringTimeOff": "This appointment falls into time off.",
   "Appointments.InPast": "The appointment must be in the future.",
   "Appointments.InvalidStatusTransition": "This appointment cannot be changed like this in its current state.",
@@ -102,7 +102,7 @@
   "Packages.NotFound": "This product was not found.",
   "Packages.PriceInvalid": "Please enter a price greater than 0 and at most 999,999.99 (two decimal places).",
   "Packages.SessionCountInvalid": "A package has 2–100 sessions; a single session has exactly 1.",
-  "Packages.SessionDurationInvalid": "The duration must be 15–240 minutes in steps of 15.",
+  "Packages.SessionDurationInvalid": "The duration must be 15–240 minutes in steps of 5.",
   "Packages.SortOrderInvalid": "The sort order must be between 0 and 9999.",
   "Packages.StatusInvalid": "This filter is not valid.",
   "Packages.ValidityDaysInvalid": "The validity must be between 1 and 3650 days, or empty for no expiry.",

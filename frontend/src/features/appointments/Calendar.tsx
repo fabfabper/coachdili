@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
+import { useAvailabilityWindows } from '@/features/settings';
 import { useErrorMessage } from '@/shared/i18n/useErrorMessage';
 import { useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { formatDate, formatDayHeading, todayIn } from '@/shared/lib/format';
@@ -52,6 +53,8 @@ export function Calendar({ timeZone }: { timeZone: string }) {
   const days = view === 'week' ? Array.from({ length: 7 }, (_, i) => addDays(from, i)) : [date];
   const to = days.at(-1) ?? from;
   const appointments = useTrainerAppointments(from, to);
+  // Optional decoration: the calendar still works when the windows fail to load.
+  const availability = useAvailabilityWindows(from, to);
   const toReview = useAppointmentsToReview(1);
   const [selectedId, setSelectedId] = useState<string>();
   const [creating, setCreating] = useState<{ date: string; time?: string }>();
@@ -74,6 +77,13 @@ export function Calendar({ timeZone }: { timeZone: string }) {
     const day = toZonedDateTime(appointment.start, timeZone).date;
     const key = day < from ? from : day;
     byDay.set(key, [...(byDay.get(key) ?? []), appointment]);
+  }
+  const availableByDay = new Map<string, string[]>();
+  for (const window of availability.data ?? []) {
+    const start = toZonedDateTime(window.start, timeZone);
+    const end = toZonedDateTime(window.end, timeZone);
+    const times = `${start.time}–${end.date > start.date ? '24:00' : end.time}`;
+    availableByDay.set(start.date, [...(availableByDay.get(start.date) ?? []), times]);
   }
   const pendingPayments = (appointments.data ?? []).filter(
     (appointment) => appointment.status === 'PendingPayment',
@@ -206,6 +216,8 @@ export function Calendar({ timeZone }: { timeZone: string }) {
                 label={t('calendar.gridLabel')}
                 days={days}
                 events={gridEvents}
+                availability={availability.data}
+                availabilityLabel={t('calendar.availableLegend')}
                 timeZone={timeZone}
                 today={today}
                 onSelectEvent={(id) => {
@@ -222,6 +234,7 @@ export function Calendar({ timeZone }: { timeZone: string }) {
             <div className={styles.days} aria-busy={appointments.isPlaceholderData}>
               {days.map((day) => {
                 const dayAppointments = byDay.get(day) ?? [];
+                const dayAvailable = availableByDay.get(day);
                 const heading = formatDayHeading(day, i18n.language);
                 return (
                   <section key={day} className={styles.day} aria-label={heading}>
@@ -230,6 +243,11 @@ export function Calendar({ timeZone }: { timeZone: string }) {
                         {heading}
                         {day === today && <Badge>{t('calendar.todayBadge')}</Badge>}
                       </h3>
+                    )}
+                    {dayAvailable && (
+                      <p className={styles.available}>
+                        {t('calendar.availableTimes', { times: dayAvailable.join(', ') })}
+                      </p>
                     )}
                     {dayAppointments.length === 0 ? (
                       <p className={styles.meta}>{t('calendar.empty')}</p>

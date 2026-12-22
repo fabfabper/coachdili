@@ -162,13 +162,13 @@ describe('Products', () => {
     const { user } = renderApp('/trainer/products/new');
 
     await user.clear(await screen.findByLabelText('Dauer pro Einheit (Minuten)'));
-    await user.type(screen.getByLabelText('Dauer pro Einheit (Minuten)'), '50');
+    await user.type(screen.getByLabelText('Dauer pro Einheit (Minuten)'), '52');
     await user.type(screen.getByLabelText('Preis (CHF)'), '0');
     await user.click(screen.getByRole('button', { name: 'Erfassen' }));
 
     expect(await screen.findByText('Bitte gib einen Namen ein.')).toBeInTheDocument();
     expect(
-      screen.getByText('Die Dauer muss 15–240 Minuten in 15-Minuten-Schritten betragen.'),
+      screen.getByText('Die Dauer muss 15–240 Minuten in 5-Minuten-Schritten betragen.'),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Preis (CHF)')).toHaveAccessibleDescription(/grösser als 0/);
     expect(api.commands).toEqual([]);

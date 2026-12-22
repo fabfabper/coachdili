@@ -15,7 +15,7 @@ public sealed class Package : AggregateRoot<PackageId>, IAuditable
     public const int MaxPackageSessionCount = 100;
     public const int MinSessionDurationMinutes = 15;
     public const int MaxSessionDurationMinutes = 240;
-    public const int SessionDurationStepMinutes = 15;
+    public const int SessionDurationStepMinutes = 5;
     public const int MaxValidityDays = 3650;
     public const int MaxSortOrder = 9999;
 

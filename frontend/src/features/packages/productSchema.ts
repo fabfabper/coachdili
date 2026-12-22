@@ -6,7 +6,7 @@ export const limits = {
   name: { max: 100 },
   description: { max: 1000 },
   packageSessions: { min: 2, max: 100 },
-  duration: { min: 15, max: 240, step: 15 },
+  duration: { min: 15, max: 240, step: 5 },
   price: { max: 999_999.99 },
   validityDays: { min: 1, max: 3650 },
   sortOrder: { min: 0, max: 9999 },

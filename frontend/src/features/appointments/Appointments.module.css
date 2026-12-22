@@ -128,6 +128,16 @@
   color: var(--color-text-muted);
 }
 
+/* Available times of a day (list view); same tint as the time grid's availability bands. */
+.available {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-inline-start: 2px solid var(--color-available);
+  background: color-mix(in srgb, var(--color-available) 14%, transparent);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
 .badges {
   display: inline-flex;
   flex-wrap: wrap;
