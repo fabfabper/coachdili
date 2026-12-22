@@ -70,7 +70,7 @@
   --font-display: 'Oswald Variable', 'Arial Narrow', sans-serif-condensed, system-ui, sans-serif;
   --letter-spacing-caps: 0.08em;
   /* Handwritten accent face, used sparingly (e.g. the name over the start page photo). Self-hosted, see theme.css. */
-  --font-script: 'Corinthia', 'Brush Script MT', cursive;
+  --font-script: 'Qwitcher Grypen', 'Brush Script MT', cursive;
   --font-size-sm: 0.875rem;
   /* Never below 1rem for form controls: iOS zooms into inputs with a smaller font size. */
   --font-size-md: 1rem;

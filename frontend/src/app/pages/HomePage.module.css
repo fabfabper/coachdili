@@ -27,7 +27,7 @@
   padding-inline: var(--space-4);
   font-family: var(--font-script);
   font-weight: 700;
-  font-size: clamp(4.5rem, 24vw, 7.5rem);
+  font-size: clamp(5.5rem, 30vw, 9.5rem);
   line-height: 1;
   color: var(--color-signature);
   text-align: center;
@@ -76,7 +76,7 @@
   }
 
   .signature {
-    font-size: clamp(5.5rem, 10vw, 8.5rem);
+    font-size: clamp(7rem, 12vw, 11rem);
   }
 
   .card {
