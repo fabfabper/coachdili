@@ -1,4 +1,10 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { invalidateCurrentUser } from '@/features/auth';
 import { api, unwrap } from '@/shared/api/client';
 import type { components } from '@/shared/api/schema';
@@ -82,6 +88,7 @@ export type DayOfWeek = components['schemas']['DayOfWeek'];
 export type UpdateAvailabilityRequest = components['schemas']['UpdateAvailabilityRequest'];
 export type TimeOff = components['schemas']['TimeOffDto'];
 export type TimeOffRequest = components['schemas']['TimeOffRequest'];
+export type AvailabilityWindow = components['schemas']['AvailabilityWindowDto'];
 
 /** Upper bound for the upcoming time off shown at once (far above any realistic number). */
 export const TIME_OFF_PAGE_SIZE = 100;
@@ -90,7 +97,19 @@ export const schedulingKeys = {
   all: ['scheduling'] as const,
   availability: () => [...schedulingKeys.all, 'availability'] as const,
   timeOffs: () => [...schedulingKeys.all, 'time-off'] as const,
+  windows: () => [...schedulingKeys.all, 'windows'] as const,
+  windowsRange: (from: string, to: string) => [...schedulingKeys.windows(), from, to] as const,
 };
+
+/** Availability minus time off for the calendar (`from`/`to` are `yyyy-MM-dd`, inclusive). */
+export function useAvailabilityWindows(from: string, to: string) {
+  return useQuery({
+    queryKey: schedulingKeys.windowsRange(from, to),
+    queryFn: () =>
+      unwrap(api.GET('/api/trainer/availability/windows', { params: { query: { from, to } } })),
+    placeholderData: keepPreviousData,
+  });
+}
 
 export function useAvailability() {
   return useQuery({
@@ -108,6 +127,7 @@ export function useUpdateAvailability() {
       unwrap(api.PUT('/api/trainer/availability', { body: request })),
     onSuccess: (saved) => {
       queryClient.setQueryData(schedulingKeys.availability(), saved);
+      void queryClient.invalidateQueries({ queryKey: schedulingKeys.windows() });
     },
   });
 }
@@ -128,7 +148,11 @@ export function useCreateTimeOff() {
   return useMutation({
     mutationFn: (request: TimeOffRequest) =>
       unwrap(api.POST('/api/trainer/time-off', { body: request })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: schedulingKeys.timeOffs() }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: schedulingKeys.timeOffs() }),
+        queryClient.invalidateQueries({ queryKey: schedulingKeys.windows() }),
+      ]),
   });
 }
 
@@ -137,6 +161,10 @@ export function useDeleteTimeOff() {
   return useMutation({
     mutationFn: (id: string) =>
       unwrap(api.DELETE('/api/trainer/time-off/{id}', { params: { path: { id } } })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: schedulingKeys.timeOffs() }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: schedulingKeys.timeOffs() }),
+        queryClient.invalidateQueries({ queryKey: schedulingKeys.windows() }),
+      ]),
   });
 }

@@ -5,6 +5,7 @@ using CoachDili.Application.Scheduling;
 using CoachDili.Application.Scheduling.CreateTimeOff;
 using CoachDili.Application.Scheduling.DeleteTimeOff;
 using CoachDili.Application.Scheduling.GetAvailability;
+using CoachDili.Application.Scheduling.GetAvailabilityWindows;
 using CoachDili.Application.Scheduling.GetMySlots;
 using CoachDili.Application.Scheduling.GetSlots;
 using CoachDili.Application.Scheduling.GetTimeOffs;
@@ -50,6 +51,18 @@ internal sealed class SchedulingEndpoints : IEndpointGroup
                 return saved.IsSuccess ? TypedResults.Ok(saved.Value) : saved.ToProblem();
             })
             .WithName("UpdateAvailability");
+
+        // Concrete windows (weekly availability − time off) for the trainer calendar.
+        availability.MapGet("/windows", async Task<Results<Ok<IReadOnlyList<AvailabilityWindowDto>>, ProblemHttpResult>> (
+                DateOnly? from,
+                DateOnly? to,
+                IQueryHandler<GetAvailabilityWindowsQuery, IReadOnlyList<AvailabilityWindowDto>> handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.Handle(new GetAvailabilityWindowsQuery(from, to), cancellationToken);
+                return result.IsSuccess ? TypedResults.Ok(result.Value) : result.ToProblem();
+            })
+            .WithName("GetAvailabilityWindows");
 
         var timeOff = app.MapGroup("/api/trainer/time-off")
             .WithTags("Scheduling")

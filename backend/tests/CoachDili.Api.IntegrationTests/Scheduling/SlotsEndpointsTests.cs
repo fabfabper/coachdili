@@ -169,7 +169,7 @@ public sealed class SlotsEndpointsTests(ApiFactory factory) : SchedulingTestBase
 
     [Theory]
     [InlineData(0)]
-    [InlineData(50)]
+    [InlineData(52)]
     public async Task TrainerSlots_InvalidDuration_Returns400(int durationMinutes)
     {
         var trainer = await SignInAsTrainerAsync();
@@ -180,9 +180,26 @@ public sealed class SlotsEndpointsTests(ApiFactory factory) : SchedulingTestBase
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
     }
 
+    [Fact]
+    public async Task TrainerAvailabilityWindows_ReturnAvailabilityMinusTimeOff()
+    {
+        var trainer = await SetUpPracticeAsync();
+        var timeOff = await trainer.Http.PostAsJsonAsync(
+            "/api/trainer/time-off", new { start = Local(_day, "10:00"), end = Local(_day, "10:30") }, CancellationToken);
+        timeOff.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var response = await trainer.Http.GetAsync(
+            $"/api/trainer/availability/windows?from={_day:yyyy-MM-dd}&to={_day:yyyy-MM-dd}", CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var windows = await response.Content.ReadFromJsonAsync<List<AvailabilityWindowDto>>(CancellationToken);
+        windows!.Select(w => $"{LocalTime(w.Start)}–{LocalTime(w.End)}").ShouldBe(["08:00–10:00", "10:30–12:00"]);
+    }
+
     [Theory]
     [InlineData("/api/me/slots", "Client")]
     [InlineData("/api/trainer/slots", "Trainer")]
+    [InlineData("/api/trainer/availability/windows", "Trainer")]
     public async Task Endpoints_RequireTheirRole(string path, string role)
     {
         var anonymous = await CreateHttpsClient().GetAsync(path, CancellationToken);

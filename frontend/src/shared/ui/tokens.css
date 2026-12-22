@@ -33,6 +33,8 @@
   --color-highlight-contrast: oklch(0.99 0.005 51);
   /* Pure Candy Pink for decorative script over photos (not for text on the page: too little contrast on linen). */
   --color-signature: oklch(0.721 0.161 357);
+  /* Trainer calendar: tint of the available times, kept apart from the navy/green/amber appointment tones. */
+  --color-available: var(--color-highlight);
   --color-danger: oklch(0.51 0.19 25);
   --color-success: oklch(0.49 0.11 155);
   --color-warning: oklch(0.5 0.11 65);

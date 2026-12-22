@@ -32,6 +32,10 @@ interface CalendarViewProps {
   /** Tapping a free cell; `time` is `HH:mm` of the cell start. */
   onSelectSlot?: (date: string, time: string) => void;
   slotMinutes?: number;
+  /** Periods in which the trainer is available (ISO instants), drawn as a tinted background behind the events. */
+  availability?: readonly { start: string; end: string }[];
+  /** Legend text for the availability tint; shown below the grid when given. */
+  availabilityLabel?: string;
 }
 
 const DEFAULT_HOURS = { from: 7, to: 20 };
@@ -61,6 +65,8 @@ export function CalendarView({
   onSelectEvent,
   onSelectSlot,
   slotMinutes = 30,
+  availability = [],
+  availabilityLabel,
 }: CalendarViewProps) {
   const { t, i18n } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -75,18 +81,24 @@ export function CalendarView({
     };
   }, []);
 
-  const columns = useMemo(
-    () => days.map((day) => ({ day, placed: layoutDay(events, day, timeZone) })),
-    [days, events, timeZone],
-  );
+  const columns = useMemo(() => {
+    const windows = availability.map((window, index) => ({ ...window, id: String(index) }));
+    return days.map((day) => ({
+      day,
+      placed: layoutDay(events, day, timeZone),
+      available: layoutDay(windows, day, timeZone),
+    }));
+  }, [days, events, availability, timeZone]);
   const hours = visibleHours(
-    columns.flatMap((column) => column.placed),
+    columns.flatMap((column) => [...column.placed, ...column.available]),
     DEFAULT_HOURS,
   );
   const hourCount = hours.to - hours.from;
   const firstMinute = Math.min(
     DEFAULT_HOURS.from * 60,
-    ...columns.flatMap((column) => column.placed.map((entry) => entry.startMinute)),
+    ...columns.flatMap((column) =>
+      [...column.placed, ...column.available].map((entry) => entry.startMinute),
+    ),
   );
 
   // Open at the working day (or the earliest event); only when the shown days change.
@@ -163,7 +175,7 @@ export function CalendarView({
             ))}
           </div>
 
-          {columns.map(({ day, placed }) => {
+          {columns.map(({ day, placed, available }) => {
             const dayName = fullDay.format(isoDateToLocal(day));
             return (
               <div
@@ -187,6 +199,19 @@ export function CalendarView({
                     )}
                     style={{ height: `calc(var(--hour) * ${(slotMinutes / 60).toString()})` }}
                     onClick={() => onSelectSlot?.(day, hhmm(minute))}
+                  />
+                ))}
+
+                {available.map(({ item, startMinute, endMinute }) => (
+                  <div
+                    key={item.id}
+                    aria-hidden="true"
+                    data-available
+                    className="pointer-events-none absolute inset-x-0 border-s-2 border-available bg-[color-mix(in_srgb,var(--color-available)_14%,transparent)]"
+                    style={{
+                      top: top(startMinute),
+                      height: `calc(${((endMinute - startMinute) / 60).toString()} * var(--hour))`,
+                    }}
                   />
                 ))}
 
@@ -233,6 +258,15 @@ export function CalendarView({
           })}
         </div>
       </div>
+      {availabilityLabel && (
+        <p className="m-0 flex items-center gap-2 border-t border-[var(--card-border)] px-3 py-2 text-xs text-muted-foreground">
+          <span
+            aria-hidden="true"
+            className="inline-block size-3 rounded-[2px] border-s-2 border-available bg-[color-mix(in_srgb,var(--color-available)_14%,transparent)]"
+          />
+          {availabilityLabel}
+        </p>
+      )}
     </div>
   );
 }
