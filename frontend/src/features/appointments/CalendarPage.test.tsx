@@ -58,9 +58,14 @@ function clientPackage(overrides: Partial<ClientPackage> = {}): ClientPackage {
   };
 }
 
-function mockCalendarApi(items: Appointment[], toReviewCount = 0) {
+function mockCalendarApi(
+  items: Appointment[],
+  toReviewCount = 0,
+  windows: { start: string; end: string }[] = [],
+) {
   const queries: Record<string, string>[] = [];
   server.use(
+    http.get('/api/trainer/availability/windows', () => HttpResponse.json(windows)),
     http.get('/api/trainer/appointments', ({ request }) => {
       queries.push(Object.fromEntries(new URL(request.url).searchParams));
       return HttpResponse.json(items);
@@ -144,6 +149,29 @@ describe('Trainer calendar', () => {
       'href',
       '/trainer/appointments/to-review',
     );
+  });
+
+  it('shows the available times per day in the list and as a tinted grid background', async () => {
+    mockCalendarApi([appointment()], 0, [
+      { start: '2026-12-09T07:00:00Z', end: '2026-12-09T11:00:00Z' },
+      { start: '2026-12-09T13:00:00Z', end: '2026-12-09T17:00:00Z' },
+    ]);
+    const { user } = renderApp('/trainer/calendar?layout=list');
+
+    const wednesday = await screen.findByRole('region', { name: 'Mittwoch, 9. Dezember 2026' });
+    expect(
+      await within(wednesday).findByText('Verfügbar: 08:00–12:00, 14:00–18:00'),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('region', { name: 'Montag, 7. Dezember 2026' })).queryByText(
+        /Verfügbar/,
+      ),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Zeitraster' }));
+    const grid = await screen.findByRole('group', { name: 'Zeitraster' });
+    expect(within(grid).getByText('Verfügbare Zeiten')).toBeInTheDocument();
+    expect(grid.querySelectorAll('[data-available]')).toHaveLength(2);
   });
 
   it('moves between weeks and switches to the day view through the URL', async () => {

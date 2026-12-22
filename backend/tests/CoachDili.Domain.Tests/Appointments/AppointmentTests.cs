@@ -91,7 +91,7 @@ public sealed class AppointmentTests
     [Theory]
     [InlineData(0)]
     [InlineData(10)]
-    [InlineData(50)]
+    [InlineData(52)]
     [InlineData(255)]
     public void Schedule_InvalidDuration_Fails(int minutes)
     {

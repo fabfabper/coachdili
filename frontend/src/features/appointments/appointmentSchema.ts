@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-/** Session durations the API accepts: 15–240 minutes in steps of 15 (docs/domain.md §4.6). */
-export const DURATION_OPTIONS = Array.from({ length: 16 }, (_, index) => (index + 1) * 15);
+/** Session durations the API accepts: 15–240 minutes in steps of 5 (docs/domain.md §4.6). */
+export const DURATION_OPTIONS = Array.from({ length: 46 }, (_, index) => 15 + index * 5);
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'Common.Required' });
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, { error: 'Common.Required' });

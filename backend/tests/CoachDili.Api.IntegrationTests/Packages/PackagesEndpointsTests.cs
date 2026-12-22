@@ -41,7 +41,7 @@ public sealed class PackagesEndpointsTests(ApiFactory factory) : IntegrationTest
     public async Task Create_InvalidFields_Returns400WithAnErrorPerField()
     {
         var trainer = await SignInAsTrainerAsync();
-        var request = NewPackage(" ") with { Kind = PackageKind.SingleSession, SessionCount = 5, SessionDurationMinutes = 50, Price = 0 };
+        var request = NewPackage(" ") with { Kind = PackageKind.SingleSession, SessionCount = 5, SessionDurationMinutes = 52, Price = 0 };
 
         var response = await trainer.Http.PostAsJsonAsync(_packages, request, _json, CancellationToken);
 
