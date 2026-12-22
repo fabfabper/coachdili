@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 import { Dialog } from './Dialog';
-import { DumbbellIcon, EllipsisIcon, type IconComponent } from './icons';
+import { EllipsisIcon, type IconComponent } from './icons';
 
 export interface NavItem {
   to: string;
@@ -74,12 +74,6 @@ export function AppShell({
             to={homeHref}
             className="flex min-h-11 min-w-0 items-center gap-2.5 font-[family-name:var(--font-display)] text-xl font-bold tracking-[0.02em] text-foreground uppercase no-underline hover:no-underline"
           >
-            <span
-              aria-hidden="true"
-              className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-primary text-primary-foreground"
-            >
-              <DumbbellIcon className="size-5" />
-            </span>
             <span className="truncate">{appName}</span>
           </Link>
           {actions && (
