@@ -8,7 +8,6 @@ export {
   CalendarIcon,
   CircleAlertIcon,
   ClockIcon,
-  DumbbellIcon,
   EllipsisIcon,
   HouseIcon,
   InfoIcon,
