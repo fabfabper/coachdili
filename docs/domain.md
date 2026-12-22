@@ -73,7 +73,7 @@ One aggregate for packages and single sessions, distinguished by `Kind`.
 | `Name` | required, max 100, unique (case-insensitive) among active products. Activating a product whose name is now used by another active product is rejected |
 | `Description` | optional, max 1000, shown in the client shop. **(later)** translated per language |
 | `SessionCount` | `SingleSession`: always 1. `Package`: 2–100 |
-| `SessionDurationMinutes` | 15–240, multiple of 15 |
+| `SessionDurationMinutes` | 15–240, multiple of 5 |
 | `Price` | `Money` in `Practice.Currency`, > 0, max 999,999.99 (Stripe Checkout limit), at most two decimal places |
 | `ValidityDays` | optional, 1–3650; null = no expiry. **(default)** UI suggests 180 for packages and 90 for single sessions |
 | `IsActive` | new products are active. Inactive products cannot be sold; existing ClientPackages are unaffected. Products are deactivated, never deleted |
@@ -165,7 +165,7 @@ Rules:
 |---|---|
 | `ClientId` | required |
 | `ClientPackageId` | nullable. Null means "not covered by a package" (trainer-created only) or "pending payment" |
-| `Start`, `End` | `DateTimeOffset`; `End > Start`. The duration follows the product rules: 15–240 minutes, multiple of 15 |
+| `Start`, `End` | `DateTimeOffset`; `End > Start`. The duration follows the product rules: 15–240 minutes, multiple of 5 |
 | `Status` | `PendingPayment`, `Scheduled`, `Completed`, `Cancelled`, `LateCancelled`, `NoShow`, `HoldExpired` |
 | `HoldExpiresAt` | required for `PendingPayment`; kept after the hold expired, cleared when the payment is confirmed |
 | `BookedBy` | `Trainer` \| `Client` |

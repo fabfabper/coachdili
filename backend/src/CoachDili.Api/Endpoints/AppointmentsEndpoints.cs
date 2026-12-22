@@ -117,7 +117,7 @@ internal sealed class AppointmentsEndpoints : IEndpointGroup
         result.IsSuccess ? TypedResults.NoContent() : result.ToProblem();
 }
 
-/// <param name="DurationMinutes">15–240, multiple of 15; must match the package's session duration.</param>
+/// <param name="DurationMinutes">15–240, multiple of 5; must match the package's session duration.</param>
 /// <param name="ClientPackageId">Package whose credit is used; omitted = the soonest-expiring usable package.</param>
 /// <param name="WithoutPackage">Not covered by a package (no credit used).</param>
 /// <param name="AllowRuleOverride">Ignore buffer, availability and time off (a real overlap is never allowed).</param>

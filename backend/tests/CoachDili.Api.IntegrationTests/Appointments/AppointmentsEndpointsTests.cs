@@ -165,7 +165,7 @@ public sealed class AppointmentsEndpointsTests(ApiFactory factory) : SchedulingT
         var choice = await trainer.Http.PostAsJsonAsync(
             _appointments, NewAppointment(client, "09:00") with { WithoutPackage = true, ClientPackageId = package.Id.Value }, CancellationToken);
         var duration = await trainer.Http.PostAsJsonAsync(
-            _appointments, NewAppointment(client, "09:00") with { WithoutPackage = true, DurationMinutes = 50 }, CancellationToken);
+            _appointments, NewAppointment(client, "09:00") with { WithoutPackage = true, DurationMinutes = 52 }, CancellationToken);
 
         choice.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
         Codes(await ReadJsonAsync(choice), "clientPackageId").ShouldBe(["Appointments.PackageChoiceInvalid"]);
