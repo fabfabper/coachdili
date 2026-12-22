@@ -12,33 +12,37 @@
  */
 
 /*
- * 1. Palette (light) — Soft Linen (#ECE1DB) background, Harbor Navy (#214669) text, Candy Pink (#F275A6) accent.
- * Candy Pink itself is too light for white text (WCAG AA), so the primary uses a deepened pink of the same hue.
+ * 1. Palette (light) — Soft Linen (#ECE1DB) background, Harbor Navy (#214669) text and primary.
+ * Candy Pink (#F275A6) is the highlight, reserved for the few most important actions (e.g. "Book" on the client
+ * start page). It is too light for white text (WCAG AA), so the light highlight is a deepened pink of the same hue.
  */
 :root {
   color-scheme: light dark;
 
-  --color-background: oklch(0.917 0.015 51);
+  --color-background: oklch(0.955 0.01 51);
   --color-text: oklch(0.385 0.074 249);
   --color-text-muted: oklch(0.47 0.045 250);
-  --color-primary: oklch(0.52 0.17 357);
-  --color-primary-strong: oklch(0.46 0.16 357);
+  --color-primary: oklch(0.385 0.074 249);
+  --color-primary-strong: oklch(0.33 0.07 250);
   --color-primary-contrast: oklch(0.99 0.005 51);
+  --color-highlight: oklch(0.57 0.17 357);
+  --color-highlight-strong: oklch(0.52 0.17 357);
+  --color-highlight-contrast: oklch(0.99 0.005 51);
   --color-danger: oklch(0.51 0.19 25);
   --color-success: oklch(0.49 0.11 155);
   --color-warning: oklch(0.5 0.11 65);
-  --color-border: oklch(0.82 0.025 40);
-  --color-input: oklch(0.99 0.006 51 / 0.75);
-  --color-surface: oklch(0.89 0.02 45);
+  --color-border: oklch(0.85 0.02 60);
+  --color-input: oklch(0.995 0.004 51 / 0.8);
+  --color-surface: oklch(0.917 0.015 51);
   /* Opaque fallback for glass (reduced transparency, no backdrop-filter support). */
-  --color-surface-solid: oklch(0.965 0.01 51);
-  --color-focus: oklch(0.6 0.16 357);
+  --color-surface-solid: oklch(0.98 0.006 51);
+  --color-focus: oklch(0.52 0.1 249);
 
-  /* Colourful, blurred light behind the glass ("liquid" backdrop). */
-  --backdrop-hue-1: oklch(0.82 0.1 357);
-  --backdrop-hue-2: oklch(0.8 0.06 249);
-  --backdrop-hue-3: oklch(0.93 0.03 51);
-  --backdrop-strength: 95%;
+  /* Soft, blurred light behind the glass ("liquid" backdrop): linen with a touch of harbor blue. */
+  --backdrop-hue-1: oklch(0.917 0.015 51);
+  --backdrop-hue-2: oklch(0.86 0.04 249);
+  --backdrop-hue-3: oklch(0.92 0.025 240);
+  --backdrop-strength: 85%;
 }
 
 /* 2. Liquid glass. Two levels: chrome (bars, sheets, dialogs) and cards (content). Phone = strong. */
@@ -101,14 +105,11 @@
   --content-max-width: 64rem;
 }
 
-/* 4. Area accents (set on <html> by AppShell, so dialogs in portals get them too): the trainer area uses Harbor Navy, the client (and public) area the Candy Pink brand. */
+/* 4. Area accents (set on <html> by AppShell, so dialogs in portals get them too): the trainer area has a slightly cooler blue backdrop; both areas use Harbor Navy. */
 :root[data-area='trainer'] {
-  --color-primary: oklch(0.385 0.074 249);
-  --color-primary-strong: oklch(0.33 0.07 250);
-  --color-focus: oklch(0.52 0.1 249);
-  --backdrop-hue-1: oklch(0.8 0.06 249);
-  --backdrop-hue-2: oklch(0.85 0.07 357);
-  --backdrop-hue-3: oklch(0.93 0.03 51);
+  --backdrop-hue-1: oklch(0.88 0.035 240);
+  --backdrop-hue-2: oklch(0.85 0.045 255);
+  --backdrop-hue-3: oklch(0.93 0.015 51);
 }
 
 /* 5. Desktop: moderate glass — less blur and translucency, calmer backdrop, tighter corners. */
@@ -135,9 +136,12 @@
     --color-background: oklch(0.2 0.045 250);
     --color-text: oklch(0.94 0.015 51);
     --color-text-muted: oklch(0.8 0.02 45);
-    --color-primary: oklch(0.72 0.16 357);
-    --color-primary-strong: oklch(0.78 0.14 357);
+    --color-primary: oklch(0.82 0.06 249);
+    --color-primary-strong: oklch(0.88 0.04 249);
     --color-primary-contrast: oklch(0.2 0.045 250);
+    --color-highlight: oklch(0.78 0.14 357);
+    --color-highlight-strong: oklch(0.72 0.16 357);
+    --color-highlight-contrast: oklch(0.2 0.045 250);
     --color-danger: oklch(0.74 0.15 25);
     --color-success: oklch(0.78 0.13 155);
     --color-warning: oklch(0.82 0.12 80);
@@ -145,11 +149,11 @@
     --color-input: oklch(0.16 0.04 250 / 0.55);
     --color-surface: oklch(0.27 0.05 250);
     --color-surface-solid: oklch(0.24 0.05 250);
-    --color-focus: oklch(0.76 0.15 357);
+    --color-focus: oklch(0.8 0.08 249);
 
-    --backdrop-hue-1: oklch(0.42 0.12 357);
-    --backdrop-hue-2: oklch(0.385 0.074 249);
-    --backdrop-hue-3: oklch(0.34 0.05 300);
+    --backdrop-hue-1: oklch(0.385 0.074 249);
+    --backdrop-hue-2: oklch(0.32 0.06 240);
+    --backdrop-hue-3: oklch(0.3 0.04 270);
 
     --glass-tint: oklch(0.25 0.05 250 / 0.5);
     --glass-border: oklch(1 0 0 / 0.16);
@@ -168,12 +172,9 @@
   }
 
   :root[data-area='trainer'] {
-    --color-primary: oklch(0.82 0.06 249);
-    --color-primary-strong: oklch(0.88 0.04 249);
-    --color-focus: oklch(0.8 0.08 249);
-    --backdrop-hue-1: oklch(0.42 0.09 249);
-    --backdrop-hue-2: oklch(0.36 0.1 357);
-    --backdrop-hue-3: oklch(0.32 0.05 280);
+    --backdrop-hue-1: oklch(0.34 0.07 235);
+    --backdrop-hue-2: oklch(0.36 0.07 255);
+    --backdrop-hue-3: oklch(0.28 0.04 220);
   }
 }
 
